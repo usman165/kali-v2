@@ -146,6 +146,58 @@
         display: flex;
         flex-direction: column;
         position: relative;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+
+      button,
+      a,
+      header,
+      nav,
+      [role="button"],
+      [role="tab"],
+      .topbar,
+      .headline-bar,
+      .desktop-nav,
+      .bottom-nav,
+      .xp-strip,
+      .panel,
+      .cat-card,
+      .level-card,
+      .track-mode-switch,
+      .track-mode-btn,
+      .net-subtabs,
+      .net-subtab-btn,
+      .member-row,
+      .report-card,
+      .inbox-item,
+      .toast,
+      .offline-pill,
+      .direct-update-banner,
+      .streak-badge,
+      .rank-badge,
+      .notify-badge,
+      .install-gate-badge,
+      .member-streak-badge,
+      .member-blocked-badge,
+      .member-custom-badge,
+      .member-status-pill,
+      .report-reason-badge,
+      .dm-monitor-badge,
+      .user-role-tag,
+      .level-badge {
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+
+      input,
+      textarea,
+      [contenteditable="true"] {
+        user-select: text;
+        -webkit-user-select: text;
+        -webkit-touch-callout: default;
       }
 
       button,
@@ -1502,6 +1554,7 @@
         overflow-x: auto;
         white-space: pre;
         user-select: text;
+        -webkit-user-select: text;
       }
 
       /* Login & Confirm Modals */
