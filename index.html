@@ -6211,8 +6211,8 @@
             const rgb = accentRgb;
             const pCount = particles.length;
 
-            // Pointer glow & magnetic pull only for non-touch desktop pointer (zero touch glow on mobile)
-            if (!IS_TOUCH_DEVICE && pointer.active) {
+            // Magnetic pull works identically on desktop mouse & mobile touch
+            if (pointer.active) {
               pointer.fade = Math.min(1, pointer.fade + 0.16 * dt);
             } else {
               pointer.fade = Math.max(0, pointer.fade - 0.045 * dt);
@@ -6221,7 +6221,7 @@
             const px = pointer.x;
             const py = pointer.y;
             const pFade = pointer.fade;
-            const hasPointer = !IS_TOUCH_DEVICE && pFade > 0.02;
+            const hasPointer = pFade > 0.02 && px > -9000 && py > -9000;
             const magnetDamp = Math.pow(0.92, dt);
             const baseMaxMagSpeed = isNarrow ? 9.5 : 12;
 
@@ -6435,15 +6435,18 @@
                 ctx.stroke();
               }
 
-              const auraR = isNarrow ? 75 : 95;
-              const grad = ctx.createRadialGradient(px, py, 0, px, py, auraR);
-              grad.addColorStop(0, "rgba(" + rgb + "," + (0.38 * pFade).toFixed(2) + ")");
-              grad.addColorStop(0.45, "rgba(" + rgb + "," + (0.12 * pFade).toFixed(2) + ")");
-              grad.addColorStop(1, "rgba(" + rgb + ",0)");
-              ctx.fillStyle = grad;
-              ctx.beginPath();
-              ctx.arc(px, py, auraR, 0, Math.PI * 2);
-              ctx.fill();
+              // Soft radial glow aura strictly for desktop mouse (NO visible touch circle/glow on mobile)
+              if (!pointer.isTouch && !IS_TOUCH_DEVICE) {
+                const auraR = isNarrow ? 75 : 95;
+                const grad = ctx.createRadialGradient(px, py, 0, px, py, auraR);
+                grad.addColorStop(0, "rgba(" + rgb + "," + (0.38 * pFade).toFixed(2) + ")");
+                grad.addColorStop(0.45, "rgba(" + rgb + "," + (0.12 * pFade).toFixed(2) + ")");
+                grad.addColorStop(1, "rgba(" + rgb + ",0)");
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(px, py, auraR, 0, Math.PI * 2);
+                ctx.fill();
+              }
             }
 
             // Batched soft halos (exact desktop glow on both desktop & mobile)
@@ -6499,7 +6502,7 @@
             resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; resize(); });
           }, { passive: true });
 
-          // Mouse pointer attraction strictly on non-touch desktop devices (zero touch glow on mobile)
+          // Mouse pointer attraction (desktop)
           if (!IS_TOUCH_DEVICE) {
             window.addEventListener("pointermove", (e) => {
               if (e.pointerType === "touch") return;
@@ -6516,6 +6519,30 @@
             document.documentElement.addEventListener("mouseleave", clearPointer, { passive: true });
             window.addEventListener("blur", () => { pointer.active = false; }, { passive: true });
           }
+
+          // Touch magnet tracking on mobile (passive: true so scrolling never lags; no visible touch ring/orb)
+          function updateTouchMagnet(e) {
+            if (!e.touches || !e.touches.length) return;
+            const t = e.touches[0];
+            pointer.x = t.clientX;
+            pointer.y = t.clientY;
+            pointer.active = true;
+            pointer.isTouch = true;
+          }
+          function clearTouchMagnet(e) {
+            if (e && e.touches && e.touches.length > 0) return;
+            pointer.active = false;
+            pointer.x = -9999;
+            pointer.y = -9999;
+          }
+          window.addEventListener("touchstart", updateTouchMagnet, { passive: true });
+          window.addEventListener("touchmove", updateTouchMagnet, { passive: true });
+          window.addEventListener("touchend", clearTouchMagnet, { passive: true });
+          window.addEventListener("touchcancel", () => {
+            pointer.active = false;
+            pointer.x = -9999;
+            pointer.y = -9999;
+          }, { passive: true });
 
           document.addEventListener("visibilitychange", () => {
             if (document.hidden) stopLoop();
