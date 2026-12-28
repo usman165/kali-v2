@@ -3884,6 +3884,7 @@
         border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
         box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.68) !important;
         z-index: 100 !important;
+        transition: transform 180ms ease, opacity 180ms ease !important;
       }
 
       html[data-mode="light"] .bottom-nav {
@@ -3896,6 +3897,36 @@
         .app-main {
           padding-bottom: 130px !important;
         }
+      }
+
+      /* Mobile Virtual Keyboard Open: hide bottom dock & reclaim space for Chat / Terminal */
+      body.keyboard-open .bottom-nav {
+        display: none !important;
+        transform: translateY(120%) !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+
+      body.keyboard-open .app-main {
+        padding-bottom: 12px !important;
+      }
+
+      body.keyboard-open .discussion-shell,
+      body.keyboard-open .terminal-shell {
+        padding-bottom: 12px !important;
+        margin-bottom: 0 !important;
+      }
+
+      body.keyboard-open .discussion-feed {
+        max-height: 46vh;
+      }
+
+      body.keyboard-open .terminal-screen {
+        max-height: 40vh;
+      }
+
+      body.keyboard-open .offline-pill {
+        display: none !important;
       }
 
       .bottom-nav button,
@@ -4357,9 +4388,12 @@
               id="sandboxInput"
               class="term-input"
               placeholder="Type a command (try: help)"
-              autocapitalize="none"
+              autocomplete="off"
               autocorrect="off"
+              autocapitalize="off"
               spellcheck="false"
+              data-lpignore="true"
+              data-form-type="other"
               enterkeyhint="send"
             />
             <button type="submit" class="term-send-btn ripple-host">Run</button>
@@ -4554,6 +4588,13 @@
                 class="chat-input"
                 maxlength="500"
                 placeholder="Write anonymously..."
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                data-lpignore="true"
+                data-form-type="other"
+                enterkeyhint="send"
               />
               <button type="submit" class="btn btn-primary chat-send-btn ripple-host" id="discussionSendBtn">Send</button>
             </form>
@@ -4629,9 +4670,12 @@
               id="missionInput"
               class="term-input"
               placeholder="Type exact command here..."
-              autocapitalize="none"
+              autocomplete="off"
               autocorrect="off"
+              autocapitalize="off"
               spellcheck="false"
+              data-lpignore="true"
+              data-form-type="other"
               enterkeyhint="send"
             />
             <button type="submit" class="term-send-btn ripple-host">Run</button>
@@ -4687,9 +4731,12 @@
               id="speedRunInput"
               class="term-input"
               placeholder="Type command fast..."
-              autocapitalize="none"
+              autocomplete="off"
               autocorrect="off"
+              autocapitalize="off"
               spellcheck="false"
+              data-lpignore="true"
+              data-form-type="other"
               enterkeyhint="send"
             />
             <button type="submit" class="term-send-btn ripple-host">Run</button>
@@ -4985,7 +5032,20 @@
         </div>
         <div class="dm-feed" id="dmFeed" role="log" aria-live="polite"></div>
         <form class="chat-composer" id="dmForm" autocomplete="off">
-          <input type="text" id="dmInput" class="chat-input" maxlength="500" placeholder="Type a private message..." />
+          <input
+            type="text"
+            id="dmInput"
+            class="chat-input"
+            maxlength="500"
+            placeholder="Type a private message..."
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            data-lpignore="true"
+            data-form-type="other"
+            enterkeyhint="send"
+          />
           <button type="submit" class="btn btn-primary chat-send-btn ripple-host" id="dmSendBtn">Send</button>
         </form>
       </div>
@@ -10192,6 +10252,91 @@
         }
 
         // =====================================================================
+        //  Mobile Virtual Keyboard Handler (hide .bottom-nav + tighten spacing)
+        // =====================================================================
+        function initMobileKeyboardHandler() {
+          let baseViewportH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+          let baseViewportW = window.innerWidth;
+          let blurTimer = 0;
+
+          function isTextField(el) {
+            if (!el) return false;
+            if (el.tagName === "TEXTAREA") return true;
+            if (el.tagName !== "INPUT") return false;
+            return !/^(checkbox|radio|button|submit|file|range|color|hidden)$/i.test(el.type || "text");
+          }
+
+          function isMobileViewport() {
+            return IS_TOUCH_DEVICE || window.innerWidth < 900;
+          }
+
+          function setKeyboardOpen(open) {
+            document.body.classList.toggle("keyboard-open", Boolean(open));
+          }
+
+          function syncFromViewport() {
+            if (!isMobileViewport()) {
+              setKeyboardOpen(false);
+              return;
+            }
+            const curH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+            const curW = window.innerWidth;
+            if (Math.abs(curW - baseViewportW) > 60) {
+              baseViewportW = curW;
+              baseViewportH = curH;
+            } else if (curH > baseViewportH) {
+              baseViewportH = curH;
+            }
+            const drop = baseViewportH - curH;
+            const focused = isTextField(document.activeElement);
+            if (drop > 140) {
+              setKeyboardOpen(true);
+            } else if (!focused && drop < 80) {
+              setKeyboardOpen(false);
+            } else if (drop < 80 && !window.visualViewport) {
+              setKeyboardOpen(false);
+            }
+          }
+
+          document.addEventListener("focusin", (e) => {
+            if (!isMobileViewport() || !isTextField(e.target)) return;
+            if (blurTimer) { clearTimeout(blurTimer); blurTimer = 0; }
+            setKeyboardOpen(true);
+            const target = e.target;
+            setTimeout(() => {
+              if (document.activeElement === target && typeof target.scrollIntoView === "function") {
+                try { target.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch {}
+              }
+            }, 220);
+          });
+
+          document.addEventListener("focusout", () => {
+            if (blurTimer) clearTimeout(blurTimer);
+            blurTimer = setTimeout(() => {
+              blurTimer = 0;
+              if (isTextField(document.activeElement)) return;
+              const curH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+              const drop = baseViewportH - curH;
+              if (!window.visualViewport || drop < 110) {
+                setKeyboardOpen(false);
+              }
+            }, 140);
+          });
+
+          if (window.visualViewport) {
+            window.visualViewport.addEventListener("resize", syncFromViewport, { passive: true });
+          }
+          window.addEventListener("resize", () => {
+            if (!isTextField(document.activeElement)) {
+              const curH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+              baseViewportH = Math.max(curH, window.innerHeight);
+              baseViewportW = window.innerWidth;
+            }
+            syncFromViewport();
+          }, { passive: true });
+        }
+
+        // =====================================================================
         //  Boot
         // =====================================================================
         function boot() {
@@ -10222,6 +10367,7 @@
           updateInstallUI();
           $("offlinePill").classList.toggle("hidden", navigator.onLine);
           bindEvents();
+          initMobileKeyboardHandler();
           initFirebase();
 
           if ("serviceWorker" in navigator) {
