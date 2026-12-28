@@ -4299,6 +4299,271 @@
         font-size: 12px;
         color: var(--text-muted);
       }
+
+      /* Admin Individual User Update Button, Bell Badge & Direct Notifications */
+      .member-admin-actions,
+      .report-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .member-update-btn {
+        min-height: 30px;
+        padding: 0 10px;
+        border-radius: 8px;
+        font-size: 11.5px;
+        font-weight: 700;
+        background: rgba(34, 211, 238, 0.14);
+        border: 1px solid rgba(34, 211, 238, 0.45);
+        color: #22d3ee;
+        transition: background 140ms var(--ease), transform 120ms var(--ease);
+      }
+
+      .member-update-btn:hover {
+        background: rgba(34, 211, 238, 0.25);
+      }
+
+      .member-update-btn:active {
+        transform: scale(0.95);
+      }
+
+      .member-custom-badge {
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(34, 211, 238, 0.16);
+        border: 1px solid rgba(34, 211, 238, 0.42);
+        color: #22d3ee;
+        white-space: nowrap;
+      }
+
+      .member-status-pill {
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(16, 240, 159, 0.12);
+        border: 1px solid rgba(16, 240, 159, 0.35);
+        color: #10f09f;
+        white-space: nowrap;
+      }
+
+      html[data-mode="light"] .member-update-btn,
+      html[data-mode="light"] .member-custom-badge {
+        color: #0e7490;
+        background: rgba(14, 116, 144, 0.1);
+        border-color: rgba(14, 116, 144, 0.35);
+      }
+
+      html[data-mode="light"] .member-status-pill {
+        color: #047857;
+        background: rgba(4, 120, 87, 0.1);
+        border-color: rgba(4, 120, 87, 0.32);
+      }
+
+      #headerNotifyBtn {
+        position: relative;
+        overflow: visible;
+      }
+
+      .notify-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #ef4444;
+        color: #ffffff;
+        font-size: 10.5px;
+        font-weight: 800;
+        line-height: 18px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.55);
+        pointer-events: none;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .direct-update-banner {
+        position: fixed;
+        top: 68px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(calc(100vw - 24px), 440px);
+        z-index: 320;
+        padding: 13px 14px;
+        border-radius: 16px;
+        background: rgba(15, 23, 42, 0.96);
+        border: 1px solid rgba(34, 211, 238, 0.55);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58);
+        animation: pop-in 200ms var(--ease);
+      }
+
+      html[data-mode="light"] .direct-update-banner {
+        background: rgba(255, 255, 255, 0.97);
+        border-color: rgba(14, 116, 144, 0.45);
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+      }
+
+      body.user-blocked .direct-update-banner {
+        display: none !important;
+      }
+
+      .direct-banner-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .direct-banner-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #22d3ee;
+      }
+
+      .direct-banner-title {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--text);
+        margin: 0 0 3px;
+      }
+
+      .direct-banner-msg {
+        font-size: 12.8px;
+        line-height: 1.42;
+        color: var(--text-secondary);
+        margin: 0 0 10px;
+        word-break: break-word;
+      }
+
+      .direct-banner-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .update-recipient-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        background: rgba(34, 211, 238, 0.14);
+        border: 1px solid rgba(34, 211, 238, 0.38);
+        color: #22d3ee;
+        margin: 4px 0 10px;
+      }
+
+      .update-optional-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .update-optional-grid .text-input,
+      .update-optional-grid .report-select {
+        margin-bottom: 0;
+      }
+
+      .inbox-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 55vh;
+        overflow-y: auto;
+        padding-right: 2px;
+        margin: 10px 0 12px;
+      }
+
+      .inbox-item {
+        padding: 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .inbox-item.unread {
+        border-color: rgba(34, 211, 238, 0.52);
+        background: rgba(34, 211, 238, 0.08);
+      }
+
+      html[data-mode="light"] .inbox-item {
+        background: rgba(15, 23, 42, 0.03);
+        border-color: rgba(15, 23, 42, 0.1);
+      }
+
+      html[data-mode="light"] .inbox-item.unread {
+        background: rgba(14, 116, 144, 0.07);
+        border-color: rgba(14, 116, 144, 0.4);
+      }
+
+      .inbox-item-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .inbox-item-title {
+        font-size: 13.5px;
+        font-weight: 800;
+        color: var(--text);
+      }
+
+      .inbox-item-msg {
+        font-size: 12.8px;
+        line-height: 1.45;
+        color: var(--text-secondary);
+        word-break: break-word;
+      }
+
+      .inbox-item-patch {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 2px;
+      }
+
+      .inbox-item-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .inbox-browser-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        margin-top: 4px;
+      }
+
+      html[data-mode="light"] .inbox-browser-row {
+        background: rgba(15, 23, 42, 0.03);
+        border-color: rgba(15, 23, 42, 0.1);
+      }
     </style>
   </head>
 
@@ -4341,12 +4606,13 @@
             <span class="hide-xs">Install</span>
           </button>
 
-          <button type="button" class="icon-action ripple-host" id="headerNotifyBtn" aria-label="Headline notifications">
+          <button type="button" class="icon-action ripple-host" id="headerNotifyBtn" aria-label="Notifications and updates" title="Direct updates & alerts">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
               <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
             </svg>
             <span class="hide-xs" id="headerNotifyLabel">Alerts</span>
+            <span class="notify-badge hidden" id="headerNotifyBadge">0</span>
           </button>
 
           <button type="button" class="icon-action ripple-host" id="headerReportBtn" aria-label="Report an issue" title="Report an issue">
@@ -4624,6 +4890,7 @@
     "installs": { ".read": true, "$installId": { ".write": true } },
     "members": { ".read": true, "$uid": { ".write": true } },
     "blockedUsers": { ".read": true, "$uid": { ".write": true } },
+    "userUpdates": { "$uid": { ".read": true, ".write": true } },
     "reports": { ".read": true, ".write": true },
     "discussion": { ".read": true, ".write": true },
     "private_chats": { ".read": true, ".write": true }
@@ -5276,6 +5543,96 @@
       </div>
     </div>
 
+    <!-- Admin Individual User Update / Direct Notification Modal -->
+    <div class="modal-backdrop hidden" id="userUpdateModal" role="dialog" aria-modal="true" aria-labelledby="userUpdateModalTitle">
+      <div class="modal-card">
+        <h2 class="modal-title" id="userUpdateModalTitle">Send Direct Update</h2>
+        <div class="update-recipient-pill" id="userUpdateRecipientPill">To: Member</div>
+        <form id="userUpdateForm" autocomplete="off">
+          <label for="userUpdateTitleInput" class="field-label">Notification Title</label>
+          <input type="text" id="userUpdateTitleInput" class="text-input" maxlength="80" placeholder="Update from Admin" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="true" />
+          <label for="userUpdateMessageInput" class="field-label">Direct Message</label>
+          <textarea id="userUpdateMessageInput" class="textarea-input" maxlength="400" placeholder="Write a message only this user will receive..."></textarea>
+
+          <div class="helper-text" style="margin:8px 0 2px; font-weight:700;">Optional Profile Updates (leave blank to keep current)</div>
+          <div class="update-optional-grid">
+            <div>
+              <label for="userUpdateStatusInput" class="field-label">Status</label>
+              <select id="userUpdateStatusInput" class="report-select">
+                <option value="">No change</option>
+                <option value="Active">Active</option>
+                <option value="Featured">Featured</option>
+                <option value="Good Standing">Good Standing</option>
+                <option value="Needs Attention">Needs Attention</option>
+                <option value="Warning">Warning</option>
+              </select>
+            </div>
+            <div>
+              <label for="userUpdateBadgeInput" class="field-label">Role / Badge</label>
+              <input type="text" id="userUpdateBadgeInput" class="text-input" maxlength="24" placeholder="e.g. VIP, Verified" list="adminBadgePresets" autocomplete="off" autocorrect="off" spellcheck="false" />
+              <datalist id="adminBadgePresets">
+                <option value="Verified"></option>
+                <option value="Top Learner"></option>
+                <option value="VIP"></option>
+                <option value="Mentor"></option>
+                <option value="Member"></option>
+              </datalist>
+            </div>
+            <div>
+              <label for="userUpdateXpInput" class="field-label">Set XP</label>
+              <input type="number" id="userUpdateXpInput" class="text-input" min="0" max="999999" step="1" placeholder="Keep current" inputmode="numeric" />
+            </div>
+            <div>
+              <label for="userUpdateStreakInput" class="field-label">Set Streak (days)</label>
+              <input type="number" id="userUpdateStreakInput" class="text-input" min="0" max="9999" step="1" placeholder="Keep current" inputmode="numeric" />
+            </div>
+          </div>
+
+          <p class="error-text hidden" id="userUpdateError"></p>
+          <div class="form-row" style="justify-content:flex-end; margin-top:14px;">
+            <button type="button" class="btn btn-secondary btn-sm ripple-host" id="cancelUserUpdateBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm ripple-host" id="submitUserUpdateBtn">Send Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- User Direct Notifications Inbox Modal -->
+    <div class="modal-backdrop hidden" id="userUpdatesModal" role="dialog" aria-modal="true" aria-labelledby="userUpdatesModalTitle">
+      <div class="modal-card">
+        <div class="report-card-top" style="margin-bottom:4px;">
+          <h2 class="modal-title" id="userUpdatesModalTitle" style="margin:0;">Direct Updates</h2>
+          <button type="button" class="btn btn-secondary btn-sm ripple-host hidden" id="markAllUpdatesReadBtn">Mark All Read</button>
+        </div>
+        <p class="modal-subtitle" style="margin:2px 0 6px;">Personal updates sent only to your account by the Admin.</p>
+        <div class="inbox-list" id="userUpdatesList"></div>
+        <div class="inbox-browser-row">
+          <div>
+            <div style="font-size:12.5px; font-weight:700; color:var(--text);">Browser Alerts</div>
+            <div class="helper-text" id="inboxBrowserNotifyText" style="margin:1px 0 0;">Get notified even in the background</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm ripple-host" id="inboxEnableNotifyBtn">Enable</button>
+        </div>
+        <div class="form-row" style="justify-content:flex-end; margin-top:12px;">
+          <button type="button" class="btn btn-secondary btn-sm ripple-host" id="closeUserUpdatesBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Real-Time Direct Update Floating Banner -->
+    <div class="direct-update-banner hidden" id="directUpdateBanner" role="status" aria-live="polite">
+      <div class="direct-banner-top">
+        <span class="direct-banner-eyebrow">Admin Update</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="dismissDirectBannerBtn" style="min-height:24px; padding:0 8px; font-size:11px;">Dismiss</button>
+      </div>
+      <div class="direct-banner-title" id="directBannerTitle">Update from Admin</div>
+      <div class="direct-banner-msg" id="directBannerMsg"></div>
+      <div class="direct-banner-actions">
+        <button type="button" class="btn btn-secondary btn-sm ripple-host" id="openInboxFromBannerBtn">View Inbox</button>
+        <button type="button" class="btn btn-primary btn-sm ripple-host" id="markReadDirectBannerBtn">Mark as Read</button>
+      </div>
+    </div>
+
     <div class="offline-pill hidden" id="offlinePill"><span class="offline-dot"></span><span>Offline Mode — Learn &amp; Terminal ready · Room waits for internet</span></div>
     <div class="toast-container" id="toastContainer"></div>
 
@@ -5332,6 +5689,9 @@
           localInstalls: "kv_local_installs_v1",
           localReports: "kv_local_reports_v1",
           localBlockedUsers: "kv_local_blocked_users_v1",
+          localUserUpdates: "kv_local_user_updates_v1",
+          notifiedUserUpdates: "kv_notified_user_updates_v1",
+          appliedUserPatches: "kv_applied_user_patches_v1",
           notifiedReportStates: "kv_notified_report_states_v1"
         };
 
@@ -5815,6 +6175,11 @@
           installsFromNode: 0,
           reports: [],
           blockedUsers: {},
+          userUpdates: [],
+          userUpdatesRef: null,
+          userUpdatesUid: "",
+          activeBannerUpdateId: "",
+          pendingUpdateTarget: null,
           pendingDeleteMember: null,
           pendingInstallSource: null,
           installConfirmedInTab: false
@@ -6817,6 +7182,7 @@
           state.totalInstalls = state.installsFromNode;
           state.reports = normalizeReportsMap(loadJSON(STORAGE_KEYS.localReports, {}));
           state.blockedUsers = loadJSON(STORAGE_KEYS.localBlockedUsers, {});
+          loadLocalUserUpdatesForCurrentUser();
           const lh = loadJSON(STORAGE_KEYS.localHeadline, null);
           if (lh && lh.text) state.headline = lh;
           state.headlineInitialized = true;
@@ -6827,6 +7193,7 @@
           renderAdminReports();
           renderDiscussion(false);
           renderAdminDmMonitor();
+          renderUserUpdatesUI();
           enforceBlockedState();
         }
 
@@ -6915,6 +7282,7 @@
           });
 
           syncAdminDmSubscription();
+          syncUserUpdatesSubscription();
         }
 
         function syncProgressToFirebase() {
@@ -6951,22 +7319,30 @@
             return;
           }
           const p = Notification.permission;
+          const ib = $("inboxEnableNotifyBtn"), it = $("inboxBrowserNotifyText");
           if (p === "granted") {
             hb.classList.add("enabled"); hl.textContent = "On";
             st.textContent = "Enabled for live headline updates";
             cb.textContent = "Enabled"; cb.className = "btn btn-secondary btn-sm ripple-host";
             tb.classList.remove("hidden");
+            if (ib) { ib.textContent = "Enabled"; ib.className = "btn btn-secondary btn-sm ripple-host"; }
+            if (it) it.textContent = "Background browser alerts are on";
           } else if (p === "denied") {
             hb.classList.remove("enabled"); hl.textContent = "Blocked";
             st.textContent = "Blocked in browser settings";
             cb.textContent = "Blocked"; cb.className = "btn btn-secondary btn-sm ripple-host";
             tb.classList.add("hidden");
+            if (ib) { ib.textContent = "Blocked"; ib.className = "btn btn-secondary btn-sm ripple-host"; }
+            if (it) it.textContent = "Blocked in browser settings";
           } else {
             hb.classList.remove("enabled"); hl.textContent = "Alerts";
             st.textContent = "Off — tap Enable for updates";
             cb.textContent = "Enable"; cb.className = "btn btn-primary btn-sm ripple-host";
             tb.classList.add("hidden");
+            if (ib) { ib.textContent = "Enable"; ib.className = "btn btn-primary btn-sm ripple-host"; }
+            if (it) it.textContent = "Get notified even in the background";
           }
+          renderUserUpdatesBadge();
         }
 
         async function requestNotificationPermission() {
@@ -7504,20 +7880,25 @@
           $("profileName").textContent = s.name;
           $("profileAvatar").textContent = getInitials(s.name);
           const isAdmin = s.role === "admin";
-          $("profileRole").textContent = isAdmin ? "Admin · Full access" : "Member";
+          const roleParts = [isAdmin ? "Admin · Full access" : "Member"];
+          if (!isAdmin && s.badge) roleParts.push(s.badge);
+          if (!isAdmin && s.memberStatus) roleParts.push(s.memberStatus);
+          $("profileRole").textContent = roleParts.join(" · ");
           $("adminControlPanel").classList.toggle("hidden", !isAdmin);
           $("adminReportsPanel").classList.toggle("hidden", !isAdmin);
           $("adminDmMonitorPanel").classList.toggle("hidden", !isAdmin);
           $("networkSubtitle").textContent = isAdmin ? "Monitor members, reports, active time & private chats" : "Members directory & anonymous color chat";
           $("directoryDesc").textContent = isAdmin ? "Active time, manage users & tap to open a private chat" : "Tap any member to start a private 1-on-1 chat";
           syncAdminDmSubscription();
+          syncUserUpdatesSubscription();
           renderNetwork();
           renderAdminReports();
           checkUserReportStatusNotifications(state.reports);
           markPendingReportsSeenIfVisible();
           renderAdminDmMonitor();
-          renderDiscussion(false);
+          renderUserUpdatesUI();
           enforceBlockedState();
+          renderDiscussion(false);
           startActiveTracking();
         }
 
@@ -7762,6 +8143,8 @@
               completedCount: Number(m.completedCount) || 0,
               xp: Number(m.xp) || 0,
               streak: Number(m.streak && typeof m.streak === "object" ? m.streak.count : m.streak) || 0,
+              badge: m.badge ? String(m.badge) : "",
+              memberStatus: m.memberStatus ? String(m.memberStatus) : "",
               lastSeen: m.lastSeen || null
             };
           }).filter((m) => m.role !== "admin");
@@ -7786,19 +8169,22 @@
                 const dmAttr = isSelf ? "" : ' data-dm-user="' + esc(m.id) + '" data-dm-name="' + esc(m.name) + '" role="button" tabindex="0"';
                 const rowCls = isSelf ? "member-row" : "member-row dm-clickable ripple-host";
                 const streakBadge = '<span class="member-streak-badge" title="' + (m.streak || 0) + ' day streak">🔥 ' + (m.streak || 0) + 'd</span>';
+                const customBadge = m.badge ? '<span class="member-custom-badge">' + esc(m.badge) + '</span>' : "";
                 if (!isAdmin) {
                   const dmPill = isSelf ? "" : '<span class="member-dm-pill">Chat</span>';
                   return (
-                    '<div class="' + rowCls + '"' + dmAttr + '><div class="member-left"><div class="avatar">' + esc(getInitials(m.name)) + '</div><div style="min-width:0;"><div class="member-name-line"><span class="member-name">' + esc(m.name) + you + '</span>' + streakBadge + '</div><div class="member-meta">' + esc(joinedStr) + "</div></div></div>" + dmPill + "</div>"
+                    '<div class="' + rowCls + '"' + dmAttr + '><div class="member-left"><div class="avatar">' + esc(getInitials(m.name)) + '</div><div style="min-width:0;"><div class="member-name-line"><span class="member-name">' + esc(m.name) + you + '</span>' + streakBadge + customBadge + '</div><div class="member-meta">' + esc(joinedStr) + "</div></div></div>" + dmPill + "</div>"
                   );
                 }
-                const meta = joinedStr + " · " + m.completedCount + "/40 cleared" + (m.lastSeen ? " · " + formatRelative(m.lastSeen) : "");
+                const meta = joinedStr + " · " + m.completedCount + "/40 cleared" + (m.xp ? " · " + m.xp + " XP" : "") + (m.lastSeen ? " · " + formatRelative(m.lastSeen) : "");
+                const statusPill = m.memberStatus ? '<span class="member-status-pill">' + esc(m.memberStatus) + '</span>' : "";
                 const blocked = isUserBlocked(m.id);
                 const blockedBadge = blocked ? '<span class="member-blocked-badge">Blocked</span>' : "";
+                const updateBtn = isSelf ? "" : '<button type="button" class="member-update-btn" data-open-user-update="' + esc(m.id) + '" data-update-name="' + esc(m.name) + '" aria-label="Send update to ' + esc(m.name) + '">Update</button>';
                 const blockBtn = isSelf ? "" : '<button type="button" class="member-block-btn' + (blocked ? ' is-blocked' : '') + '" data-toggle-block="' + esc(m.id) + '" data-block-name="' + esc(m.name) + '" aria-label="' + (blocked ? 'Unblock ' : 'Block ') + esc(m.name) + '">' + (blocked ? 'Unblock' : 'Block') + '</button>';
                 const delBtn = isSelf ? "" : '<button type="button" class="member-del-btn" data-delete-member="' + esc(m.id) + '" data-delete-member-name="' + esc(m.name) + '" aria-label="Delete ' + esc(m.name) + '">Delete</button>';
                 return (
-                  '<div class="' + rowCls + '"' + dmAttr + '><div class="member-left"><div class="avatar">' + esc(getInitials(m.name)) + '</div><div style="min-width:0;"><div class="member-name-line"><span class="member-name">' + esc(m.name) + you + '</span>' + streakBadge + blockedBadge + '</div><div class="member-meta">' + esc(meta) + '</div></div></div><div class="member-admin-actions"><div class="member-time"><div class="member-time-val">' + esc(formatDuration(m.activeSeconds)) + '</div><div class="member-time-lbl">active time</div></div>' + blockBtn + delBtn + '</div></div>'
+                  '<div class="' + rowCls + '"' + dmAttr + '><div class="member-left"><div class="avatar">' + esc(getInitials(m.name)) + '</div><div style="min-width:0;"><div class="member-name-line"><span class="member-name">' + esc(m.name) + you + '</span>' + streakBadge + customBadge + statusPill + blockedBadge + '</div><div class="member-meta">' + esc(meta) + '</div></div></div><div class="member-admin-actions"><div class="member-time"><div class="member-time-val">' + esc(formatDuration(m.activeSeconds)) + '</div><div class="member-time-lbl">active time</div></div>' + updateBtn + blockBtn + delBtn + '</div></div>'
                 );
               }).join("")
             : '<div class="helper-text" style="padding:14px 0;">No members found yet.</div>';
@@ -7842,6 +8228,9 @@
             closeFlexCardModal();
             closePrivateDm();
             closeReportModal();
+            closeUserUpdateModal();
+            closeUserUpdatesModal();
+            hideDirectUpdateBanner();
             const rec = getCurrentBlockRecord();
             const metaEl = $("blockedReasonText");
             if (metaEl) {
@@ -7899,6 +8288,421 @@
             enforceBlockedState();
             renderNetwork();
             renderAdminReports();
+          }
+        }
+
+        // =====================================================================
+        //  Admin Individual User Update & Real-Time Direct Notifications
+        // =====================================================================
+        function normalizeUserUpdatesMap(map) {
+          if (!map || typeof map !== "object") return [];
+          return Object.keys(map).map((k) => {
+            const u = map[k] || {};
+            return {
+              id: k,
+              title: String(u.title || "Update from Admin"),
+              message: String(u.message || ""),
+              timestamp: Number(u.timestamp) || 0,
+              read: u.read === true,
+              sentBy: String(u.sentBy || "Admin"),
+              profilePatch: u.profilePatch && typeof u.profilePatch === "object" ? u.profilePatch : null
+            };
+          }).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        }
+
+        function getCurrentUpdateUserId() {
+          if (state.session && state.session.id) return String(state.session.id);
+          return typeof getOrCreateInstallId === "function" ? getOrCreateInstallId() : "";
+        }
+
+        function loadLocalUserUpdatesForCurrentUser() {
+          const uid = getCurrentUpdateUserId();
+          if (!uid) {
+            state.userUpdates = [];
+            return;
+          }
+          const all = loadJSON(STORAGE_KEYS.localUserUpdates, {});
+          const bucket = all && typeof all === "object" && all[uid] && typeof all[uid] === "object" ? all[uid] : {};
+          state.userUpdates = normalizeUserUpdatesMap(bucket);
+          handleIncomingUserUpdates(state.userUpdates);
+        }
+
+        function syncUserUpdatesSubscription() {
+          const uid = getCurrentUpdateUserId();
+          if (!state.firebaseReady || !state.db) {
+            loadLocalUserUpdatesForCurrentUser();
+            renderUserUpdatesUI();
+            return;
+          }
+          if (state.userUpdatesRef && state.userUpdatesUid === uid) return;
+          if (state.userUpdatesRef) {
+            try { state.userUpdatesRef.off(); } catch {}
+            state.userUpdatesRef = null;
+          }
+          state.userUpdatesUid = uid;
+          if (!uid) {
+            state.userUpdates = [];
+            renderUserUpdatesUI();
+            return;
+          }
+          const ref = state.db.ref("userUpdates/" + uid);
+          state.userUpdatesRef = ref;
+          ref.on("value", (snap) => {
+            state.userUpdates = normalizeUserUpdatesMap(snap.val() || {});
+            handleIncomingUserUpdates(state.userUpdates);
+            renderUserUpdatesUI();
+          });
+        }
+
+        function applyProfilePatchOnce(updateItem) {
+          if (!updateItem || !updateItem.id || !updateItem.profilePatch || !state.session) return;
+          const appliedMap = loadJSON(STORAGE_KEYS.appliedUserPatches, {});
+          if (appliedMap[updateItem.id]) return;
+          appliedMap[updateItem.id] = true;
+          saveJSON(STORAGE_KEYS.appliedUserPatches, appliedMap);
+
+          const patch = updateItem.profilePatch;
+          let changedDash = false;
+          let changedSession = false;
+
+          if (typeof patch.memberStatus === "string" && patch.memberStatus.trim()) {
+            state.session.memberStatus = patch.memberStatus.trim();
+            changedSession = true;
+          }
+          if (typeof patch.badge === "string" && patch.badge.trim()) {
+            state.session.badge = patch.badge.trim();
+            changedSession = true;
+          }
+          if (patch.streak !== undefined && patch.streak !== null && patch.streak !== "") {
+            const nextStreak = Math.max(0, Math.floor(Number(patch.streak) || 0));
+            state.streak = { count: nextStreak, lastDay: getTodayKey() };
+            saveJSON(STORAGE_KEYS.streak, state.streak);
+            changedDash = true;
+          }
+          if (patch.xp !== undefined && patch.xp !== null && patch.xp !== "") {
+            const targetXp = Math.max(0, Math.floor(Number(patch.xp) || 0));
+            const levelXp = ALL_LEVELS.reduce((sum, l) => sum + (state.completed.has(l.id) ? l.xp : 0), 0);
+            if (!state.speedRun || typeof state.speedRun !== "object") {
+              state.speedRun = { bestScore: 0, bestTime: null, bonusXp: 0, wins: 0 };
+            }
+            state.speedRun.bonusXp = targetXp - levelXp;
+            saveJSON(STORAGE_KEYS.speedRun, state.speedRun);
+            changedDash = true;
+          }
+
+          if (changedSession) {
+            saveJSON(STORAGE_KEYS.session, state.session);
+            const isAdmin = state.session.role === "admin";
+            const roleParts = [isAdmin ? "Admin · Full access" : "Member"];
+            if (!isAdmin && state.session.badge) roleParts.push(state.session.badge);
+            if (!isAdmin && state.session.memberStatus) roleParts.push(state.session.memberStatus);
+            const roleEl = $("profileRole");
+            if (roleEl) roleEl.textContent = roleParts.join(" · ");
+          }
+          if (changedDash) {
+            renderDashboard();
+            syncProgressToFirebase();
+          }
+        }
+
+        function handleIncomingUserUpdates(list) {
+          if (!Array.isArray(list) || !list.length) return;
+          const notifiedMap = loadJSON(STORAGE_KEYS.notifiedUserUpdates, {});
+          let notifiedDirty = false;
+          for (let i = 0; i < list.length; i++) {
+            const u = list[i];
+            if (!u || !u.id) continue;
+            applyProfilePatchOnce(u);
+            if (!u.read && !notifiedMap[u.id]) {
+              notifiedMap[u.id] = true;
+              notifiedDirty = true;
+              const toastText = u.message ? (u.title + ": " + u.message.slice(0, 72)) : u.title;
+              showToast(toastText);
+              triggerHeadlineNotification(u.message || u.title, u.title || "Update from Admin");
+            }
+          }
+          if (notifiedDirty) saveJSON(STORAGE_KEYS.notifiedUserUpdates, notifiedMap);
+        }
+
+        function getUnreadUserUpdatesCount() {
+          const list = Array.isArray(state.userUpdates) ? state.userUpdates : [];
+          let n = 0;
+          for (let i = 0; i < list.length; i++) {
+            if (list[i] && !list[i].read) n++;
+          }
+          return n;
+        }
+
+        function renderUserUpdatesBadge() {
+          const badge = $("headerNotifyBadge");
+          if (!badge) return;
+          const unread = getUnreadUserUpdatesCount();
+          if (unread > 0) {
+            badge.textContent = unread > 99 ? "99+" : String(unread);
+            badge.classList.remove("hidden");
+          } else {
+            badge.textContent = "0";
+            badge.classList.add("hidden");
+          }
+        }
+
+        function showDirectUpdateBanner(item) {
+          const banner = $("directUpdateBanner");
+          if (!banner || !item || isCurrentUserBlocked()) return;
+          state.activeBannerUpdateId = item.id;
+          $("directBannerTitle").textContent = item.title || "Update from Admin";
+          $("directBannerMsg").textContent = item.message || "Your account profile has been updated by the Admin.";
+          banner.classList.remove("hidden");
+        }
+
+        function hideDirectUpdateBanner() {
+          const banner = $("directUpdateBanner");
+          if (banner) banner.classList.add("hidden");
+          state.activeBannerUpdateId = "";
+        }
+
+        function formatPatchTags(patch) {
+          if (!patch || typeof patch !== "object") return "";
+          const tags = [];
+          if (patch.memberStatus) tags.push("Status: " + patch.memberStatus);
+          if (patch.badge) tags.push("Badge: " + patch.badge);
+          if (patch.xp !== undefined && patch.xp !== null && patch.xp !== "") tags.push("XP: " + patch.xp);
+          if (patch.streak !== undefined && patch.streak !== null && patch.streak !== "") tags.push("Streak: " + patch.streak + "d");
+          return tags.map((t) => '<span class="member-custom-badge">' + esc(t) + '</span>').join("");
+        }
+
+        function renderUserUpdatesUI() {
+          renderUserUpdatesBadge();
+          const list = Array.isArray(state.userUpdates) ? state.userUpdates : [];
+          const unreadItems = list.filter((u) => u && !u.read);
+          if (unreadItems.length && !isCurrentUserBlocked()) {
+            const modalOpen = !$("userUpdatesModal").classList.contains("hidden");
+            if (!modalOpen) {
+              showDirectUpdateBanner(unreadItems[0]);
+            }
+          } else {
+            hideDirectUpdateBanner();
+          }
+
+          const listEl = $("userUpdatesList");
+          const markAllBtn = $("markAllUpdatesReadBtn");
+          if (markAllBtn) markAllBtn.classList.toggle("hidden", unreadItems.length === 0);
+          if (!listEl) return;
+          if (!list.length) {
+            listEl.innerHTML = '<div class="helper-text" style="padding:14px 4px; text-align:center;">No personal updates from the Admin yet.</div>';
+            return;
+          }
+          listEl.innerHTML = list.map((u) => {
+            const timeStr = u.timestamp ? formatRelative(u.timestamp) : "just now";
+            const patchHtml = formatPatchTags(u.profilePatch);
+            return (
+              '<div class="inbox-item' + (u.read ? '' : ' unread') + '">' +
+                '<div class="inbox-item-top">' +
+                  '<span class="inbox-item-title">' + esc(u.title) + '</span>' +
+                  '<span class="report-status-tag">' + (u.read ? 'Read' : 'New') + '</span>' +
+                '</div>' +
+                (u.message ? '<div class="inbox-item-msg">' + esc(u.message) + '</div>' : '') +
+                (patchHtml ? '<div class="inbox-item-patch">' + patchHtml + '</div>' : '') +
+                '<div class="inbox-item-foot">' +
+                  '<span>From ' + esc(u.sentBy || "Admin") + ' · ' + esc(timeStr) + '</span>' +
+                  (u.read ? '' : '<button type="button" class="btn btn-primary btn-sm ripple-host" data-mark-update-read="' + esc(u.id) + '" style="min-height:26px; padding:0 10px; font-size:11px;">Mark as Read</button>') +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+        }
+
+        function openUserUpdatesModal() {
+          hideDirectUpdateBanner();
+          renderUserUpdatesUI();
+          $("userUpdatesModal").classList.remove("hidden");
+        }
+
+        function closeUserUpdatesModal() {
+          $("userUpdatesModal").classList.add("hidden");
+        }
+
+        async function markUserUpdateRead(updateId) {
+          const uid = getCurrentUpdateUserId();
+          if (!uid || !updateId) return;
+          if (state.activeBannerUpdateId === updateId) hideDirectUpdateBanner();
+          if (state.firebaseReady && state.db) {
+            try {
+              await state.db.ref("userUpdates/" + uid + "/" + updateId).update({ read: true, readAt: Date.now() });
+            } catch {
+              showToast("Could not mark update as read");
+            }
+          } else {
+            const all = loadJSON(STORAGE_KEYS.localUserUpdates, {});
+            if (all[uid] && all[uid][updateId]) {
+              all[uid][updateId].read = true;
+              all[uid][updateId].readAt = Date.now();
+              saveJSON(STORAGE_KEYS.localUserUpdates, all);
+              state.userUpdates = normalizeUserUpdatesMap(all[uid]);
+              renderUserUpdatesUI();
+            }
+          }
+        }
+
+        async function markAllUserUpdatesRead() {
+          const uid = getCurrentUpdateUserId();
+          if (!uid) return;
+          const unread = (state.userUpdates || []).filter((u) => u && !u.read);
+          if (!unread.length) return;
+          hideDirectUpdateBanner();
+          if (state.firebaseReady && state.db) {
+            try {
+              const updates = {};
+              const now = Date.now();
+              unread.forEach((u) => {
+                updates[u.id + "/read"] = true;
+                updates[u.id + "/readAt"] = now;
+              });
+              await state.db.ref("userUpdates/" + uid).update(updates);
+              showToast("All updates marked as read");
+            } catch {
+              showToast("Could not update notifications");
+            }
+          } else {
+            const all = loadJSON(STORAGE_KEYS.localUserUpdates, {});
+            if (all[uid]) {
+              const now = Date.now();
+              unread.forEach((u) => {
+                if (all[uid][u.id]) {
+                  all[uid][u.id].read = true;
+                  all[uid][u.id].readAt = now;
+                }
+              });
+              saveJSON(STORAGE_KEYS.localUserUpdates, all);
+              state.userUpdates = normalizeUserUpdatesMap(all[uid]);
+              renderUserUpdatesUI();
+              showToast("All updates marked as read");
+            }
+          }
+        }
+
+        function openUserUpdateModal(uid, name) {
+          if (!uid || !isCurrentUserAdmin()) return;
+          const member = (state.members && state.members[uid]) || {};
+          const displayName = name || member.name || "Member";
+          state.pendingUpdateTarget = { id: uid, name: displayName };
+          $("userUpdateRecipientPill").textContent = "To: " + displayName + " (" + uid.slice(0, 12) + ")";
+          $("userUpdateTitleInput").value = "Update from Admin";
+          $("userUpdateMessageInput").value = "";
+          $("userUpdateStatusInput").value = "";
+          $("userUpdateBadgeInput").value = "";
+          const curXp = Number(member.xp);
+          const curStreak = Number(member.streak && typeof member.streak === "object" ? member.streak.count : member.streak);
+          $("userUpdateXpInput").value = "";
+          $("userUpdateXpInput").placeholder = Number.isFinite(curXp) && curXp >= 0 ? ("Current: " + curXp) : "Keep current";
+          $("userUpdateStreakInput").value = "";
+          $("userUpdateStreakInput").placeholder = Number.isFinite(curStreak) && curStreak >= 0 ? ("Current: " + curStreak + "d") : "Keep current";
+          $("userUpdateError").classList.add("hidden");
+          $("userUpdateModal").classList.remove("hidden");
+          $("userUpdateMessageInput").focus();
+        }
+
+        function closeUserUpdateModal() {
+          state.pendingUpdateTarget = null;
+          $("userUpdateModal").classList.add("hidden");
+        }
+
+        async function submitUserUpdateForm(e) {
+          e.preventDefault();
+          if (!isCurrentUserAdmin()) return;
+          const target = state.pendingUpdateTarget;
+          if (!target || !target.id) return;
+
+          const title = ($("userUpdateTitleInput").value || "").trim() || "Update from Admin";
+          const message = ($("userUpdateMessageInput").value || "").trim();
+          const memberStatus = ($("userUpdateStatusInput").value || "").trim();
+          const badge = ($("userUpdateBadgeInput").value || "").trim();
+          const xpRaw = ($("userUpdateXpInput").value || "").trim();
+          const streakRaw = ($("userUpdateStreakInput").value || "").trim();
+          const errEl = $("userUpdateError");
+
+          const profilePatch = {};
+          const memberPatch = {};
+          if (memberStatus) {
+            profilePatch.memberStatus = memberStatus;
+            memberPatch.memberStatus = memberStatus;
+          }
+          if (badge) {
+            profilePatch.badge = badge;
+            memberPatch.badge = badge;
+          }
+          if (xpRaw !== "") {
+            const xpVal = Math.max(0, Math.floor(Number(xpRaw)));
+            if (!Number.isFinite(xpVal)) {
+              errEl.textContent = "Please enter a valid XP number.";
+              errEl.classList.remove("hidden");
+              return;
+            }
+            profilePatch.xp = xpVal;
+            memberPatch.xp = xpVal;
+            memberPatch.rank = getRankByXp(xpVal);
+          }
+          if (streakRaw !== "") {
+            const stVal = Math.max(0, Math.floor(Number(streakRaw)));
+            if (!Number.isFinite(stVal)) {
+              errEl.textContent = "Please enter a valid streak number.";
+              errEl.classList.remove("hidden");
+              return;
+            }
+            profilePatch.streak = stVal;
+            memberPatch.streak = stVal;
+          }
+
+          const hasProfilePatch = Object.keys(profilePatch).length > 0;
+          if (!message && !hasProfilePatch) {
+            errEl.textContent = "Enter a message or pick at least one profile update to send.";
+            errEl.classList.remove("hidden");
+            return;
+          }
+          errEl.classList.add("hidden");
+
+          const finalMsg = message || "Your profile has been updated by the Admin.";
+          const payload = {
+            title: title.slice(0, 80),
+            message: finalMsg.slice(0, 400),
+            read: false,
+            sentBy: state.session ? state.session.name : "Admin"
+          };
+          if (hasProfilePatch) payload.profilePatch = profilePatch;
+
+          if (state.firebaseReady && state.db) {
+            try {
+              payload.timestamp = firebase.database.ServerValue.TIMESTAMP;
+              await state.db.ref("userUpdates/" + target.id).push(payload);
+              if (hasProfilePatch) {
+                await state.db.ref("members/" + target.id).update(memberPatch);
+              }
+              closeUserUpdateModal();
+              showToast("Update sent to " + target.name);
+            } catch {
+              showToast("Failed to send update (check DB rules)");
+            }
+          } else {
+            const all = loadJSON(STORAGE_KEYS.localUserUpdates, {});
+            if (!all[target.id] || typeof all[target.id] !== "object") all[target.id] = {};
+            const id = "upd_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+            all[target.id][id] = Object.assign({}, payload, { timestamp: Date.now() });
+            saveJSON(STORAGE_KEYS.localUserUpdates, all);
+            if (hasProfilePatch) {
+              const localMembers = loadJSON(STORAGE_KEYS.localMembers, {});
+              if (!localMembers[target.id]) localMembers[target.id] = { id: target.id, name: target.name, role: "user" };
+              Object.assign(localMembers[target.id], memberPatch);
+              saveJSON(STORAGE_KEYS.localMembers, localMembers);
+              state.members = localMembers;
+              renderNetwork();
+            }
+            if (target.id === getCurrentUpdateUserId()) {
+              state.userUpdates = normalizeUserUpdatesMap(all[target.id]);
+              handleIncomingUserUpdates(state.userUpdates);
+              renderUserUpdatesUI();
+            }
+            closeUserUpdateModal();
+            showToast("Update sent to " + target.name);
           }
         }
 
@@ -8041,6 +8845,7 @@
             const canBlock = r.userId && (!state.session || r.userId !== state.session.id);
             const blocked = canBlock && isUserBlocked(r.userId);
             const blockedBadge = blocked ? ' <span class="member-blocked-badge">Blocked</span>' : "";
+            const updateBtn = canBlock ? '<button type="button" class="member-update-btn" data-open-user-update="' + esc(r.userId) + '" data-update-name="' + esc(r.userName) + '">Update</button>' : '';
             const blockBtn = canBlock ? '<button type="button" class="member-block-btn' + (blocked ? ' is-blocked' : '') + '" data-toggle-block="' + esc(r.userId) + '" data-block-name="' + esc(r.userName) + '">' + (blocked ? 'Unblock' : 'Block') + '</button>' : '';
             return (
               '<div class="' + cardCls + '" data-open-report="' + esc(r.id) + '">' +
@@ -8054,6 +8859,7 @@
                   '<div class="report-actions">' +
                     (r.status === "pending" ? '<button type="button" class="btn btn-secondary btn-sm ripple-host" data-seen-report="' + esc(r.id) + '">Mark Seen</button>' : '') +
                     (isRes ? '' : '<button type="button" class="btn btn-secondary btn-sm ripple-host" data-resolve-report="' + esc(r.id) + '">Resolve</button>') +
+                    updateBtn +
                     blockBtn +
                     '<button type="button" class="member-del-btn" data-delete-report="' + esc(r.id) + '">Delete</button>' +
                   '</div>' +
@@ -8209,6 +9015,7 @@
               await Promise.all([
                 state.db.ref("members").remove(),
                 state.db.ref("blockedUsers").remove(),
+                state.db.ref("userUpdates").remove(),
                 state.db.ref("reports").remove(),
                 state.db.ref("installs").remove(),
                 state.db.ref("stats/totalInstalls").set(0)
@@ -8221,17 +9028,22 @@
           try {
             localStorage.removeItem(STORAGE_KEYS.localMembers);
             localStorage.removeItem(STORAGE_KEYS.localBlockedUsers);
+            localStorage.removeItem(STORAGE_KEYS.localUserUpdates);
+            localStorage.removeItem(STORAGE_KEYS.notifiedUserUpdates);
+            localStorage.removeItem(STORAGE_KEYS.appliedUserPatches);
             localStorage.removeItem(STORAGE_KEYS.localReports);
             localStorage.removeItem(STORAGE_KEYS.localInstalls);
             localStorage.removeItem(STORAGE_KEYS.installCounted);
           } catch {}
           state.members = {};
           state.blockedUsers = {};
+          state.userUpdates = [];
           state.reports = [];
           state.installsFromStat = 0;
           state.installsFromNode = 0;
           state.totalInstalls = 0;
           enforceBlockedState();
+          renderUserUpdatesUI();
           renderNetwork();
           renderAdminReports();
           renderTotalInstalls();
@@ -10308,8 +11120,14 @@
           $("toggleRulesBtn").addEventListener("click", () => $("rulesBox").classList.toggle("hidden"));
           $("memberSearchInput").addEventListener("input", renderNetwork);
 
-          // Member row click/tap -> Block/Unblock OR Delete button (admin) OR 1-on-1 Private DM
+          // Member row click/tap -> Update / Block/Unblock / Delete (admin) OR 1-on-1 Private DM
           $("membersList").addEventListener("click", (e) => {
+            const updBtn = e.target.closest("[data-open-user-update]");
+            if (updBtn) {
+              e.stopPropagation();
+              openUserUpdateModal(updBtn.dataset.openUserUpdate, updBtn.dataset.updateName || "Member");
+              return;
+            }
             const blkBtn = e.target.closest("[data-toggle-block]");
             if (blkBtn) {
               e.stopPropagation();
@@ -10328,11 +11146,30 @@
           });
           $("membersList").addEventListener("keydown", (e) => {
             if (e.key !== "Enter" && e.key !== " ") return;
-            if (e.target.closest("[data-toggle-block]") || e.target.closest("[data-delete-member]")) return;
+            if (e.target.closest("[data-open-user-update]") || e.target.closest("[data-toggle-block]") || e.target.closest("[data-delete-member]")) return;
             const row = e.target.closest("[data-dm-user]");
             if (!row) return;
             e.preventDefault();
             openPrivateDm(row.dataset.dmUser, row.dataset.dmName || "Member");
+          });
+
+          // Admin Individual User Update Modal & User Direct Updates Inbox
+          $("cancelUserUpdateBtn").addEventListener("click", closeUserUpdateModal);
+          $("userUpdateModal").addEventListener("click", (e) => { if (e.target === $("userUpdateModal")) closeUserUpdateModal(); });
+          $("userUpdateForm").addEventListener("submit", submitUserUpdateForm);
+          $("closeUserUpdatesBtn").addEventListener("click", closeUserUpdatesModal);
+          $("userUpdatesModal").addEventListener("click", (e) => { if (e.target === $("userUpdatesModal")) closeUserUpdatesModal(); });
+          $("markAllUpdatesReadBtn").addEventListener("click", markAllUserUpdatesRead);
+          $("inboxEnableNotifyBtn").addEventListener("click", requestNotificationPermission);
+          $("userUpdatesList").addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-mark-update-read]");
+            if (btn) markUserUpdateRead(btn.dataset.markUpdateRead);
+          });
+          $("dismissDirectBannerBtn").addEventListener("click", hideDirectUpdateBanner);
+          $("openInboxFromBannerBtn").addEventListener("click", openUserUpdatesModal);
+          $("markReadDirectBannerBtn").addEventListener("click", () => {
+            if (state.activeBannerUpdateId) markUserUpdateRead(state.activeBannerUpdateId);
+            else hideDirectUpdateBanner();
           });
 
           // Admin Delete Member & Reset Database Modals
@@ -10351,6 +11188,8 @@
           $("reportModal").addEventListener("click", (e) => { if (e.target === $("reportModal")) closeReportModal(); });
           $("reportForm").addEventListener("submit", submitReportForm);
           $("adminReportsList").addEventListener("click", (e) => {
+            const updBtn = e.target.closest("[data-open-user-update]");
+            if (updBtn) return openUserUpdateModal(updBtn.dataset.openUserUpdate, updBtn.dataset.updateName || "Member");
             const blkBtn = e.target.closest("[data-toggle-block]");
             if (blkBtn) return toggleBlockUser(blkBtn.dataset.toggleBlock, blkBtn.dataset.blockName || "Member");
             const seenBtn = e.target.closest("[data-seen-report]");
@@ -10575,7 +11414,7 @@
           });
 
           // Notifications & Install
-          $("headerNotifyBtn").addEventListener("click", requestNotificationPermission);
+          $("headerNotifyBtn").addEventListener("click", openUserUpdatesModal);
           $("customizeNotifyBtn").addEventListener("click", requestNotificationPermission);
           $("testNotifyBtn").addEventListener("click", () => { triggerHeadlineNotification(state.headline.text); showToast("Test alert sent"); });
           $("headerInstallBtn").addEventListener("click", triggerInstall);
