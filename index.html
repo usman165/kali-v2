@@ -4617,6 +4617,51 @@
         background: rgba(15, 23, 42, 0.03);
         border-color: rgba(15, 23, 42, 0.1);
       }
+
+      /* App Update Available Banner (visible to all users) */
+      .app-update-banner {
+        position: fixed;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(calc(100vw - 24px), 460px);
+        z-index: 340;
+        padding: 11px 14px;
+        border-radius: 14px;
+        background: rgba(11, 26, 22, 0.96);
+        border: 1px solid rgba(16, 240, 159, 0.52);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        animation: pop-in 200ms var(--ease);
+      }
+
+      html[data-mode="light"] .app-update-banner {
+        background: rgba(240, 253, 248, 0.98);
+        border-color: rgba(4, 120, 87, 0.42);
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      }
+
+      body.user-blocked .app-update-banner {
+        display: none !important;
+      }
+
+      .app-update-banner-text {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+        flex: 1 1 190px;
+      }
+
+      .app-update-banner-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
     </style>
   </head>
 
@@ -5380,6 +5425,13 @@
           </div>
           <div class="setting-row">
             <div>
+              <div style="font-weight:700; font-size:13.5px;">Update App</div>
+              <div class="helper-text" id="appUpdateStatusText" style="margin-top:2px;">Check for the latest version and refresh cache</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm ripple-host" id="checkAppUpdateBtn">Update App</button>
+          </div>
+          <div class="setting-row">
+            <div>
               <div style="font-weight:700; font-size:13.5px;">Game Progress</div>
               <div class="helper-text" style="margin-top:2px;">Lock all levels back to Level 1</div>
             </div>
@@ -5683,6 +5735,15 @@
       <div class="direct-banner-actions">
         <button type="button" class="btn btn-secondary btn-sm ripple-host" id="openInboxFromBannerBtn">View Inbox</button>
         <button type="button" class="btn btn-primary btn-sm ripple-host" id="markReadDirectBannerBtn">Mark as Read</button>
+      </div>
+    </div>
+
+    <!-- Automatic New App Version Available Banner -->
+    <div class="app-update-banner hidden" id="appUpdateBanner" role="status" aria-live="polite">
+      <div class="app-update-banner-text">New version available — Tap Update</div>
+      <div class="app-update-banner-actions">
+        <button type="button" class="btn btn-secondary btn-sm ripple-host" id="dismissAppUpdateBannerBtn">Later</button>
+        <button type="button" class="btn btn-primary btn-sm ripple-host" id="applyAppUpdateBannerBtn">Update Now</button>
       </div>
     </div>
 
@@ -11472,6 +11533,9 @@
           $("testNotifyBtn").addEventListener("click", () => { triggerHeadlineNotification(state.headline.text); showToast("Test alert sent"); });
           $("headerInstallBtn").addEventListener("click", triggerInstall);
           $("customizeInstallBtn").addEventListener("click", triggerInstall);
+          $("checkAppUpdateBtn").addEventListener("click", () => triggerAppUpdate(false));
+          $("applyAppUpdateBannerBtn").addEventListener("click", () => triggerAppUpdate(true));
+          $("dismissAppUpdateBannerBtn").addEventListener("click", hideAppUpdateBanner);
           $("gateInstallBtn").addEventListener("click", triggerInstall);
           $("closeInstallModalBtn").addEventListener("click", () => $("installModal").classList.add("hidden"));
 
@@ -11662,6 +11726,94 @@
         // =====================================================================
         //  Boot
         // =====================================================================
+        function showAppUpdateBanner() {
+          const banner = $("appUpdateBanner");
+          const statusEl = $("appUpdateStatusText");
+          if (statusEl && !state.updatingApp) {
+            statusEl.textContent = "New version ready — tap Update App";
+          }
+          if (!banner || state.appUpdateDismissed || isCurrentUserBlocked()) return;
+          banner.classList.remove("hidden");
+        }
+
+        function hideAppUpdateBanner() {
+          state.appUpdateDismissed = true;
+          const banner = $("appUpdateBanner");
+          if (banner) banner.classList.add("hidden");
+        }
+
+        function bindServiceWorkerUpdates(reg) {
+          if (!reg) return;
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            showAppUpdateBanner();
+            showToast("New version available — Tap Update");
+          }
+          reg.addEventListener("updatefound", () => {
+            const installing = reg.installing;
+            if (!installing) return;
+            installing.addEventListener("statechange", () => {
+              if (installing.state === "installed" && navigator.serviceWorker.controller) {
+                state.appUpdateDismissed = false;
+                showAppUpdateBanner();
+                showToast("New version available — Tap Update");
+              }
+            });
+          });
+        }
+
+        function reloadAppFresh() {
+          if (state.appReloading) return;
+          state.appReloading = true;
+          try {
+            const nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set("v", String(Date.now()));
+            window.location.replace(nextUrl.toString());
+          } catch {
+            window.location.reload();
+          }
+        }
+
+        async function triggerAppUpdate(fromBanner) {
+          if (state.updatingApp) return;
+          state.updatingApp = true;
+          const btn = $("checkAppUpdateBtn");
+          const bannerBtn = $("applyAppUpdateBannerBtn");
+          const statusEl = $("appUpdateStatusText");
+          if (btn) { btn.disabled = true; btn.textContent = "Updating..."; }
+          if (bannerBtn) { bannerBtn.disabled = true; bannerBtn.textContent = "Updating..."; }
+          if (statusEl) statusEl.textContent = "Checking for updates...";
+          showToast("Checking for updates...");
+
+          try {
+            if ("serviceWorker" in navigator) {
+              const reg =
+                state.swReg ||
+                (await navigator.serviceWorker.getRegistration("./public/")) ||
+                (await navigator.serviceWorker.getRegistration());
+              if (reg) {
+                state.swReg = reg;
+                await reg.update().catch(() => {});
+                if (reg.waiting) {
+                  try { reg.waiting.postMessage({ type: "SKIP_WAITING" }); } catch {}
+                } else if (reg.installing) {
+                  try { reg.installing.postMessage({ type: "SKIP_WAITING" }); } catch {}
+                }
+              }
+            }
+
+            if ("caches" in window && typeof caches.keys === "function") {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((k) => caches.delete(k).catch(() => false)));
+            }
+
+            if (statusEl) statusEl.textContent = fromBanner ? "Applying new version..." : "Cache cleared — reloading latest version...";
+            setTimeout(reloadAppFresh, 220);
+          } catch {
+            if (statusEl) statusEl.textContent = "Refreshing app...";
+            setTimeout(reloadAppFresh, 220);
+          }
+        }
+
         function boot() {
           sandboxTerm = createTermInstance({
             form: "sandboxForm", input: "sandboxInput", screen: "sandboxScreen",
@@ -11694,8 +11846,21 @@
           initFirebase();
 
           if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.addEventListener("controllerchange", () => {
+              if (state.updatingApp && !state.appReloading) {
+                reloadAppFresh();
+              } else if (!state.appUpdateDismissed && !state.updatingApp) {
+                showAppUpdateBanner();
+              }
+            });
             window.addEventListener("load", () => {
-              navigator.serviceWorker.register("./public/sw.js", { scope: "./public/" }).then((r) => (state.swReg = r)).catch(() => {});
+              navigator.serviceWorker
+                .register("./public/sw.js", { scope: "./public/" })
+                .then((r) => {
+                  state.swReg = r;
+                  bindServiceWorkerUpdates(r);
+                })
+                .catch(() => {});
             });
           }
 
