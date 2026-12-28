@@ -4169,6 +4169,136 @@
       html[data-compact="compact"] .category-grid {
         gap: 10px;
       }
+
+      /* Admin Block / Unblock Toggle & Real-Time Restricted Overlay */
+      .member-block-btn {
+        min-height: 30px;
+        padding: 0 10px;
+        border-radius: 8px;
+        font-size: 11.5px;
+        font-weight: 700;
+        background: rgba(251, 146, 60, 0.14);
+        border: 1px solid rgba(251, 146, 60, 0.45);
+        color: #fb923c;
+        transition: background 140ms var(--ease), transform 120ms var(--ease);
+      }
+
+      .member-block-btn:hover {
+        background: rgba(251, 146, 60, 0.25);
+      }
+
+      .member-block-btn.is-blocked {
+        background: rgba(16, 240, 159, 0.14);
+        border-color: rgba(16, 240, 159, 0.45);
+        color: #10f09f;
+      }
+
+      .member-block-btn.is-blocked:hover {
+        background: rgba(16, 240, 159, 0.25);
+      }
+
+      .member-block-btn:active {
+        transform: scale(0.95);
+      }
+
+      .member-blocked-badge {
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(239, 68, 68, 0.18);
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        color: #f87171;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+
+      body.user-blocked .sticky-shell,
+      body.user-blocked .app-main,
+      body.user-blocked .bottom-nav,
+      body.user-blocked .offline-pill {
+        display: none !important;
+      }
+
+      #blockedOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: radial-gradient(circle at 50% 15%, rgba(239, 68, 68, 0.14), transparent 52%), #0d111a;
+      }
+
+      #blockedOverlay.hidden {
+        display: none !important;
+      }
+
+      html[data-mode="light"] #blockedOverlay {
+        background: radial-gradient(circle at 50% 15%, rgba(239, 68, 68, 0.12), transparent 52%), #eef3fb;
+      }
+
+      .blocked-card {
+        width: min(100%, 410px);
+        padding: 32px 24px;
+        border-radius: 22px;
+        background: rgba(18, 24, 38, 0.96);
+        border: 1px solid rgba(239, 68, 68, 0.38);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+        text-align: center;
+      }
+
+      html[data-mode="light"] .blocked-card {
+        background: rgba(255, 255, 255, 0.96);
+        border-color: rgba(239, 68, 68, 0.32);
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.15);
+      }
+
+      .blocked-icon-wrap {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 16px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        color: #f87171;
+      }
+
+      .blocked-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #f87171;
+        margin-bottom: 8px;
+      }
+
+      .blocked-title {
+        margin: 0 0 10px;
+        font-size: 21px;
+        font-weight: 800;
+        line-height: 1.3;
+        color: var(--text);
+      }
+
+      .blocked-sub {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: var(--text-secondary);
+      }
+
+      .blocked-meta {
+        margin-top: 14px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
     </style>
   </head>
 
@@ -4493,6 +4623,7 @@
     },
     "installs": { ".read": true, "$installId": { ".write": true } },
     "members": { ".read": true, "$uid": { ".write": true } },
+    "blockedUsers": { ".read": true, "$uid": { ".write": true } },
     "reports": { ".read": true, ".write": true },
     "discussion": { ".read": true, ".write": true },
     "private_chats": { ".read": true, ".write": true }
@@ -5129,6 +5260,22 @@
       </div>
     </div>
 
+    <!-- Real-Time Blocked User Full-Screen Overlay -->
+    <div id="blockedOverlay" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="blockedOverlayTitle">
+      <div class="blocked-card">
+        <div class="blocked-icon-wrap" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div class="blocked-eyebrow">Access Restricted</div>
+        <h1 class="blocked-title" id="blockedOverlayTitle">Access Restricted — Your account has been blocked by the Admin.</h1>
+        <p class="blocked-sub">You cannot use the Terminal, send messages, or submit reports while blocked. Access will restore automatically if an Admin unblocks your account.</p>
+        <p class="blocked-meta" id="blockedReasonText"></p>
+      </div>
+    </div>
+
     <div class="offline-pill hidden" id="offlinePill"><span class="offline-dot"></span><span>Offline Mode — Learn &amp; Terminal ready · Room waits for internet</span></div>
     <div class="toast-container" id="toastContainer"></div>
 
@@ -5184,6 +5331,7 @@
           installCounted: "kv_install_counted",
           localInstalls: "kv_local_installs_v1",
           localReports: "kv_local_reports_v1",
+          localBlockedUsers: "kv_local_blocked_users_v1",
           notifiedReportStates: "kv_notified_report_states_v1"
         };
 
@@ -5666,6 +5814,7 @@
           installsFromStat: 0,
           installsFromNode: 0,
           reports: [],
+          blockedUsers: {},
           pendingDeleteMember: null,
           pendingInstallSource: null,
           installConfirmedInTab: false
@@ -6667,6 +6816,7 @@
           state.installsFromNode = Object.keys(localInstalls).length;
           state.totalInstalls = state.installsFromNode;
           state.reports = normalizeReportsMap(loadJSON(STORAGE_KEYS.localReports, {}));
+          state.blockedUsers = loadJSON(STORAGE_KEYS.localBlockedUsers, {});
           const lh = loadJSON(STORAGE_KEYS.localHeadline, null);
           if (lh && lh.text) state.headline = lh;
           state.headlineInitialized = true;
@@ -6677,6 +6827,7 @@
           renderAdminReports();
           renderDiscussion(false);
           renderAdminDmMonitor();
+          enforceBlockedState();
         }
 
         function subscribeFirebase() {
@@ -6744,6 +6895,16 @@
             renderAdminReports();
             checkUserReportStatusNotifications(state.reports);
             markPendingReportsSeenIfVisible();
+          });
+
+          // Real-time Blocked Users (instant enforcement & Admin toggle sync)
+          state.db.ref("blockedUsers").on("value", (snap) => {
+            const val = snap.val();
+            state.blockedUsers = val && typeof val === "object" ? val : {};
+            saveJSON(STORAGE_KEYS.localBlockedUsers, state.blockedUsers);
+            enforceBlockedState();
+            renderNetwork();
+            renderAdminReports();
           });
 
           // Anonymous Room: strictly latest 100 messages for fast performance
@@ -7356,6 +7517,7 @@
           markPendingReportsSeenIfVisible();
           renderAdminDmMonitor();
           renderDiscussion(false);
+          enforceBlockedState();
           startActiveTracking();
         }
 
@@ -7631,12 +7793,113 @@
                   );
                 }
                 const meta = joinedStr + " · " + m.completedCount + "/40 cleared" + (m.lastSeen ? " · " + formatRelative(m.lastSeen) : "");
+                const blocked = isUserBlocked(m.id);
+                const blockedBadge = blocked ? '<span class="member-blocked-badge">Blocked</span>' : "";
+                const blockBtn = isSelf ? "" : '<button type="button" class="member-block-btn' + (blocked ? ' is-blocked' : '') + '" data-toggle-block="' + esc(m.id) + '" data-block-name="' + esc(m.name) + '" aria-label="' + (blocked ? 'Unblock ' : 'Block ') + esc(m.name) + '">' + (blocked ? 'Unblock' : 'Block') + '</button>';
                 const delBtn = isSelf ? "" : '<button type="button" class="member-del-btn" data-delete-member="' + esc(m.id) + '" data-delete-member-name="' + esc(m.name) + '" aria-label="Delete ' + esc(m.name) + '">Delete</button>';
                 return (
-                  '<div class="' + rowCls + '"' + dmAttr + '><div class="member-left"><div class="avatar">' + esc(getInitials(m.name)) + '</div><div style="min-width:0;"><div class="member-name-line"><span class="member-name">' + esc(m.name) + you + '</span>' + streakBadge + '</div><div class="member-meta">' + esc(meta) + '</div></div></div><div class="member-admin-actions"><div class="member-time"><div class="member-time-val">' + esc(formatDuration(m.activeSeconds)) + '</div><div class="member-time-lbl">active time</div></div>' + delBtn + '</div></div>'
+                  '<div class="' + rowCls + '"' + dmAttr + '><div class="member-left"><div class="avatar">' + esc(getInitials(m.name)) + '</div><div style="min-width:0;"><div class="member-name-line"><span class="member-name">' + esc(m.name) + you + '</span>' + streakBadge + blockedBadge + '</div><div class="member-meta">' + esc(meta) + '</div></div></div><div class="member-admin-actions"><div class="member-time"><div class="member-time-val">' + esc(formatDuration(m.activeSeconds)) + '</div><div class="member-time-lbl">active time</div></div>' + blockBtn + delBtn + '</div></div>'
                 );
               }).join("")
             : '<div class="helper-text" style="padding:14px 0;">No members found yet.</div>';
+        }
+
+        // =====================================================================
+        //  Admin Block / Unblock User & Real-Time Enforcement
+        // =====================================================================
+        function isUserBlocked(uid) {
+          if (!uid || !state.blockedUsers || typeof state.blockedUsers !== "object") return false;
+          const entry = state.blockedUsers[uid];
+          return Boolean(entry && (entry === true || entry.blocked === true));
+        }
+
+        function isCurrentUserBlocked() {
+          if (isCurrentUserAdmin()) return false;
+          const uid = state.session && state.session.id ? String(state.session.id) : "";
+          const devId = typeof getOrCreateInstallId === "function" ? getOrCreateInstallId() : "";
+          return (uid && isUserBlocked(uid)) || (devId && isUserBlocked(devId));
+        }
+
+        function getCurrentBlockRecord() {
+          if (isCurrentUserAdmin()) return null;
+          const uid = state.session && state.session.id ? String(state.session.id) : "";
+          const devId = typeof getOrCreateInstallId === "function" ? getOrCreateInstallId() : "";
+          if (uid && isUserBlocked(uid)) return state.blockedUsers[uid];
+          if (devId && isUserBlocked(devId)) return state.blockedUsers[devId];
+          return null;
+        }
+
+        function enforceBlockedState() {
+          const overlay = $("blockedOverlay");
+          if (!overlay) return;
+          const blocked = isCurrentUserBlocked();
+          document.body.classList.toggle("user-blocked", blocked);
+          overlay.classList.toggle("hidden", !blocked);
+          if (blocked) {
+            if (state.drawerOpen) closeDrawer();
+            closeMissionModal();
+            closeSpeedRunModal();
+            closeFlexCardModal();
+            closePrivateDm();
+            closeReportModal();
+            const rec = getCurrentBlockRecord();
+            const metaEl = $("blockedReasonText");
+            if (metaEl) {
+              const parts = [];
+              if (rec && rec.reason) parts.push("Reason: " + rec.reason);
+              if (rec && rec.blockedAt) parts.push("Blocked " + formatRelative(rec.blockedAt));
+              metaEl.textContent = parts.join(" · ");
+            }
+          }
+        }
+
+        async function toggleBlockUser(uid, name, reason) {
+          if (!uid || !isCurrentUserAdmin()) return;
+          if (state.session && uid === state.session.id) {
+            showToast("Cannot block the active Admin account");
+            return;
+          }
+          const displayName = name || "User";
+          const currentlyBlocked = isUserBlocked(uid);
+          if (state.firebaseReady && state.db) {
+            try {
+              if (currentlyBlocked) {
+                await state.db.ref("blockedUsers/" + uid).remove();
+                showToast(displayName + " unblocked");
+              } else {
+                await state.db.ref("blockedUsers/" + uid).set({
+                  blocked: true,
+                  userName: displayName,
+                  blockedAt: firebase.database.ServerValue.TIMESTAMP,
+                  blockedBy: state.session ? state.session.name : "Admin",
+                  reason: reason || "Blocked by Admin"
+                });
+                showToast(displayName + " blocked");
+              }
+            } catch {
+              showToast("Failed to update block status (check DB rules)");
+            }
+          } else {
+            const local = loadJSON(STORAGE_KEYS.localBlockedUsers, {});
+            if (currentlyBlocked) {
+              delete local[uid];
+              showToast(displayName + " unblocked");
+            } else {
+              local[uid] = {
+                blocked: true,
+                userName: displayName,
+                blockedAt: Date.now(),
+                blockedBy: state.session ? state.session.name : "Admin",
+                reason: reason || "Blocked by Admin"
+              };
+              showToast(displayName + " blocked");
+            }
+            saveJSON(STORAGE_KEYS.localBlockedUsers, local);
+            state.blockedUsers = local;
+            enforceBlockedState();
+            renderNetwork();
+            renderAdminReports();
+          }
         }
 
         // =====================================================================
@@ -7775,6 +8038,10 @@
             const statusLabel = isRes ? "Resolved" : (isSeen ? "Seen" : "Pending");
             const cardCls = "report-card" + (isRes ? " resolved" : (isSeen ? " seen" : ""));
             const timeStr = r.timestamp ? formatRelative(r.timestamp) : "just now";
+            const canBlock = r.userId && (!state.session || r.userId !== state.session.id);
+            const blocked = canBlock && isUserBlocked(r.userId);
+            const blockedBadge = blocked ? ' <span class="member-blocked-badge">Blocked</span>' : "";
+            const blockBtn = canBlock ? '<button type="button" class="member-block-btn' + (blocked ? ' is-blocked' : '') + '" data-toggle-block="' + esc(r.userId) + '" data-block-name="' + esc(r.userName) + '">' + (blocked ? 'Unblock' : 'Block') + '</button>' : '';
             return (
               '<div class="' + cardCls + '" data-open-report="' + esc(r.id) + '">' +
                 '<div class="report-card-top">' +
@@ -7783,10 +8050,11 @@
                 '</div>' +
                 '<div class="report-message">' + esc(r.message) + '</div>' +
                 '<div class="report-card-foot">' +
-                  '<span class="report-meta">From <strong>' + esc(r.userName) + '</strong> · ' + esc(timeStr) + '</span>' +
+                  '<span class="report-meta">From <strong>' + esc(r.userName) + '</strong>' + blockedBadge + ' · ' + esc(timeStr) + '</span>' +
                   '<div class="report-actions">' +
                     (r.status === "pending" ? '<button type="button" class="btn btn-secondary btn-sm ripple-host" data-seen-report="' + esc(r.id) + '">Mark Seen</button>' : '') +
                     (isRes ? '' : '<button type="button" class="btn btn-secondary btn-sm ripple-host" data-resolve-report="' + esc(r.id) + '">Resolve</button>') +
+                    blockBtn +
                     '<button type="button" class="member-del-btn" data-delete-report="' + esc(r.id) + '">Delete</button>' +
                   '</div>' +
                 '</div>' +
@@ -7796,6 +8064,10 @@
         }
 
         function openReportModal() {
+          if (isCurrentUserBlocked()) {
+            showToast("Access restricted — your account is blocked.");
+            return;
+          }
           $("reportReasonInput").value = "Bug / Issue";
           $("reportMessageInput").value = "";
           $("reportError").classList.add("hidden");
@@ -7809,6 +8081,11 @@
 
         async function submitReportForm(e) {
           e.preventDefault();
+          if (isCurrentUserBlocked()) {
+            showToast("Access restricted — your account is blocked.");
+            closeReportModal();
+            return;
+          }
           const reason = $("reportReasonInput").value || "Bug / Issue";
           const message = ($("reportMessageInput").value || "").trim();
           const errEl = $("reportError");
@@ -7931,6 +8208,7 @@
             try {
               await Promise.all([
                 state.db.ref("members").remove(),
+                state.db.ref("blockedUsers").remove(),
                 state.db.ref("reports").remove(),
                 state.db.ref("installs").remove(),
                 state.db.ref("stats/totalInstalls").set(0)
@@ -7942,15 +8220,18 @@
           }
           try {
             localStorage.removeItem(STORAGE_KEYS.localMembers);
+            localStorage.removeItem(STORAGE_KEYS.localBlockedUsers);
             localStorage.removeItem(STORAGE_KEYS.localReports);
             localStorage.removeItem(STORAGE_KEYS.localInstalls);
             localStorage.removeItem(STORAGE_KEYS.installCounted);
           } catch {}
           state.members = {};
+          state.blockedUsers = {};
           state.reports = [];
           state.installsFromStat = 0;
           state.installsFromNode = 0;
           state.totalInstalls = 0;
+          enforceBlockedState();
           renderNetwork();
           renderAdminReports();
           renderTotalInstalls();
@@ -8430,6 +8711,7 @@
 
         async function sendDiscussionMessage(rawText) {
           if (!state.session) return showToast("Please log in first");
+          if (isCurrentUserBlocked()) return showToast("Access restricted — your account is blocked.");
           const isAdmin = state.session.role === "admin";
           if (state.chatLocked && !isAdmin) return showToast("Chat is locked by Admin");
           if (Date.now() < state.chatCooldownUntil) {
@@ -8639,6 +8921,7 @@
 
         async function sendPrivateDm(rawText) {
           if (!state.session || !state.activeDmPairId || state.activeDmReadOnly) return;
+          if (isCurrentUserBlocked()) return showToast("Access restricted — your account is blocked.");
           const text = String(rawText || "").trim().slice(0, 500);
           if (!text) return;
 
@@ -9169,6 +9452,10 @@
 
           $(ids.form).addEventListener("submit", (e) => {
             e.preventDefault();
+            if (isCurrentUserBlocked()) {
+              showToast("Access restricted — your account is blocked.");
+              return;
+            }
             const inp = $(ids.input);
             const val = inp.value;
             inp.value = "";
@@ -10021,8 +10308,14 @@
           $("toggleRulesBtn").addEventListener("click", () => $("rulesBox").classList.toggle("hidden"));
           $("memberSearchInput").addEventListener("input", renderNetwork);
 
-          // Member row click/tap -> Delete button (admin) OR 1-on-1 Private DM
+          // Member row click/tap -> Block/Unblock OR Delete button (admin) OR 1-on-1 Private DM
           $("membersList").addEventListener("click", (e) => {
+            const blkBtn = e.target.closest("[data-toggle-block]");
+            if (blkBtn) {
+              e.stopPropagation();
+              toggleBlockUser(blkBtn.dataset.toggleBlock, blkBtn.dataset.blockName || "Member");
+              return;
+            }
             const delBtn = e.target.closest("[data-delete-member]");
             if (delBtn) {
               e.stopPropagation();
@@ -10035,7 +10328,7 @@
           });
           $("membersList").addEventListener("keydown", (e) => {
             if (e.key !== "Enter" && e.key !== " ") return;
-            if (e.target.closest("[data-delete-member]")) return;
+            if (e.target.closest("[data-toggle-block]") || e.target.closest("[data-delete-member]")) return;
             const row = e.target.closest("[data-dm-user]");
             if (!row) return;
             e.preventDefault();
@@ -10058,6 +10351,8 @@
           $("reportModal").addEventListener("click", (e) => { if (e.target === $("reportModal")) closeReportModal(); });
           $("reportForm").addEventListener("submit", submitReportForm);
           $("adminReportsList").addEventListener("click", (e) => {
+            const blkBtn = e.target.closest("[data-toggle-block]");
+            if (blkBtn) return toggleBlockUser(blkBtn.dataset.toggleBlock, blkBtn.dataset.blockName || "Member");
             const seenBtn = e.target.closest("[data-seen-report]");
             if (seenBtn) return markReportSeenById(seenBtn.dataset.seenReport, false);
             const resBtn = e.target.closest("[data-resolve-report]");
