@@ -1,0 +1,34 @@
+{
+  "id": "/kali-basics/",
+  "name": "Kali Basics — Network Vault",
+  "short_name": "Kali Vault",
+  "description": "Offline-ready Kali Linux basic commands library with Roman Urdu descriptions, live network members, and headline alerts.",
+  "start_url": "/kali-basics/",
+  "scope": "/kali-basics/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d111a",
+  "theme_color": "#0d111a",
+  "lang": "en",
+  "categories": ["education", "utilities", "developer"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

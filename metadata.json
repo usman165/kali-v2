@@ -1,0 +1,8 @@
+{
+  "name": "Remix Kali Basics — Network Vault",
+  "description": "Offline-ready Kali Linux basic commands library with Roman Urdu descriptions, live network members, headline announcements, and theme customization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
