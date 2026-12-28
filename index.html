@@ -24,6 +24,7 @@
     <link rel="manifest" href="./public/manifest.json" id="manifestLink" />
     <link rel="icon" type="image/svg+xml" href="./public/icon.svg" id="faviconSvgLink" />
     <link rel="icon" type="image/png" sizes="192x192" href="./public/icon-192.png" id="faviconPngLink" />
+    <link rel="shortcut icon" type="image/png" href="./public/icon-192.png" id="shortcutIconLink" />
     <link rel="apple-touch-icon" sizes="180x180" href="./public/apple-touch-icon.png" id="appleTouchIconLink" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2489,8 +2490,10 @@
         pointer-events: none;
         z-index: 0;
         opacity: 1;
-        transform: translateZ(0);
+        transform: translate3d(0, 0, 0);
         will-change: transform;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
         transition: opacity 260ms var(--ease);
       }
 
@@ -4809,7 +4812,7 @@
 
         <div class="drawer-section">
           <h3 class="drawer-section-title">App Name &amp; Icon</h3>
-          <p class="drawer-section-desc">Live-updates header, welcome screen, tab title &amp; favicon</p>
+          <p class="drawer-section-desc">Live-updates header, welcome screen, tab title, favicon &amp; manifest</p>
           <label for="customNameInput" class="field-label">Custom App Name</label>
           <div class="inline-name-row">
             <input type="text" id="customNameInput" class="text-input" maxlength="28" placeholder="Kali Vault" />
@@ -4822,9 +4825,15 @@
             <button type="button" class="btn btn-secondary btn-sm ripple-host" id="uploadIconBtn">Upload Icon</button>
             <button type="button" class="btn btn-secondary btn-sm ripple-host" id="resetBrandBtn">Reset</button>
           </div>
-          <p class="helper-text" style="line-height: 1.45;">
-            Updates everywhere inside the app immediately. Android/Chrome locks the installed home-screen shortcut name &amp; icon at install time.
-          </p>
+          <div style="margin-top: 12px; padding: 11px 12px; border-radius: 12px; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.11);">
+            <div style="font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 4px;">Update Home Screen Icon</div>
+            <p class="helper-text" style="margin: 0 0 9px; line-height: 1.45;">
+              Your custom name &amp; icon update inside the app and manifest right away. Because Android/Chrome caches installed launcher icons at OS level, tap below to add or re-install the updated shortcut.
+            </p>
+            <button type="button" class="btn btn-secondary btn-sm ripple-host" id="reinstallBrandBtn" style="width: 100%; justify-content: center;">
+              Add / Re-install to Home Screen
+            </button>
+          </div>
         </div>
 
         <div class="drawer-section">
@@ -4894,8 +4903,8 @@
     <!-- Strict Install-Only Gate Screen (Locked until opened as installed standalone PWA) -->
     <div class="install-gate hidden" id="installGate" role="dialog" aria-modal="true" aria-labelledby="installGateTitle">
       <div class="install-gate-card">
-        <div class="install-gate-logo">
-          <img src="./public/icon-192.png" alt="Kali Vault Logo" />
+        <div class="install-gate-logo" id="installGateLogo">
+          <img src="./public/icon-192.png" alt="Kali Vault Logo" id="installGateLogoImg" />
         </div>
         <span class="install-gate-badge">Install Required</span>
         <h1 class="install-gate-title" id="installGateTitle">Kali Basics — Network Vault</h1>
@@ -4917,7 +4926,8 @@
     <!-- Bold Animated Welcome Splash Screen -->
     <div class="welcome-splash hidden" id="welcomeSplash" role="dialog" aria-modal="true">
       <div class="welcome-card">
-        <div class="welcome-eyebrow">ACCESS GRANTED</div>
+        <div class="brand-mark" id="welcomeBrandMark" style="width:52px; height:52px; border-radius:14px; margin:0 auto 14px;"></div>
+        <div class="welcome-eyebrow" id="welcomeEyebrow">ACCESS GRANTED</div>
         <h1 class="welcome-headline" id="welcomeHeadline">WELCOME USER</h1>
         <p class="welcome-sub" id="welcomeSub">Your interactive Kali Linux training arena is ready.</p>
         <button type="button" class="btn btn-primary ripple-host" id="enterDashboardBtn" style="min-height:48px; padding:0 28px; font-size:15px;">
@@ -6048,7 +6058,7 @@
           if (!canvas || !canvas.getContext) return null;
           const ctx = canvas.getContext("2d");
 
-          // Helper shared by mobile and desktop for customizable particle speed
+          // Helper for customizable particle speed (1.0 = exact default desktop speed)
           function getAnimSpeedFactor() {
             const s = state.prefs.animSpeed || "normal";
             if (s === "calm") return 0.55;
@@ -6056,241 +6066,20 @@
             return 1.0;
           }
 
-          // GPU-lightweight 60fps mobile mode on touch devices (double-bounce + auto-reset)
-          if (IS_TOUCH_DEVICE) {
-            const MOBILE_INIT_PARTICLES = 18;
-            const MOBILE_MAX_PARTICLES = 48;
-            const MOBILE_RESET_MS = 19000;
-            const MOBILE_SPLIT_COOLDOWN_MS = 280;
-            const MOBILE_DPR_CAP = 1.25;
-            const MOBILE_LINK_DIST = 115;
-            const MOBILE_LINK_DIST_SQ = MOBILE_LINK_DIST * MOBILE_LINK_DIST;
-
-            let mWidth = window.innerWidth;
-            let mHeight = window.innerHeight;
-            let mDpr = Math.min(window.devicePixelRatio || 1, MOBILE_DPR_CAP);
-            let mParticles = [];
-            let mRafId = 0;
-            let mLastTime = 0;
-            let mLastResetAt = 0;
-            let mSpeedFactor = getAnimSpeedFactor();
-            let mEnabled = state.prefs.bgAnim !== false;
-            let mResizeRaf = 0;
-            let mAccentRgb = "16, 240, 159";
-            let mSkipLinesUntil = 0;
-
-            function mParseRgb(raw) {
-              if (!raw) return null;
-              const s = raw.trim();
-              if (s.startsWith("#")) {
-                const hex = s.slice(1);
-                if (hex.length === 3) {
-                  return parseInt(hex[0] + hex[0], 16) + ", " + parseInt(hex[1] + hex[1], 16) + ", " + parseInt(hex[2] + hex[2], 16);
-                }
-                if (hex.length === 6) {
-                  const r = parseInt(hex.slice(0, 2), 16);
-                  const g = parseInt(hex.slice(2, 4), 16);
-                  const b = parseInt(hex.slice(4, 6), 16);
-                  if (![r, g, b].some(Number.isNaN)) return r + ", " + g + ", " + b;
-                }
-              }
-              const m = s.match(/rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
-              return m ? m[1] + ", " + m[2] + ", " + m[3] : null;
-            }
-
-            function mRefreshAccent() {
-              const raw = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
-              const parsed = mParseRgb(raw);
-              if (parsed) mAccentRgb = parsed;
-            }
-
-            function mRefreshSpeed() {
-              mSpeedFactor = getAnimSpeedFactor();
-            }
-
-            function mMakeParticle(x, y, vx, vy, splitStamp) {
-              return {
-                x: x,
-                y: y,
-                vx: vx,
-                vy: vy,
-                r: 1.5 + Math.random() * 1.4,
-                lastSplitAt: splitStamp || 0
-              };
-            }
-
-            function mSeed() {
-              mParticles = [];
-              for (let i = 0; i < MOBILE_INIT_PARTICLES; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const speed = 0.3 + Math.random() * 0.44;
-                mParticles.push(mMakeParticle(
-                  Math.random() * mWidth,
-                  Math.random() * mHeight,
-                  Math.cos(angle) * speed,
-                  Math.sin(angle) * speed,
-                  0
-                ));
-              }
-            }
-
-            function mSpawnSplit(source, edgeNormalX, edgeNormalY, now) {
-              if (mParticles.length >= MOBILE_MAX_PARTICLES) return;
-              if (now - source.lastSplitAt < MOBILE_SPLIT_COOLDOWN_MS) return;
-              source.lastSplitAt = now;
-              const baseAngle = Math.atan2(edgeNormalY, edgeNormalX);
-              const spread = (Math.random() < 0.5 ? 1 : -1) * (0.28 + Math.random() * 0.55);
-              const childAngle = baseAngle + spread;
-              const speed = Math.max(0.32, Math.min(0.85, Math.hypot(source.vx, source.vy) * (0.9 + Math.random() * 0.2)));
-              mParticles.push(mMakeParticle(
-                Math.max(2, Math.min(mWidth - 2, source.x + edgeNormalX * 4)),
-                Math.max(2, Math.min(mHeight - 2, source.y + edgeNormalY * 4)),
-                Math.cos(childAngle) * speed,
-                Math.sin(childAngle) * speed,
-                now
-              ));
-            }
-
-            function mResize() {
-              mWidth = window.innerWidth;
-              mHeight = window.innerHeight;
-              mDpr = Math.min(window.devicePixelRatio || 1, MOBILE_DPR_CAP);
-              canvas.width = Math.floor(mWidth * mDpr);
-              canvas.height = Math.floor(mHeight * mDpr);
-              canvas.style.width = mWidth + "px";
-              canvas.style.height = mHeight + "px";
-              ctx.setTransform(mDpr, 0, 0, mDpr, 0, 0);
-              if (!mParticles.length) mSeed();
-              else {
-                for (let i = 0; i < mParticles.length; i++) {
-                  if (mParticles[i].x > mWidth) mParticles[i].x = Math.random() * mWidth;
-                  if (mParticles[i].y > mHeight) mParticles[i].y = Math.random() * mHeight;
-                }
-              }
-            }
-
-            function mDraw(now) {
-              mRafId = 0;
-              if (!mEnabled || document.hidden) return;
-              if (!mLastResetAt) mLastResetAt = now;
-              else if (now - mLastResetAt >= MOBILE_RESET_MS) {
-                mSeed();
-                mLastResetAt = now;
-              }
-              const dt = (mLastTime ? Math.min((now - mLastTime) / 16.667, 2.0) : 1) * mSpeedFactor;
-              mLastTime = now;
-
-              ctx.clearRect(0, 0, mWidth, mHeight);
-              const existingCount = mParticles.length;
-              const rgb = mAccentRgb;
-
-              for (let i = 0; i < existingCount; i++) {
-                const p = mParticles[i];
-                p.x += p.vx * dt;
-                p.y += p.vy * dt;
-                if (p.x <= 0) {
-                  p.x = 0;
-                  p.vx = Math.abs(p.vx);
-                  mSpawnSplit(p, 1, 0, now);
-                } else if (p.x >= mWidth) {
-                  p.x = mWidth;
-                  p.vx = -Math.abs(p.vx);
-                  mSpawnSplit(p, -1, 0, now);
-                }
-                if (p.y <= 0) {
-                  p.y = 0;
-                  p.vy = Math.abs(p.vy);
-                  mSpawnSplit(p, 0, 1, now);
-                } else if (p.y >= mHeight) {
-                  p.y = mHeight;
-                  p.vy = -Math.abs(p.vy);
-                  mSpawnSplit(p, 0, -1, now);
-                }
-              }
-
-              const count = mParticles.length;
-              // Skip line connections briefly during active scroll/touchmove for zero jank
-              if (now >= mSkipLinesUntil) {
-                ctx.lineWidth = 0.85;
-                ctx.strokeStyle = "rgba(" + rgb + ",0.16)";
-                ctx.beginPath();
-                for (let i = 0; i < count; i++) {
-                  const a = mParticles[i];
-                  let links = 0;
-                  for (let j = i + 1; j < count && links < 3; j++) {
-                    const b = mParticles[j];
-                    const dx = a.x - b.x;
-                    const dy = a.y - b.y;
-                    if (dx * dx + dy * dy < MOBILE_LINK_DIST_SQ) {
-                      links++;
-                      ctx.moveTo(a.x, a.y);
-                      ctx.lineTo(b.x, b.y);
-                    }
-                  }
-                }
-                ctx.stroke();
-              }
-
-              // Single batched draw for glowing floating dots
-              ctx.fillStyle = "rgba(" + rgb + ",0.78)";
-              ctx.beginPath();
-              for (let i = 0; i < count; i++) {
-                const p = mParticles[i];
-                ctx.moveTo(p.x + p.r, p.y);
-                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-              }
-              ctx.fill();
-
-              mRafId = requestAnimationFrame(mDraw);
-            }
-
-            function mStart() {
-              if (!mEnabled || document.hidden || mRafId) return;
-              mLastTime = 0;
-              mLastResetAt = performance.now();
-              mRafId = requestAnimationFrame(mDraw);
-            }
-
-            function mStop() {
-              if (mRafId) { cancelAnimationFrame(mRafId); mRafId = 0; mLastTime = 0; }
-            }
-
-            function mSetEnabled(next) {
-              mEnabled = Boolean(next);
-              canvas.classList.toggle("hidden-anim", !mEnabled);
-              if (!mEnabled) {
-                mStop();
-                ctx.clearRect(0, 0, mWidth, mHeight);
-              } else {
-                mRefreshAccent();
-                mRefreshSpeed();
-                mStart();
-              }
-            }
-
-            const markScrolling = () => { mSkipLinesUntil = performance.now() + 140; };
-            window.addEventListener("scroll", markScrolling, { passive: true });
-            window.addEventListener("touchmove", markScrolling, { passive: true });
-            window.addEventListener("resize", () => {
-              if (mResizeRaf) cancelAnimationFrame(mResizeRaf);
-              mResizeRaf = requestAnimationFrame(() => { mResizeRaf = 0; mResize(); });
-            }, { passive: true });
-            document.addEventListener("visibilitychange", () => {
-              if (document.hidden) mStop();
-              else mStart();
-            });
-
-            mRefreshAccent();
-            mResize();
-            mSetEnabled(mEnabled);
-            return { refreshAccent: mRefreshAccent, setEnabled: mSetEnabled, refreshSpeed: mRefreshSpeed };
-          }
-
+          // Unified desktop engine running identically on BOTH desktop and mobile
+          // Optimized with zero per-frame array/bucket allocations & passive listeners
           const PARTICLE_COUNT_MOBILE = 130;
           const PARTICLE_COUNT_DESKTOP = 220;
           const DPR_CAP = 1.4;
           const RESTITUTION = 1.0; // Pure elastic bounce — zero speed loss on wall impact
           const grid = new Map();
+          const bucketPool = [];
+          const usedBuckets = [];
+          const linesFar = [];
+          const linesMid = [];
+          const linesNear = [];
+          const magFar = [];
+          const magNear = [];
 
           let width = window.innerWidth;
           let height = window.innerHeight;
@@ -6299,9 +6088,15 @@
           let trail = [];
           let rafId = 0;
           let lastTime = 0;
+          let speedFactor = getAnimSpeedFactor();
           let enabled = state.prefs.bgAnim !== false;
           let resizeRaf = 0;
           let accentRgb = "16, 240, 159";
+          let strokeFar = "rgba(16, 240, 159, 0.08)";
+          let strokeMid = "rgba(16, 240, 159, 0.16)";
+          let strokeNear = "rgba(16, 240, 159, 0.28)";
+          let fillHalo = "rgba(16, 240, 159, 0.16)";
+          let fillDot = "rgba(16, 240, 159, 0.88)";
 
           const pointer = {
             x: width * 0.5,
@@ -6339,7 +6134,18 @@
               .getPropertyValue("--accent")
               .trim();
             const parsed = parseCssColorToRgb(raw);
-            if (parsed) accentRgb = parsed;
+            if (parsed) {
+              accentRgb = parsed;
+              strokeFar = "rgba(" + parsed + ",0.08)";
+              strokeMid = "rgba(" + parsed + ",0.16)";
+              strokeNear = "rgba(" + parsed + ",0.28)";
+              fillHalo = "rgba(" + parsed + ",0.16)";
+              fillDot = "rgba(" + parsed + ",0.88)";
+            }
+          }
+
+          function refreshSpeed() {
+            speedFactor = getAnimSpeedFactor();
           }
 
           function getParticleTarget() {
@@ -6358,7 +6164,8 @@
               r: 1.3 + Math.random() * 1.7,
               magnetFactor: 0.72 + Math.random() * 0.56,
               orbitRadius: 10 + Math.random() * 34,
-              orbitDir: Math.random() < 0.5 ? 1 : -1
+              orbitDir: Math.random() < 0.5 ? 1 : -1,
+              ricochet: 0
             };
           }
 
@@ -6387,29 +6194,25 @@
             seedParticles();
           }
 
-          function pushTrail(x, y) {
-            trail.push({ x, y, life: 1 });
-            if (trail.length > 18) trail.shift();
-          }
-
           function drawFrame(now) {
             rafId = 0;
             if (!enabled || document.hidden) return;
 
-            const dt = (lastTime ? Math.min((now - lastTime) / 16.667, 2.0) : 1) * getAnimSpeedFactor();
+            const dt = (lastTime ? Math.min((now - lastTime) / 16.667, 2.0) : 1) * speedFactor;
             lastTime = now;
 
             ctx.clearRect(0, 0, width, height);
 
-            const isMobile = width < 768;
-            const linkDist = isMobile ? 82 : 102;
+            const isNarrow = width < 768;
+            const linkDist = isNarrow ? 82 : 102;
             const linkDistSq = linkDist * linkDist;
-            const cursorDist = isMobile ? 160 : 210;
+            const cursorDist = isNarrow ? 160 : 210;
             const cursorDistSq = cursorDist * cursorDist;
             const rgb = accentRgb;
             const pCount = particles.length;
 
-            if (pointer.active) {
+            // Pointer glow & magnetic pull only for non-touch desktop pointer (zero touch glow on mobile)
+            if (!IS_TOUCH_DEVICE && pointer.active) {
               pointer.fade = Math.min(1, pointer.fade + 0.16 * dt);
             } else {
               pointer.fade = Math.max(0, pointer.fade - 0.045 * dt);
@@ -6418,11 +6221,11 @@
             const px = pointer.x;
             const py = pointer.y;
             const pFade = pointer.fade;
-            const hasPointer = pFade > 0.02;
+            const hasPointer = !IS_TOUCH_DEVICE && pFade > 0.02;
             const magnetDamp = Math.pow(0.92, dt);
-            const baseMaxMagSpeed = isMobile ? 9.5 : 12;
+            const baseMaxMagSpeed = isNarrow ? 9.5 : 12;
 
-            // Global Iron-to-Magnet physics: ALL particles trail behind the cursor/finger
+            // Global Iron-to-Magnet physics + exact desktop elastic wall bounce
             for (let i = 0; i < pCount; i++) {
               const p = particles[i];
               const maxMagSpeed = baseMaxMagSpeed * p.magnetFactor;
@@ -6435,18 +6238,15 @@
                 const ny = dy / dist;
 
                 if (dist > p.orbitRadius) {
-                  // Strong global pull across the entire viewport so every particle chases the magnet
                   const distBoost = Math.min(1.6, 0.55 + dist / 340);
                   const pull = (0.34 + 0.42 * distBoost) * p.magnetFactor * pFade * dt;
                   p.vx += nx * pull;
                   p.vy += ny * pull;
 
-                  // Gentle trailing swirl makes the iron swarm look organic
                   const swirl = 0.065 * p.orbitDir * pFade * dt;
                   p.vx += -ny * swirl;
                   p.vy += nx * swirl;
                 } else {
-                  // Soft cushion + micro-swirl right around the magnet tip so particles cluster cleanly
                   const push = (1 - dist / p.orbitRadius) * 0.28 * pFade * dt;
                   p.vx -= nx * push;
                   p.vy -= ny * push;
@@ -6455,7 +6255,6 @@
                   p.vy += nx * orbit;
                 }
 
-                // Smooth magnetic damping keeps particles locked behind moving cursor/finger
                 p.vx *= magnetDamp;
                 p.vy *= magnetDamp;
 
@@ -6467,7 +6266,6 @@
                 }
                 p.ricochet = 1.0;
               } else {
-                // Gradually relax high-speed ricochet back toward normal drift when cursor leaves
                 if (p.ricochet > 0) p.ricochet = Math.max(0, p.ricochet - 0.004 * dt);
                 const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
                 const maxSpeed = Math.max(p.baseSpeed * 2.1, maxMagSpeed * p.ricochet);
@@ -6485,7 +6283,7 @@
               p.x += p.vx * dt;
               p.y += p.vy * dt;
 
-              // Pure elastic bounce (RESTITUTION = 1.0) matching active cursor pull speed
+              // Pure elastic bounce (RESTITUTION = 1.0)
               const pullFloor = hasPointer
                 ? maxMagSpeed
                 : (p.ricochet > 0.02 ? Math.max(p.baseSpeed, maxMagSpeed * p.ricochet) : p.baseSpeed);
@@ -6518,8 +6316,15 @@
               }
             }
 
-            // Spatial hash grid for silky-smooth 60fps linking across 220 particles
+            // Pooled spatial hash grid (zero object allocation per frame)
+            for (let i = 0; i < usedBuckets.length; i++) {
+              const b = usedBuckets[i];
+              b.length = 0;
+              bucketPool.push(b);
+            }
+            usedBuckets.length = 0;
             grid.clear();
+
             const cellSize = linkDist;
             for (let i = 0; i < pCount; i++) {
               const p = particles[i];
@@ -6527,13 +6332,17 @@
               const cy = (p.y / cellSize) | 0;
               const key = cx * 10000 + cy;
               let bucket = grid.get(key);
-              if (!bucket) { bucket = []; grid.set(key, bucket); }
+              if (!bucket) {
+                bucket = bucketPool.length ? bucketPool.pop() : [];
+                grid.set(key, bucket);
+                usedBuckets.push(bucket);
+              }
               bucket.push(i);
             }
 
-            const linesFar = [];
-            const linesMid = [];
-            const linesNear = [];
+            linesFar.length = 0;
+            linesMid.length = 0;
+            linesNear.length = 0;
             const nearSq = linkDistSq * 0.22;
             const midSq = linkDistSq * 0.56;
             for (let i = 0; i < pCount; i++) {
@@ -6564,7 +6373,7 @@
             }
             ctx.lineWidth = 1;
             if (linesFar.length) {
-              ctx.strokeStyle = "rgba(" + rgb + ",0.08)";
+              ctx.strokeStyle = strokeFar;
               ctx.beginPath();
               for (let k = 0; k < linesFar.length; k += 4) {
                 ctx.moveTo(linesFar[k], linesFar[k + 1]);
@@ -6573,7 +6382,7 @@
               ctx.stroke();
             }
             if (linesMid.length) {
-              ctx.strokeStyle = "rgba(" + rgb + ",0.16)";
+              ctx.strokeStyle = strokeMid;
               ctx.beginPath();
               for (let k = 0; k < linesMid.length; k += 4) {
                 ctx.moveTo(linesMid[k], linesMid[k + 1]);
@@ -6582,7 +6391,7 @@
               ctx.stroke();
             }
             if (linesNear.length) {
-              ctx.strokeStyle = "rgba(" + rgb + ",0.28)";
+              ctx.strokeStyle = strokeNear;
               ctx.beginPath();
               for (let k = 0; k < linesNear.length; k += 4) {
                 ctx.moveTo(linesNear[k], linesNear[k + 1]);
@@ -6591,10 +6400,10 @@
               ctx.stroke();
             }
 
-            // Batched magnetic field lines to cursor / finger
+            // Batched magnetic field lines & radial aura strictly for desktop mouse users (never on mobile touch)
             if (hasPointer) {
-              const magFar = [];
-              const magNear = [];
+              magFar.length = 0;
+              magNear.length = 0;
               const magNearSq = cursorDistSq * 0.28;
               for (let i = 0; i < pCount; i++) {
                 const p = particles[i];
@@ -6625,33 +6434,8 @@
                 }
                 ctx.stroke();
               }
-            }
 
-            // Smooth finger drag trail
-            if (trail.length > 1) {
-              ctx.lineCap = "round";
-              for (let i = 1; i < trail.length; i++) {
-                const prev = trail[i - 1];
-                const curr = trail[i];
-                const a = curr.life * 0.45;
-                if (a <= 0.02) continue;
-                ctx.strokeStyle = "rgba(" + rgb + "," + a.toFixed(2) + ")";
-                ctx.lineWidth = Math.max(1, curr.life * 4);
-                ctx.beginPath();
-                ctx.moveTo(prev.x, prev.y);
-                ctx.lineTo(curr.x, curr.y);
-                ctx.stroke();
-              }
-              ctx.lineCap = "butt";
-            }
-            for (let i = trail.length - 1; i >= 0; i--) {
-              trail[i].life -= 0.055 * dt;
-              if (trail[i].life <= 0) trail.splice(i, 1);
-            }
-
-            // Soft cursor / finger radial glow
-            if (hasPointer) {
-              const auraR = isMobile ? 75 : 95;
+              const auraR = isNarrow ? 75 : 95;
               const grad = ctx.createRadialGradient(px, py, 0, px, py, auraR);
               grad.addColorStop(0, "rgba(" + rgb + "," + (0.38 * pFade).toFixed(2) + ")");
               grad.addColorStop(0.45, "rgba(" + rgb + "," + (0.12 * pFade).toFixed(2) + ")");
@@ -6662,8 +6446,8 @@
               ctx.fill();
             }
 
-            // Batched soft halos
-            ctx.fillStyle = "rgba(" + rgb + ",0.16)";
+            // Batched soft halos (exact desktop glow on both desktop & mobile)
+            ctx.fillStyle = fillHalo;
             ctx.beginPath();
             for (let i = 0; i < pCount; i++) {
               const p = particles[i];
@@ -6673,8 +6457,8 @@
             }
             ctx.fill();
 
-            // Batched glowing particle dots
-            ctx.fillStyle = "rgba(" + rgb + ",0.88)";
+            // Batched glowing particle dots (exact desktop dots on both desktop & mobile)
+            ctx.fillStyle = fillDot;
             ctx.beginPath();
             for (let i = 0; i < pCount; i++) {
               const p = particles[i];
@@ -6701,10 +6485,11 @@
             canvas.classList.toggle("hidden-anim", !enabled);
             if (!enabled) {
               stopLoop();
-              trail = [];
+              trail.length = 0;
               ctx.clearRect(0, 0, width, height);
             } else {
               refreshAccent();
+              refreshSpeed();
               startLoop();
             }
           }
@@ -6714,47 +6499,23 @@
             resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; resize(); });
           }, { passive: true });
 
-          window.addEventListener("pointermove", (e) => {
-            if (e.pointerType === "touch") return;
-            pointer.x = e.clientX;
-            pointer.y = e.clientY;
-            pointer.active = true;
-            pointer.isTouch = false;
-          }, { passive: true });
+          // Mouse pointer attraction strictly on non-touch desktop devices (zero touch glow on mobile)
+          if (!IS_TOUCH_DEVICE) {
+            window.addEventListener("pointermove", (e) => {
+              if (e.pointerType === "touch") return;
+              pointer.x = e.clientX;
+              pointer.y = e.clientY;
+              pointer.active = true;
+              pointer.isTouch = false;
+            }, { passive: true });
 
-          function clearPointer() {
-            if (!pointer.isTouch) pointer.active = false;
+            function clearPointer() {
+              if (!pointer.isTouch) pointer.active = false;
+            }
+            document.documentElement.addEventListener("pointerleave", clearPointer, { passive: true });
+            document.documentElement.addEventListener("mouseleave", clearPointer, { passive: true });
+            window.addEventListener("blur", () => { pointer.active = false; }, { passive: true });
           }
-          document.documentElement.addEventListener("pointerleave", clearPointer, { passive: true });
-          document.documentElement.addEventListener("mouseleave", clearPointer, { passive: true });
-          window.addEventListener("blur", () => { pointer.active = false; }, { passive: true });
-
-          window.addEventListener("touchstart", (e) => {
-            if (!e.touches || !e.touches.length) return;
-            const t = e.touches[0];
-            pointer.x = t.clientX;
-            pointer.y = t.clientY;
-            pointer.active = true;
-            pointer.isTouch = true;
-            pushTrail(t.clientX, t.clientY);
-          }, { passive: true });
-
-          window.addEventListener("touchmove", (e) => {
-            if (!e.touches || !e.touches.length) return;
-            const t = e.touches[0];
-            pointer.x = t.clientX;
-            pointer.y = t.clientY;
-            pointer.active = true;
-            pointer.isTouch = true;
-            pushTrail(t.clientX, t.clientY);
-          }, { passive: true });
-
-          function endTouch(e) {
-            if (e && e.touches && e.touches.length > 0) return;
-            pointer.active = false;
-          }
-          window.addEventListener("touchend", endTouch, { passive: true });
-          window.addEventListener("touchcancel", () => { pointer.active = false; }, { passive: true });
 
           document.addEventListener("visibilitychange", () => {
             if (document.hidden) stopLoop();
@@ -6765,7 +6526,7 @@
           resize();
           setEnabled(enabled);
 
-          return { refreshAccent, setEnabled, refreshSpeed: () => {} };
+          return { refreshAccent, setEnabled, refreshSpeed };
         }
 
 
@@ -7028,19 +6789,97 @@
           );
         }
 
+        let brandRenderSeq = 0;
+        const brandPngCache = new Map();
+
+        function renderSourceToPngDataUrl(src, size) {
+          return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+              try {
+                const canvas = document.createElement("canvas");
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext("2d");
+                const side = Math.min(img.width || size, img.height || size);
+                const sx = Math.max(0, ((img.width || size) - side) / 2);
+                const sy = Math.max(0, ((img.height || size) - side) / 2);
+                ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+                resolve(canvas.toDataURL("image/png"));
+              } catch {
+                resolve("");
+              }
+            };
+            img.onerror = () => resolve("");
+            img.src = src;
+          });
+        }
+
+        async function getCustomIconPngPair(presetId, accentHex, customImgUrl) {
+          const cacheKey = [
+            presetId,
+            accentHex,
+            customImgUrl ? "img:" + customImgUrl.length + ":" + customImgUrl.slice(-24) : "preset"
+          ].join("|");
+          if (brandPngCache.has(cacheKey)) return brandPngCache.get(cacheKey);
+          const source = customImgUrl || ("data:image/svg+xml;charset=utf-8," + encodeURIComponent(buildPresetIconSvg(presetId, accentHex)));
+          const [png192, png512] = await Promise.all([
+            renderSourceToPngDataUrl(source, 192),
+            renderSourceToPngDataUrl(source, 512)
+          ]);
+          const pair = { png192, png512, source };
+          if (png192 && png512) {
+            if (brandPngCache.size > 12) brandPngCache.clear();
+            brandPngCache.set(cacheKey, pair);
+          }
+          return pair;
+        }
+
+        function setDynamicManifestBlob(name, fullName, png192, png512) {
+          const ml = $("manifestLink");
+          if (!ml) return;
+          const manifestObj = {
+            id: "/kali-v2/",
+            name: fullName,
+            short_name: name.slice(0, 12),
+            start_url: "/kali-v2/",
+            scope: "/kali-v2/",
+            display: "standalone",
+            background_color: "#0d111a",
+            theme_color: state.prefs.colorMode === "light" ? "#eef3fb" : "#0d111a",
+            icons: [
+              { src: png192, sizes: "192x192", type: "image/png", purpose: "any" },
+              { src: png512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+          const nextUrl = URL.createObjectURL(blob);
+          if (state.manifestBlobUrl) URL.revokeObjectURL(state.manifestBlobUrl);
+          state.manifestBlobUrl = nextUrl;
+          ml.setAttribute("href", nextUrl);
+        }
+
         function updateDynamicBranding() {
           const swatch = getCurrentSwatch();
           const name = (state.prefs.appName || "").trim() || DEFAULT_APP_NAME;
+          const fullName = name === DEFAULT_APP_NAME ? DEFAULT_FULL_NAME : name;
           const isDefault = name === DEFAULT_APP_NAME && !state.prefs.iconImage && state.prefs.iconPreset === "terminal" && state.prefs.accent === "emerald";
 
+          // 1. In-app Header, Welcome screen, Login modal & Install Gate
           $("headerBrandTitle").textContent = name;
-          $("loginModalTitle").textContent = name === DEFAULT_APP_NAME ? DEFAULT_FULL_NAME : name;
+          $("loginModalTitle").textContent = fullName;
           const gateTitle = $("installGateTitle");
-          if (gateTitle) gateTitle.textContent = name === DEFAULT_APP_NAME ? DEFAULT_FULL_NAME : name;
+          if (gateTitle) gateTitle.textContent = fullName;
+          const welcomeEyebrow = $("welcomeEyebrow");
+          if (welcomeEyebrow) welcomeEyebrow.textContent = (name.toUpperCase() + " · ACCESS GRANTED");
           $("customNameInput").value = name;
-          document.title = name === DEFAULT_APP_NAME ? DEFAULT_FULL_NAME : name;
+
+          // 2. Document / Tab title & meta tags
+          document.title = fullName;
           const appleTitle = $("metaAppleTitle");
           if (appleTitle) appleTitle.setAttribute("content", name.slice(0, 12));
+          const ogTitle = document.querySelector('meta[property="og:title"]');
+          if (ogTitle) ogTitle.setAttribute("content", fullName);
 
           const preset = ICON_PRESETS.find((p) => p.id === state.prefs.iconPreset) || ICON_PRESETS[0];
           const renderMark = (el, px) => {
@@ -7050,27 +6889,52 @@
           };
           renderMark($("headerBrandMark"), 16);
           renderMark($("loginBrandMark"), 21);
+          renderMark($("welcomeBrandMark"), 26);
 
-          const iconUrl = state.prefs.iconImage || ("data:image/svg+xml;charset=utf-8," + encodeURIComponent(buildPresetIconSvg(state.prefs.iconPreset, swatch.hex)));
-          if (isDefault) {
-            $("faviconSvgLink").setAttribute("href", "./public/icon.svg");
-            $("faviconPngLink").setAttribute("href", "./public/icon-192.png");
-            $("appleTouchIconLink").setAttribute("href", "./public/apple-touch-icon.png");
-          } else {
-            $("faviconSvgLink").setAttribute("href", iconUrl);
-            $("faviconPngLink").setAttribute("href", iconUrl);
-            $("appleTouchIconLink").setAttribute("href", iconUrl);
+          const gateLogoImg = $("installGateLogoImg");
+          const svgFallbackUrl = state.prefs.iconImage || ("data:image/svg+xml;charset=utf-8," + encodeURIComponent(buildPresetIconSvg(state.prefs.iconPreset, swatch.hex)));
+          if (gateLogoImg) {
+            gateLogoImg.setAttribute("src", isDefault ? "./public/icon-192.png" : svgFallbackUrl);
+            gateLogoImg.setAttribute("alt", name + " Logo");
           }
 
-          // Always keep the real HTTPS static manifest so Android Chrome installs cleanly with real PNG icons
+          // 3. Reset to static verified files when using default brand
+          const seq = ++brandRenderSeq;
+          const favSvg = $("faviconSvgLink");
+          const favPng = $("faviconPngLink");
+          const shortIcon = $("shortcutIconLink");
+          const appleIcon = $("appleTouchIconLink");
           const ml = $("manifestLink");
-          if (ml) {
-            if (state.manifestBlobUrl) {
-              URL.revokeObjectURL(state.manifestBlobUrl);
-              state.manifestBlobUrl = null;
+
+          if (isDefault) {
+            if (favSvg) favSvg.setAttribute("href", "./public/icon.svg");
+            if (favPng) favPng.setAttribute("href", "./public/icon-192.png");
+            if (shortIcon) shortIcon.setAttribute("href", "./public/icon-192.png");
+            if (appleIcon) appleIcon.setAttribute("href", "./public/apple-touch-icon.png");
+            if (ml) {
+              if (state.manifestBlobUrl) {
+                URL.revokeObjectURL(state.manifestBlobUrl);
+                state.manifestBlobUrl = null;
+              }
+              ml.setAttribute("href", "./public/manifest.json");
             }
-            ml.setAttribute("href", "./public/manifest.json");
+            return;
           }
+
+          // Immediate crisp icon preview while canvas generates 192 & 512 PNGs
+          if (favSvg) favSvg.setAttribute("href", svgFallbackUrl);
+
+          // 4. Generate crisp 192x192 & 512x512 PNG data URLs + dynamic Blob manifest
+          getCustomIconPngPair(state.prefs.iconPreset, swatch.hex, state.prefs.iconImage).then((pair) => {
+            if (seq !== brandRenderSeq) return;
+            const icon192 = pair.png192 || pair.source;
+            const icon512 = pair.png512 || icon192;
+            if (favPng) favPng.setAttribute("href", icon192);
+            if (shortIcon) shortIcon.setAttribute("href", icon192);
+            if (appleIcon) appleIcon.setAttribute("href", icon192);
+            if (gateLogoImg) gateLogoImg.setAttribute("src", icon192);
+            setDynamicManifestBlob(name, fullName, icon192, icon512);
+          });
         }
 
         function applyBackgroundPrefs() {
@@ -10123,7 +9987,7 @@
             e.target.value = "";
             if (!file) return;
             try {
-              state.prefs.iconImage = await compressImageToDataUrl(file, 192, "image/png", 0.9, true);
+              state.prefs.iconImage = await compressImageToDataUrl(file, 512, "image/png", 0.92, true);
               saveJSON(STORAGE_KEYS.prefs, state.prefs);
               applyPrefs();
               showToast("Custom icon saved!");
@@ -10136,6 +10000,10 @@
             saveJSON(STORAGE_KEYS.prefs, state.prefs);
             applyPrefs();
             showToast("Branding reset");
+          });
+          $("reinstallBrandBtn").addEventListener("click", () => {
+            closeDrawer();
+            triggerInstall();
           });
 
           // Custom Victory Audio (IndexedDB) & Sound FX Toggle
