@@ -4036,6 +4036,12 @@
         gap: 8px;
       }
 
+      .report-card.seen .report-reason-badge {
+        background: rgba(34, 211, 238, 0.14);
+        border-color: rgba(34, 211, 238, 0.45);
+        color: #22d3ee;
+      }
+
       .report-card.resolved {
         opacity: 0.68;
       }
@@ -5177,7 +5183,8 @@
           installId: "kv_install_id",
           installCounted: "kv_install_counted",
           localInstalls: "kv_local_installs_v1",
-          localReports: "kv_local_reports_v1"
+          localReports: "kv_local_reports_v1",
+          notifiedReportStates: "kv_notified_report_states_v1"
         };
 
         const ACCENT_SWATCHES = [
@@ -6731,10 +6738,12 @@
             renderTotalInstalls();
           });
 
-          // Real-time User Reports Inbox (Admin Panel)
+          // Real-time User Reports (Admin inbox + User real-time status notifications)
           state.db.ref("reports").on("value", (snap) => {
             state.reports = normalizeReportsMap(snap.val() || {});
             renderAdminReports();
+            checkUserReportStatusNotifications(state.reports);
+            markPendingReportsSeenIfVisible();
           });
 
           // Anonymous Room: strictly latest 100 messages for fast performance
@@ -7343,6 +7352,8 @@
           syncAdminDmSubscription();
           renderNetwork();
           renderAdminReports();
+          checkUserReportStatusNotifications(state.reports);
+          markPendingReportsSeenIfVisible();
           renderAdminDmMonitor();
           renderDiscussion(false);
           startActiveTracking();
@@ -7631,10 +7642,65 @@
         // =====================================================================
         //  User Reports & Real-Time Admin Reports Inbox
         // =====================================================================
+        function getReportUserId() {
+          if (state.session && state.session.id) return String(state.session.id);
+          return typeof getOrCreateInstallId === "function" ? getOrCreateInstallId() : "";
+        }
+
+        function loadNotifiedReportStates() {
+          const raw = loadJSON(STORAGE_KEYS.notifiedReportStates, {});
+          return raw && typeof raw === "object" ? raw : {};
+        }
+
+        function notifyReportStateOnce(reportId, statusKey, msg, title) {
+          if (!reportId || !statusKey || !msg) return;
+          const map = loadNotifiedReportStates();
+          if (!map[reportId] || typeof map[reportId] !== "object") map[reportId] = {};
+          if (map[reportId][statusKey]) return;
+          map[reportId][statusKey] = true;
+          saveJSON(STORAGE_KEYS.notifiedReportStates, map);
+          showToast(msg);
+          triggerHeadlineNotification(msg, title || "Report Update");
+        }
+
+        function checkUserReportStatusNotifications(reports) {
+          if (!Array.isArray(reports) || !reports.length) return;
+          const myId = getReportUserId();
+          if (!myId) return;
+          for (let i = 0; i < reports.length; i++) {
+            const r = reports[i];
+            if (!r || !r.id || r.userId !== myId) continue;
+            if (r.status === "pending") {
+              notifyReportStateOnce(
+                r.id,
+                "pending",
+                "Your report has been sent to the Admin.",
+                "Report Sent"
+              );
+            } else if (r.status === "seen") {
+              notifyReportStateOnce(
+                r.id,
+                "seen",
+                "Admin has received and opened your report.",
+                "Report Opened"
+              );
+            } else if (r.status === "resolved") {
+              notifyReportStateOnce(
+                r.id,
+                "resolved",
+                "Your report has been resolved by the Admin.",
+                "Report Resolved"
+              );
+            }
+          }
+        }
+
         function normalizeReportsMap(map) {
           if (!map || typeof map !== "object") return [];
           return Object.keys(map).map((k) => {
             const r = map[k] || {};
+            const rawStatus = String(r.status || "pending").toLowerCase();
+            const status = rawStatus === "resolved" ? "resolved" : (rawStatus === "seen" ? "seen" : "pending");
             return {
               id: k,
               userName: String(r.userName || "Member"),
@@ -7642,9 +7708,53 @@
               reason: String(r.reason || "Bug / Issue"),
               message: String(r.message || ""),
               timestamp: Number(r.timestamp) || 0,
-              status: r.status === "resolved" ? "resolved" : "open"
+              seenAt: Number(r.seenAt) || 0,
+              resolvedAt: Number(r.resolvedAt) || 0,
+              status: status
             };
           }).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        }
+
+        function isAdminReportsPanelVisible() {
+          if (!isCurrentUserAdmin()) return false;
+          if (state.activeTab !== "network" || state.networkSubTab !== "members") return false;
+          const panel = $("adminReportsPanel");
+          return Boolean(panel && !panel.classList.contains("hidden"));
+        }
+
+        async function markReportSeenById(id, silent) {
+          if (!id || !isCurrentUserAdmin()) return;
+          const now = Date.now();
+          if (state.firebaseReady && state.db) {
+            try {
+              await state.db.ref("reports/" + id).update({ status: "seen", seenAt: now });
+              if (!silent) showToast("Report marked as seen");
+            } catch {
+              if (!silent) showToast("Failed to update report");
+            }
+          } else {
+            const local = loadJSON(STORAGE_KEYS.localReports, {});
+            if (local[id] && local[id].status !== "resolved" && local[id].status !== "seen") {
+              local[id].status = "seen";
+              local[id].seenAt = now;
+              saveJSON(STORAGE_KEYS.localReports, local);
+              state.reports = normalizeReportsMap(local);
+              renderAdminReports();
+              checkUserReportStatusNotifications(state.reports);
+              if (!silent) showToast("Report marked as seen");
+            }
+          }
+        }
+
+        function markPendingReportsSeenIfVisible() {
+          if (!isAdminReportsPanelVisible()) return;
+          const reports = Array.isArray(state.reports) ? state.reports : [];
+          for (let i = 0; i < reports.length; i++) {
+            const r = reports[i];
+            if (r && r.id && r.status === "pending") {
+              markReportSeenById(r.id, true);
+            }
+          }
         }
 
         function renderAdminReports() {
@@ -7652,25 +7762,30 @@
           const badgeEl = $("adminReportCountBadge");
           if (!listEl || !badgeEl) return;
           const reports = Array.isArray(state.reports) ? state.reports : [];
+          const pendingCount = reports.filter((r) => r.status === "pending").length;
           const openCount = reports.filter((r) => r.status !== "resolved").length;
-          badgeEl.textContent = openCount + " open";
+          badgeEl.textContent = pendingCount > 0 ? (pendingCount + " new · " + openCount + " open") : (openCount + " open");
           if (!reports.length) {
             listEl.innerHTML = '<div class="helper-text" style="padding:10px 0;">No reports submitted yet.</div>';
             return;
           }
           listEl.innerHTML = reports.map((r) => {
             const isRes = r.status === "resolved";
+            const isSeen = r.status === "seen";
+            const statusLabel = isRes ? "Resolved" : (isSeen ? "Seen" : "Pending");
+            const cardCls = "report-card" + (isRes ? " resolved" : (isSeen ? " seen" : ""));
             const timeStr = r.timestamp ? formatRelative(r.timestamp) : "just now";
             return (
-              '<div class="report-card' + (isRes ? ' resolved' : '') + '">' +
+              '<div class="' + cardCls + '" data-open-report="' + esc(r.id) + '">' +
                 '<div class="report-card-top">' +
                   '<span class="report-reason-badge">' + esc(r.reason) + '</span>' +
-                  '<span class="report-status-tag">' + (isRes ? 'Resolved' : 'Open') + '</span>' +
+                  '<span class="report-status-tag">' + statusLabel + '</span>' +
                 '</div>' +
                 '<div class="report-message">' + esc(r.message) + '</div>' +
                 '<div class="report-card-foot">' +
                   '<span class="report-meta">From <strong>' + esc(r.userName) + '</strong> · ' + esc(timeStr) + '</span>' +
                   '<div class="report-actions">' +
+                    (r.status === "pending" ? '<button type="button" class="btn btn-secondary btn-sm ripple-host" data-seen-report="' + esc(r.id) + '">Mark Seen</button>' : '') +
                     (isRes ? '' : '<button type="button" class="btn btn-secondary btn-sm ripple-host" data-resolve-report="' + esc(r.id) + '">Resolve</button>') +
                     '<button type="button" class="member-del-btn" data-delete-report="' + esc(r.id) + '">Delete</button>' +
                   '</div>' +
@@ -7705,36 +7820,44 @@
           errEl.classList.add("hidden");
           const payload = {
             userName: state.session ? state.session.name : "Guest",
-            userId: state.session ? state.session.id : "",
+            userId: getReportUserId(),
             reason: reason,
             message: message.slice(0, 400),
-            status: "open"
+            status: "pending"
           };
+          let savedId = "";
           if (state.firebaseReady && state.db) {
             try {
               payload.timestamp = firebase.database.ServerValue.TIMESTAMP;
-              await state.db.ref("reports").push(payload);
+              const ref = await state.db.ref("reports").push(payload);
+              savedId = ref && ref.key ? ref.key : "";
             } catch {
               showToast("Could not send report (check DB rules)");
               return;
             }
           } else {
             const local = loadJSON(STORAGE_KEYS.localReports, {});
-            const id = "rep_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-            local[id] = Object.assign({}, payload, { timestamp: Date.now() });
+            savedId = "rep_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+            local[savedId] = Object.assign({}, payload, { timestamp: Date.now() });
             saveJSON(STORAGE_KEYS.localReports, local);
             state.reports = normalizeReportsMap(local);
             renderAdminReports();
           }
           closeReportModal();
-          showToast("Report sent to admin!");
+          if (savedId) {
+            notifyReportStateOnce(savedId, "pending", "Your report has been sent to the Admin.", "Report Sent");
+          } else {
+            showToast("Your report has been sent to the Admin.");
+            triggerHeadlineNotification("Your report has been sent to the Admin.", "Report Sent");
+          }
         }
 
         async function resolveReportById(id) {
           if (!id || !isCurrentUserAdmin()) return;
+          const now = Date.now();
           if (state.firebaseReady && state.db) {
             try {
-              await state.db.ref("reports/" + id).update({ status: "resolved" });
+              await state.db.ref("reports/" + id).update({ status: "resolved", resolvedAt: now });
               showToast("Report marked resolved");
             } catch {
               showToast("Failed to update report");
@@ -7743,9 +7866,11 @@
             const local = loadJSON(STORAGE_KEYS.localReports, {});
             if (local[id]) {
               local[id].status = "resolved";
+              local[id].resolvedAt = now;
               saveJSON(STORAGE_KEYS.localReports, local);
               state.reports = normalizeReportsMap(local);
               renderAdminReports();
+              checkUserReportStatusNotifications(state.reports);
               showToast("Report marked resolved");
             }
           }
@@ -8034,6 +8159,8 @@
           if (isDisc) {
             syncRoomGateUI();
             if (state.roomEntered) renderDiscussion(true);
+          } else {
+            markPendingReportsSeenIfVisible();
           }
         }
 
@@ -9672,6 +9799,8 @@
           document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
           if (tab === "network") {
             renderNetwork();
+            renderAdminReports();
+            markPendingReportsSeenIfVisible();
             renderDiscussion(state.networkSubTab === "discussion");
           }
           if (tab === "home") state.openTrackId ? renderTrackView() : renderDashboard();
@@ -9929,10 +10058,17 @@
           $("reportModal").addEventListener("click", (e) => { if (e.target === $("reportModal")) closeReportModal(); });
           $("reportForm").addEventListener("submit", submitReportForm);
           $("adminReportsList").addEventListener("click", (e) => {
+            const seenBtn = e.target.closest("[data-seen-report]");
+            if (seenBtn) return markReportSeenById(seenBtn.dataset.seenReport, false);
             const resBtn = e.target.closest("[data-resolve-report]");
             if (resBtn) return resolveReportById(resBtn.dataset.resolveReport);
             const delBtn = e.target.closest("[data-delete-report]");
             if (delBtn) return deleteReportById(delBtn.dataset.deleteReport);
+            const card = e.target.closest("[data-open-report]");
+            if (card && card.dataset.openReport) {
+              const target = (state.reports || []).find((r) => r.id === card.dataset.openReport);
+              if (target && target.status === "pending") markReportSeenById(target.id, false);
+            }
           });
 
           // Admin Private Chats / Monitor
