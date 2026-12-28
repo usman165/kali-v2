@@ -1727,6 +1727,13 @@
         border: 1px solid var(--border);
       }
 
+      .segmented.segmented-2,
+      #colorModeSegmented {
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        gap: 8px;
+      }
+
       .seg-btn {
         min-height: 38px;
         border-radius: 8px;
@@ -3897,6 +3904,231 @@
       .bottom-nav a:active {
         transform: skewX(-12deg) scale(0.92) !important;
       }
+
+      /* 100% Opaque Full-Screen Welcome / Name-Entry Overlay */
+      body.auth-locked .sticky-shell,
+      body.auth-locked .app-main,
+      body.auth-locked .bottom-nav,
+      body.auth-locked .offline-pill {
+        display: none !important;
+      }
+
+      #loginModal {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 9999 !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px !important;
+        background: radial-gradient(circle at 50% 10%, rgba(16, 240, 159, 0.11), transparent 52%), #0d111a !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+
+      #loginModal.hidden {
+        display: none !important;
+      }
+
+      html[data-mode="light"] #loginModal {
+        background: radial-gradient(circle at 50% 10%, rgba(16, 240, 159, 0.12), transparent 52%), #eef3fb !important;
+      }
+
+      #loginModal .modal-card {
+        width: min(100%, 400px);
+        margin: 0 auto;
+        padding: 26px 22px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      }
+
+      html[data-mode="light"] #loginModal .modal-card {
+        border-color: rgba(15, 23, 42, 0.14);
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+      }
+
+      #loginModal .modal-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+
+      #loginModal .modal-title {
+        font-size: 19px;
+        line-height: 1.25;
+      }
+
+      #loginModal .modal-subtitle {
+        margin-top: 3px;
+        font-size: 13px;
+      }
+
+      /* Report Modal & Admin Reports Inbox */
+      .report-select {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        background: rgba(9, 13, 22, 0.92);
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+        font-size: 14px;
+        font-family: inherit;
+        margin-bottom: 12px;
+      }
+
+      html[data-mode="light"] .report-select {
+        background: rgba(255, 255, 255, 0.95);
+        color: #0f172a;
+        border-color: rgba(15, 23, 42, 0.2);
+      }
+
+      .report-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .report-card {
+        padding: 12px 13px;
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .report-card.resolved {
+        opacity: 0.68;
+      }
+
+      html[data-mode="light"] .report-card {
+        background: rgba(255, 255, 255, 0.85);
+        border-color: rgba(15, 23, 42, 0.12);
+      }
+
+      .report-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .report-reason-badge {
+        font-size: 11px;
+        font-weight: 800;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(251, 191, 36, 0.16);
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        color: #fbbf24;
+      }
+
+      .report-card.resolved .report-reason-badge {
+        background: rgba(16, 240, 159, 0.14);
+        border-color: rgba(16, 240, 159, 0.4);
+        color: #10f09f;
+      }
+
+      .report-status-tag {
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .report-message {
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--text);
+        word-break: break-word;
+      }
+
+      .report-card-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .report-meta {
+        font-size: 11.5px;
+        color: var(--text-secondary);
+      }
+
+      .report-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* Admin Member Actions & Danger Zone */
+      .member-admin-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .member-del-btn {
+        min-height: 30px;
+        padding: 0 10px;
+        border-radius: 8px;
+        font-size: 11.5px;
+        font-weight: 700;
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: #f87171;
+        transition: background 140ms var(--ease), transform 120ms var(--ease);
+      }
+
+      .member-del-btn:hover {
+        background: rgba(239, 68, 68, 0.25);
+      }
+
+      .member-del-btn:active {
+        transform: scale(0.95);
+      }
+
+      .admin-danger-zone {
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(239, 68, 68, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      /* Compact UI Density Option */
+      html[data-compact="compact"] .panel,
+      html[data-compact="compact"] .category-card,
+      html[data-compact="compact"] .xp-strip {
+        padding: 12px 13px;
+      }
+
+      html[data-compact="compact"] .section-head {
+        margin-bottom: 10px;
+      }
+
+      html[data-compact="compact"] .member-row,
+      html[data-compact="compact"] .level-card,
+      html[data-compact="compact"] .guide-card {
+        padding: 9px 11px;
+      }
+
+      html[data-compact="compact"] .stack,
+      html[data-compact="compact"] .category-grid {
+        gap: 10px;
+      }
     </style>
   </head>
 
@@ -3945,6 +4177,14 @@
               <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
             </svg>
             <span class="hide-xs" id="headerNotifyLabel">Alerts</span>
+          </button>
+
+          <button type="button" class="icon-action ripple-host" id="headerReportBtn" aria-label="Report an issue" title="Report an issue">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+              <line x1="4" y1="22" x2="4" y2="15"></line>
+            </svg>
+            <span class="hide-xs">Report</span>
           </button>
 
           <button
@@ -4192,6 +4432,11 @@
               </div>
             </form>
 
+            <div class="admin-danger-zone">
+              <div class="helper-text" style="margin:0;">Clear all test members, reports &amp; reset install counter to 0.</div>
+              <button type="button" class="btn btn-danger btn-sm ripple-host" id="resetDbBtn">Reset / Clear Database</button>
+            </div>
+
             <div class="hidden" id="rulesBox">
               <pre class="code-snippet">{
   "rules": {
@@ -4205,12 +4450,25 @@
     },
     "installs": { ".read": true, "$installId": { ".write": true } },
     "members": { ".read": true, "$uid": { ".write": true } },
+    "reports": { ".read": true, ".write": true },
     "discussion": { ".read": true, ".write": true },
     "private_chats": { ".read": true, ".write": true }
   }
 }</pre>
               <p class="helper-text">Paste in Firebase Console &gt; Realtime Database &gt; Rules (Spark free tier).</p>
             </div>
+          </div>
+
+          <!-- Admin-Only Real-Time Reports Inbox -->
+          <div class="panel hidden" id="adminReportsPanel">
+            <div class="panel-header" style="margin-bottom: 6px;">
+              <div>
+                <h2 class="panel-title">User Reports</h2>
+                <p class="panel-desc">Live feedback &amp; issue reports submitted by learners</p>
+              </div>
+              <span class="xp-count" id="adminReportCountBadge">0 open</span>
+            </div>
+            <div class="report-list" id="adminReportsList"></div>
           </div>
 
           <!-- Admin-Only Private Chats / Monitor -->
@@ -4497,6 +4755,11 @@
             <button type="button" class="seg-btn active ripple-host" data-size="md">Normal</button>
             <button type="button" class="seg-btn ripple-host" data-size="lg">Large</button>
           </div>
+          <div class="field-label" style="margin-top: 12px;">UI Compactness</div>
+          <div class="segmented segmented-2" id="compactnessSegmented">
+            <button type="button" class="seg-btn active ripple-host" data-compact="normal">Normal</button>
+            <button type="button" class="seg-btn ripple-host" data-compact="compact">Compact</button>
+          </div>
         </div>
 
         <div class="drawer-section">
@@ -4536,11 +4799,17 @@
             </div>
             <button type="button" class="btn btn-primary btn-sm ripple-host" id="bgAnimToggleBtn" aria-pressed="true">On</button>
           </div>
+          <div class="field-label" style="margin-top: 12px;">Particle Animation Speed</div>
+          <div class="segmented" id="animSpeedSegmented">
+            <button type="button" class="seg-btn ripple-host" data-speed="calm">Calm</button>
+            <button type="button" class="seg-btn active ripple-host" data-speed="normal">Normal</button>
+            <button type="button" class="seg-btn ripple-host" data-speed="active">Active</button>
+          </div>
         </div>
 
         <div class="drawer-section">
           <h3 class="drawer-section-title">App Name &amp; Icon</h3>
-          <p class="drawer-section-desc">Live-updates header, tab title, favicon &amp; manifest</p>
+          <p class="drawer-section-desc">Live-updates header, welcome screen, tab title &amp; favicon</p>
           <label for="customNameInput" class="field-label">Custom App Name</label>
           <div class="inline-name-row">
             <input type="text" id="customNameInput" class="text-input" maxlength="28" placeholder="Kali Vault" />
@@ -4554,7 +4823,7 @@
             <button type="button" class="btn btn-secondary btn-sm ripple-host" id="resetBrandBtn">Reset</button>
           </div>
           <p class="helper-text" style="line-height: 1.45;">
-            Already-installed home screen shortcuts need to be removed and re-added to reflect a new name or icon.
+            Updates everywhere inside the app immediately. Android/Chrome locks the installed home-screen shortcut name &amp; icon at install time.
           </p>
         </div>
 
@@ -4736,6 +5005,54 @@
       </div>
     </div>
 
+    <!-- User Report Submission Modal -->
+    <div class="modal-backdrop hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+      <div class="modal-card">
+        <h2 class="modal-title" id="reportModalTitle">Report an Issue</h2>
+        <p class="modal-subtitle" style="margin:4px 0 12px;">Send feedback or report a bug directly to the admin inbox.</p>
+        <form id="reportForm" autocomplete="off">
+          <label for="reportReasonInput" class="field-label">Reason</label>
+          <select id="reportReasonInput" class="report-select">
+            <option value="Bug / Issue">Bug / Issue</option>
+            <option value="Content Error">Content Error</option>
+            <option value="User Behavior">User Behavior</option>
+            <option value="Other">Other</option>
+          </select>
+          <label for="reportMessageInput" class="field-label">Message</label>
+          <textarea id="reportMessageInput" class="textarea-input" maxlength="400" placeholder="Briefly describe the issue..." required></textarea>
+          <p class="error-text hidden" id="reportError"></p>
+          <div class="form-row" style="justify-content:flex-end; margin-top:12px;">
+            <button type="button" class="btn btn-secondary btn-sm ripple-host" id="cancelReportBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm ripple-host" id="submitReportBtn">Submit Report</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Admin Delete Member Confirmation Modal -->
+    <div class="modal-backdrop hidden" id="deleteMemberModal" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2 class="modal-title">Delete Member?</h2>
+        <p class="modal-subtitle" id="deleteMemberModalText" style="margin-top:8px;">Remove this user from the Vault directory?</p>
+        <div class="form-row" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary btn-sm ripple-host" id="cancelDeleteMemberBtn">Cancel</button>
+          <button type="button" class="btn btn-danger btn-sm ripple-host" id="confirmDeleteMemberBtn">Delete User</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Reset / Clear Database Confirmation Modal -->
+    <div class="modal-backdrop hidden" id="resetDbModal" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2 class="modal-title">Reset / Clear Database?</h2>
+        <p class="modal-subtitle" style="margin-top:8px;">This will permanently remove all members, reports, and reset total install counters back to <strong>0</strong>. This cannot be undone.</p>
+        <div class="form-row" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary btn-sm ripple-host" id="cancelResetDbBtn">Cancel</button>
+          <button type="button" class="btn btn-danger btn-sm ripple-host" id="confirmResetDbBtn">Yes, Clear All</button>
+        </div>
+      </div>
+    </div>
+
     <div class="offline-pill hidden" id="offlinePill"><span class="offline-dot"></span><span>Offline Mode — Learn &amp; Terminal ready · Room waits for internet</span></div>
     <div class="toast-container" id="toastContainer"></div>
 
@@ -4789,7 +5106,8 @@
           lastSeenHeadline: "kb_last_headline_v1",
           installId: "kv_install_id",
           installCounted: "kv_install_counted",
-          localInstalls: "kv_local_installs_v1"
+          localInstalls: "kv_local_installs_v1",
+          localReports: "kv_local_reports_v1"
         };
 
         const ACCENT_SWATCHES = [
@@ -4839,10 +5157,12 @@
           colorMode: "dark",
           accent: "emerald",
           fontSize: "md",
+          compactness: "normal",
           bgPreset: "default",
           bgImage: "",
           bgOverlay: 68,
           bgAnim: true,
+          animSpeed: "normal",
           soundEnabled: true,
           appName: DEFAULT_APP_NAME,
           iconPreset: "terminal",
@@ -5268,6 +5588,8 @@
           totalInstalls: 0,
           installsFromStat: 0,
           installsFromNode: 0,
+          reports: [],
+          pendingDeleteMember: null,
           pendingInstallSource: null,
           installConfirmedInTab: false
         };
@@ -5726,9 +6048,20 @@
           if (!canvas || !canvas.getContext) return null;
           const ctx = canvas.getContext("2d");
 
-          // GPU-lightweight 60fps mobile mode on touch devices (no touch glow/lag)
+          // Helper shared by mobile and desktop for customizable particle speed
+          function getAnimSpeedFactor() {
+            const s = state.prefs.animSpeed || "normal";
+            if (s === "calm") return 0.55;
+            if (s === "active") return 1.65;
+            return 1.0;
+          }
+
+          // GPU-lightweight 60fps mobile mode on touch devices (double-bounce + auto-reset)
           if (IS_TOUCH_DEVICE) {
-            const MOBILE_PARTICLES = 26;
+            const MOBILE_INIT_PARTICLES = 18;
+            const MOBILE_MAX_PARTICLES = 48;
+            const MOBILE_RESET_MS = 19000;
+            const MOBILE_SPLIT_COOLDOWN_MS = 280;
             const MOBILE_DPR_CAP = 1.25;
             const MOBILE_LINK_DIST = 115;
             const MOBILE_LINK_DIST_SQ = MOBILE_LINK_DIST * MOBILE_LINK_DIST;
@@ -5739,6 +6072,8 @@
             let mParticles = [];
             let mRafId = 0;
             let mLastTime = 0;
+            let mLastResetAt = 0;
+            let mSpeedFactor = getAnimSpeedFactor();
             let mEnabled = state.prefs.bgAnim !== false;
             let mResizeRaf = 0;
             let mAccentRgb = "16, 240, 159";
@@ -5769,19 +6104,51 @@
               if (parsed) mAccentRgb = parsed;
             }
 
+            function mRefreshSpeed() {
+              mSpeedFactor = getAnimSpeedFactor();
+            }
+
+            function mMakeParticle(x, y, vx, vy, splitStamp) {
+              return {
+                x: x,
+                y: y,
+                vx: vx,
+                vy: vy,
+                r: 1.5 + Math.random() * 1.4,
+                lastSplitAt: splitStamp || 0
+              };
+            }
+
             function mSeed() {
               mParticles = [];
-              for (let i = 0; i < MOBILE_PARTICLES; i++) {
+              for (let i = 0; i < MOBILE_INIT_PARTICLES; i++) {
                 const angle = Math.random() * Math.PI * 2;
-                const speed = 0.28 + Math.random() * 0.42;
-                mParticles.push({
-                  x: Math.random() * mWidth,
-                  y: Math.random() * mHeight,
-                  vx: Math.cos(angle) * speed,
-                  vy: Math.sin(angle) * speed,
-                  r: 1.5 + Math.random() * 1.4
-                });
+                const speed = 0.3 + Math.random() * 0.44;
+                mParticles.push(mMakeParticle(
+                  Math.random() * mWidth,
+                  Math.random() * mHeight,
+                  Math.cos(angle) * speed,
+                  Math.sin(angle) * speed,
+                  0
+                ));
               }
+            }
+
+            function mSpawnSplit(source, edgeNormalX, edgeNormalY, now) {
+              if (mParticles.length >= MOBILE_MAX_PARTICLES) return;
+              if (now - source.lastSplitAt < MOBILE_SPLIT_COOLDOWN_MS) return;
+              source.lastSplitAt = now;
+              const baseAngle = Math.atan2(edgeNormalY, edgeNormalX);
+              const spread = (Math.random() < 0.5 ? 1 : -1) * (0.28 + Math.random() * 0.55);
+              const childAngle = baseAngle + spread;
+              const speed = Math.max(0.32, Math.min(0.85, Math.hypot(source.vx, source.vy) * (0.9 + Math.random() * 0.2)));
+              mParticles.push(mMakeParticle(
+                Math.max(2, Math.min(mWidth - 2, source.x + edgeNormalX * 4)),
+                Math.max(2, Math.min(mHeight - 2, source.y + edgeNormalY * 4)),
+                Math.cos(childAngle) * speed,
+                Math.sin(childAngle) * speed,
+                now
+              ));
             }
 
             function mResize() {
@@ -5805,23 +6172,43 @@
             function mDraw(now) {
               mRafId = 0;
               if (!mEnabled || document.hidden) return;
-              const dt = mLastTime ? Math.min((now - mLastTime) / 16.667, 2.0) : 1;
+              if (!mLastResetAt) mLastResetAt = now;
+              else if (now - mLastResetAt >= MOBILE_RESET_MS) {
+                mSeed();
+                mLastResetAt = now;
+              }
+              const dt = (mLastTime ? Math.min((now - mLastTime) / 16.667, 2.0) : 1) * mSpeedFactor;
               mLastTime = now;
 
               ctx.clearRect(0, 0, mWidth, mHeight);
-              const count = mParticles.length;
+              const existingCount = mParticles.length;
               const rgb = mAccentRgb;
 
-              for (let i = 0; i < count; i++) {
+              for (let i = 0; i < existingCount; i++) {
                 const p = mParticles[i];
                 p.x += p.vx * dt;
                 p.y += p.vy * dt;
-                if (p.x <= 0) { p.x = 0; p.vx = Math.abs(p.vx); }
-                else if (p.x >= mWidth) { p.x = mWidth; p.vx = -Math.abs(p.vx); }
-                if (p.y <= 0) { p.y = 0; p.vy = Math.abs(p.vy); }
-                else if (p.y >= mHeight) { p.y = mHeight; p.vy = -Math.abs(p.vy); }
+                if (p.x <= 0) {
+                  p.x = 0;
+                  p.vx = Math.abs(p.vx);
+                  mSpawnSplit(p, 1, 0, now);
+                } else if (p.x >= mWidth) {
+                  p.x = mWidth;
+                  p.vx = -Math.abs(p.vx);
+                  mSpawnSplit(p, -1, 0, now);
+                }
+                if (p.y <= 0) {
+                  p.y = 0;
+                  p.vy = Math.abs(p.vy);
+                  mSpawnSplit(p, 0, 1, now);
+                } else if (p.y >= mHeight) {
+                  p.y = mHeight;
+                  p.vy = -Math.abs(p.vy);
+                  mSpawnSplit(p, 0, -1, now);
+                }
               }
 
+              const count = mParticles.length;
               // Skip line connections briefly during active scroll/touchmove for zero jank
               if (now >= mSkipLinesUntil) {
                 ctx.lineWidth = 0.85;
@@ -5860,6 +6247,7 @@
             function mStart() {
               if (!mEnabled || document.hidden || mRafId) return;
               mLastTime = 0;
+              mLastResetAt = performance.now();
               mRafId = requestAnimationFrame(mDraw);
             }
 
@@ -5875,6 +6263,7 @@
                 ctx.clearRect(0, 0, mWidth, mHeight);
               } else {
                 mRefreshAccent();
+                mRefreshSpeed();
                 mStart();
               }
             }
@@ -5894,7 +6283,7 @@
             mRefreshAccent();
             mResize();
             mSetEnabled(mEnabled);
-            return { refreshAccent: mRefreshAccent, setEnabled: mSetEnabled };
+            return { refreshAccent: mRefreshAccent, setEnabled: mSetEnabled, refreshSpeed: mRefreshSpeed };
           }
 
           const PARTICLE_COUNT_MOBILE = 130;
@@ -6007,7 +6396,7 @@
             rafId = 0;
             if (!enabled || document.hidden) return;
 
-            const dt = lastTime ? Math.min((now - lastTime) / 16.667, 2.0) : 1;
+            const dt = (lastTime ? Math.min((now - lastTime) / 16.667, 2.0) : 1) * getAnimSpeedFactor();
             lastTime = now;
 
             ctx.clearRect(0, 0, width, height);
@@ -6376,7 +6765,7 @@
           resize();
           setEnabled(enabled);
 
-          return { refreshAccent, setEnabled };
+          return { refreshAccent, setEnabled, refreshSpeed: () => {} };
         }
 
 
@@ -6422,6 +6811,7 @@
           const localInstalls = loadJSON(STORAGE_KEYS.localInstalls, {});
           state.installsFromNode = Object.keys(localInstalls).length;
           state.totalInstalls = state.installsFromNode;
+          state.reports = normalizeReportsMap(loadJSON(STORAGE_KEYS.localReports, {}));
           const lh = loadJSON(STORAGE_KEYS.localHeadline, null);
           if (lh && lh.text) state.headline = lh;
           state.headlineInitialized = true;
@@ -6429,6 +6819,7 @@
           renderHeadline();
           renderNetwork();
           renderTotalInstalls();
+          renderAdminReports();
           renderDiscussion(false);
           renderAdminDmMonitor();
         }
@@ -6490,6 +6881,12 @@
             state.installsFromNode = snap.exists() ? snap.numChildren() : 0;
             state.totalInstalls = Math.max(state.installsFromStat, state.installsFromNode);
             renderTotalInstalls();
+          });
+
+          // Real-time User Reports Inbox (Admin Panel)
+          state.db.ref("reports").on("value", (snap) => {
+            state.reports = normalizeReportsMap(snap.val() || {});
+            renderAdminReports();
           });
 
           // Anonymous Room: strictly latest 100 messages for fast performance
@@ -6638,6 +7035,8 @@
 
           $("headerBrandTitle").textContent = name;
           $("loginModalTitle").textContent = name === DEFAULT_APP_NAME ? DEFAULT_FULL_NAME : name;
+          const gateTitle = $("installGateTitle");
+          if (gateTitle) gateTitle.textContent = name === DEFAULT_APP_NAME ? DEFAULT_FULL_NAME : name;
           $("customNameInput").value = name;
           document.title = name === DEFAULT_APP_NAME ? DEFAULT_FULL_NAME : name;
           const appleTitle = $("metaAppleTitle");
@@ -6711,10 +7110,13 @@
           root.style.setProperty("--accent-border", sw.border);
           root.style.setProperty("--accent-ink", sw.ink);
           root.setAttribute("data-font-size", state.prefs.fontSize || "md");
+          root.setAttribute("data-compact", state.prefs.compactness === "compact" ? "compact" : "normal");
           const metaTheme = $("metaThemeColor");
           if (metaTheme) metaTheme.setAttribute("content", mode === "light" ? "#eef3fb" : (state.prefs.bgPreset === "black" ? "#000000" : "#0d111a"));
 
           document.querySelectorAll("#colorModeSegmented .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
+          document.querySelectorAll("#compactnessSegmented .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.compact === (state.prefs.compactness === "compact" ? "compact" : "normal")));
+          document.querySelectorAll("#animSpeedSegmented .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.speed === (state.prefs.animSpeed || "normal")));
 
           $("swatchGrid").innerHTML = ACCENT_SWATCHES.map(
             (s) => '<button type="button" class="swatch-btn ripple-host ' + (state.prefs.accent === s.id ? "active" : "") + '" data-accent="' + s.id + '"><span class="swatch-dot" style="background:' + s.hex + ';"></span><span class="swatch-name">' + esc(s.name) + "</span></button>"
@@ -6729,6 +7131,7 @@
           applyBackgroundPrefs();
           if (typeof bgCanvasCtrl !== "undefined" && bgCanvasCtrl) {
             bgCanvasCtrl.refreshAccent();
+            if (typeof bgCanvasCtrl.refreshSpeed === "function") bgCanvasCtrl.refreshSpeed();
             bgCanvasCtrl.setEnabled(state.prefs.bgAnim !== false);
           }
           syncBgAnimToggleUI();
@@ -6959,15 +7362,18 @@
           const gateOpen = shouldShowInstallGate();
           const gateEl = $("installGate");
           if (gateEl) gateEl.classList.toggle("hidden", !gateOpen);
+          document.body.classList.toggle("auth-locked", gateOpen || !s);
           if (gateOpen) {
             $("loginModal").classList.add("hidden");
             $("adminControlPanel").classList.add("hidden");
+            $("adminReportsPanel").classList.add("hidden");
             $("adminDmMonitorPanel").classList.add("hidden");
             updateInstallUI();
             return;
           }
           if (!s) {
             $("adminControlPanel").classList.add("hidden");
+            $("adminReportsPanel").classList.add("hidden");
             $("adminDmMonitorPanel").classList.add("hidden");
             $("loginModal").classList.remove("hidden");
             $("loginNameInput").focus();
@@ -6979,11 +7385,13 @@
           const isAdmin = s.role === "admin";
           $("profileRole").textContent = isAdmin ? "Admin · Full access" : "Member";
           $("adminControlPanel").classList.toggle("hidden", !isAdmin);
+          $("adminReportsPanel").classList.toggle("hidden", !isAdmin);
           $("adminDmMonitorPanel").classList.toggle("hidden", !isAdmin);
-          $("networkSubtitle").textContent = isAdmin ? "Monitor members, active time & private chats" : "Members directory & anonymous color chat";
-          $("directoryDesc").textContent = isAdmin ? "Active time & tap any member to open a private chat" : "Tap any member to start a private 1-on-1 chat";
+          $("networkSubtitle").textContent = isAdmin ? "Monitor members, reports, active time & private chats" : "Members directory & anonymous color chat";
+          $("directoryDesc").textContent = isAdmin ? "Active time, manage users & tap to open a private chat" : "Tap any member to start a private 1-on-1 chat";
           syncAdminDmSubscription();
           renderNetwork();
+          renderAdminReports();
           renderAdminDmMonitor();
           renderDiscussion(false);
           startActiveTracking();
@@ -7261,11 +7669,216 @@
                   );
                 }
                 const meta = joinedStr + " · " + m.completedCount + "/40 cleared" + (m.lastSeen ? " · " + formatRelative(m.lastSeen) : "");
+                const delBtn = isSelf ? "" : '<button type="button" class="member-del-btn" data-delete-member="' + esc(m.id) + '" data-delete-member-name="' + esc(m.name) + '" aria-label="Delete ' + esc(m.name) + '">Delete</button>';
                 return (
-                  '<div class="' + rowCls + '"' + dmAttr + '><div class="member-left"><div class="avatar">' + esc(getInitials(m.name)) + '</div><div style="min-width:0;"><div class="member-name-line"><span class="member-name">' + esc(m.name) + you + '</span>' + streakBadge + '</div><div class="member-meta">' + esc(meta) + '</div></div></div><div class="member-time"><div class="member-time-val">' + esc(formatDuration(m.activeSeconds)) + '</div><div class="member-time-lbl">active time</div></div></div>'
+                  '<div class="' + rowCls + '"' + dmAttr + '><div class="member-left"><div class="avatar">' + esc(getInitials(m.name)) + '</div><div style="min-width:0;"><div class="member-name-line"><span class="member-name">' + esc(m.name) + you + '</span>' + streakBadge + '</div><div class="member-meta">' + esc(meta) + '</div></div></div><div class="member-admin-actions"><div class="member-time"><div class="member-time-val">' + esc(formatDuration(m.activeSeconds)) + '</div><div class="member-time-lbl">active time</div></div>' + delBtn + '</div></div>'
                 );
               }).join("")
             : '<div class="helper-text" style="padding:14px 0;">No members found yet.</div>';
+        }
+
+        // =====================================================================
+        //  User Reports & Real-Time Admin Reports Inbox
+        // =====================================================================
+        function normalizeReportsMap(map) {
+          if (!map || typeof map !== "object") return [];
+          return Object.keys(map).map((k) => {
+            const r = map[k] || {};
+            return {
+              id: k,
+              userName: String(r.userName || "Member"),
+              userId: String(r.userId || ""),
+              reason: String(r.reason || "Bug / Issue"),
+              message: String(r.message || ""),
+              timestamp: Number(r.timestamp) || 0,
+              status: r.status === "resolved" ? "resolved" : "open"
+            };
+          }).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        }
+
+        function renderAdminReports() {
+          const listEl = $("adminReportsList");
+          const badgeEl = $("adminReportCountBadge");
+          if (!listEl || !badgeEl) return;
+          const reports = Array.isArray(state.reports) ? state.reports : [];
+          const openCount = reports.filter((r) => r.status !== "resolved").length;
+          badgeEl.textContent = openCount + " open";
+          if (!reports.length) {
+            listEl.innerHTML = '<div class="helper-text" style="padding:10px 0;">No reports submitted yet.</div>';
+            return;
+          }
+          listEl.innerHTML = reports.map((r) => {
+            const isRes = r.status === "resolved";
+            const timeStr = r.timestamp ? formatRelative(r.timestamp) : "just now";
+            return (
+              '<div class="report-card' + (isRes ? ' resolved' : '') + '">' +
+                '<div class="report-card-top">' +
+                  '<span class="report-reason-badge">' + esc(r.reason) + '</span>' +
+                  '<span class="report-status-tag">' + (isRes ? 'Resolved' : 'Open') + '</span>' +
+                '</div>' +
+                '<div class="report-message">' + esc(r.message) + '</div>' +
+                '<div class="report-card-foot">' +
+                  '<span class="report-meta">From <strong>' + esc(r.userName) + '</strong> · ' + esc(timeStr) + '</span>' +
+                  '<div class="report-actions">' +
+                    (isRes ? '' : '<button type="button" class="btn btn-secondary btn-sm ripple-host" data-resolve-report="' + esc(r.id) + '">Resolve</button>') +
+                    '<button type="button" class="member-del-btn" data-delete-report="' + esc(r.id) + '">Delete</button>' +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+        }
+
+        function openReportModal() {
+          $("reportReasonInput").value = "Bug / Issue";
+          $("reportMessageInput").value = "";
+          $("reportError").classList.add("hidden");
+          $("reportModal").classList.remove("hidden");
+          $("reportMessageInput").focus();
+        }
+
+        function closeReportModal() {
+          $("reportModal").classList.add("hidden");
+        }
+
+        async function submitReportForm(e) {
+          e.preventDefault();
+          const reason = $("reportReasonInput").value || "Bug / Issue";
+          const message = ($("reportMessageInput").value || "").trim();
+          const errEl = $("reportError");
+          if (message.length < 4) {
+            errEl.textContent = "Please write a short message (at least 4 characters).";
+            errEl.classList.remove("hidden");
+            return;
+          }
+          errEl.classList.add("hidden");
+          const payload = {
+            userName: state.session ? state.session.name : "Guest",
+            userId: state.session ? state.session.id : "",
+            reason: reason,
+            message: message.slice(0, 400),
+            status: "open"
+          };
+          if (state.firebaseReady && state.db) {
+            try {
+              payload.timestamp = firebase.database.ServerValue.TIMESTAMP;
+              await state.db.ref("reports").push(payload);
+            } catch {
+              showToast("Could not send report (check DB rules)");
+              return;
+            }
+          } else {
+            const local = loadJSON(STORAGE_KEYS.localReports, {});
+            const id = "rep_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+            local[id] = Object.assign({}, payload, { timestamp: Date.now() });
+            saveJSON(STORAGE_KEYS.localReports, local);
+            state.reports = normalizeReportsMap(local);
+            renderAdminReports();
+          }
+          closeReportModal();
+          showToast("Report sent to admin!");
+        }
+
+        async function resolveReportById(id) {
+          if (!id || !isCurrentUserAdmin()) return;
+          if (state.firebaseReady && state.db) {
+            try {
+              await state.db.ref("reports/" + id).update({ status: "resolved" });
+              showToast("Report marked resolved");
+            } catch {
+              showToast("Failed to update report");
+            }
+          } else {
+            const local = loadJSON(STORAGE_KEYS.localReports, {});
+            if (local[id]) {
+              local[id].status = "resolved";
+              saveJSON(STORAGE_KEYS.localReports, local);
+              state.reports = normalizeReportsMap(local);
+              renderAdminReports();
+              showToast("Report marked resolved");
+            }
+          }
+        }
+
+        async function deleteReportById(id) {
+          if (!id || !isCurrentUserAdmin()) return;
+          if (state.firebaseReady && state.db) {
+            try {
+              await state.db.ref("reports/" + id).remove();
+              showToast("Report deleted");
+            } catch {
+              showToast("Failed to delete report");
+            }
+          } else {
+            const local = loadJSON(STORAGE_KEYS.localReports, {});
+            delete local[id];
+            saveJSON(STORAGE_KEYS.localReports, local);
+            state.reports = normalizeReportsMap(local);
+            renderAdminReports();
+            showToast("Report deleted");
+          }
+        }
+
+        function openDeleteMemberModal(uid, name) {
+          if (!uid || !isCurrentUserAdmin()) return;
+          state.pendingDeleteMember = { id: uid, name: name || "Member" };
+          $("deleteMemberModalText").textContent = 'Permanently delete "' + state.pendingDeleteMember.name + '" from the Vault directory?';
+          $("deleteMemberModal").classList.remove("hidden");
+        }
+
+        async function confirmDeleteMember() {
+          const target = state.pendingDeleteMember;
+          state.pendingDeleteMember = null;
+          $("deleteMemberModal").classList.add("hidden");
+          if (!target || !target.id || !isCurrentUserAdmin()) return;
+          if (state.firebaseReady && state.db) {
+            try {
+              await state.db.ref("members/" + target.id).remove();
+              showToast(target.name + " deleted");
+            } catch {
+              showToast("Could not delete member");
+            }
+          } else {
+            const local = loadJSON(STORAGE_KEYS.localMembers, {});
+            delete local[target.id];
+            saveJSON(STORAGE_KEYS.localMembers, local);
+            state.members = local;
+            renderNetwork();
+            showToast(target.name + " deleted");
+          }
+        }
+
+        async function confirmResetDatabase() {
+          $("resetDbModal").classList.add("hidden");
+          if (!isCurrentUserAdmin()) return;
+          if (state.firebaseReady && state.db) {
+            try {
+              await Promise.all([
+                state.db.ref("members").remove(),
+                state.db.ref("reports").remove(),
+                state.db.ref("installs").remove(),
+                state.db.ref("stats/totalInstalls").set(0)
+              ]);
+            } catch {
+              showToast("Failed to clear database (check DB rules)");
+              return;
+            }
+          }
+          try {
+            localStorage.removeItem(STORAGE_KEYS.localMembers);
+            localStorage.removeItem(STORAGE_KEYS.localReports);
+            localStorage.removeItem(STORAGE_KEYS.localInstalls);
+            localStorage.removeItem(STORAGE_KEYS.installCounted);
+          } catch {}
+          state.members = {};
+          state.reports = [];
+          state.installsFromStat = 0;
+          state.installsFromNode = 0;
+          state.totalInstalls = 0;
+          renderNetwork();
+          renderAdminReports();
+          renderTotalInstalls();
+          showToast("Database cleared & counters reset to 0");
         }
 
         // =====================================================================
@@ -9328,18 +9941,47 @@
           $("toggleRulesBtn").addEventListener("click", () => $("rulesBox").classList.toggle("hidden"));
           $("memberSearchInput").addEventListener("input", renderNetwork);
 
-          // Member row click/tap -> 1-on-1 Private DM
+          // Member row click/tap -> Delete button (admin) OR 1-on-1 Private DM
           $("membersList").addEventListener("click", (e) => {
+            const delBtn = e.target.closest("[data-delete-member]");
+            if (delBtn) {
+              e.stopPropagation();
+              openDeleteMemberModal(delBtn.dataset.deleteMember, delBtn.dataset.deleteMemberName || "Member");
+              return;
+            }
             const row = e.target.closest("[data-dm-user]");
             if (!row) return;
             openPrivateDm(row.dataset.dmUser, row.dataset.dmName || "Member");
           });
           $("membersList").addEventListener("keydown", (e) => {
             if (e.key !== "Enter" && e.key !== " ") return;
+            if (e.target.closest("[data-delete-member]")) return;
             const row = e.target.closest("[data-dm-user]");
             if (!row) return;
             e.preventDefault();
             openPrivateDm(row.dataset.dmUser, row.dataset.dmName || "Member");
+          });
+
+          // Admin Delete Member & Reset Database Modals
+          $("cancelDeleteMemberBtn").addEventListener("click", () => {
+            state.pendingDeleteMember = null;
+            $("deleteMemberModal").classList.add("hidden");
+          });
+          $("confirmDeleteMemberBtn").addEventListener("click", confirmDeleteMember);
+          $("resetDbBtn").addEventListener("click", () => $("resetDbModal").classList.remove("hidden"));
+          $("cancelResetDbBtn").addEventListener("click", () => $("resetDbModal").classList.add("hidden"));
+          $("confirmResetDbBtn").addEventListener("click", confirmResetDatabase);
+
+          // User Report Button, Modal & Admin Reports Inbox Actions
+          $("headerReportBtn").addEventListener("click", openReportModal);
+          $("cancelReportBtn").addEventListener("click", closeReportModal);
+          $("reportModal").addEventListener("click", (e) => { if (e.target === $("reportModal")) closeReportModal(); });
+          $("reportForm").addEventListener("submit", submitReportForm);
+          $("adminReportsList").addEventListener("click", (e) => {
+            const resBtn = e.target.closest("[data-resolve-report]");
+            if (resBtn) return resolveReportById(resBtn.dataset.resolveReport);
+            const delBtn = e.target.closest("[data-delete-report]");
+            if (delBtn) return deleteReportById(delBtn.dataset.deleteReport);
           });
 
           // Admin Private Chats / Monitor
@@ -9407,6 +10049,22 @@
             state.prefs.fontSize = b.dataset.size;
             saveJSON(STORAGE_KEYS.prefs, state.prefs);
             applyPrefs();
+          });
+          $("compactnessSegmented").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-compact]");
+            if (!b) return;
+            state.prefs.compactness = b.dataset.compact === "compact" ? "compact" : "normal";
+            saveJSON(STORAGE_KEYS.prefs, state.prefs);
+            applyPrefs();
+            showToast(state.prefs.compactness === "compact" ? "Compact layout enabled" : "Normal layout enabled");
+          });
+          $("animSpeedSegmented").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-speed]");
+            if (!b) return;
+            state.prefs.animSpeed = b.dataset.speed || "normal";
+            saveJSON(STORAGE_KEYS.prefs, state.prefs);
+            applyPrefs();
+            showToast("Animation speed: " + state.prefs.animSpeed);
           });
           $("bgPresetGrid").addEventListener("click", (e) => {
             const b = e.target.closest("[data-bg-preset]");
@@ -9592,6 +10250,7 @@
             localStorage.removeItem(STORAGE_KEYS.session);
             $("logoutModal").classList.add("hidden");
             $("adminControlPanel").classList.add("hidden");
+            $("adminReportsPanel").classList.add("hidden");
             $("adminDmMonitorPanel").classList.add("hidden");
             resetStealthLogin();
             updateSessionUI();
@@ -9605,9 +10264,12 @@
               closeSpeedRunModal();
               closeFlexCardModal();
               closePrivateDm();
+              closeReportModal();
               $("installModal").classList.add("hidden");
               $("logoutModal").classList.add("hidden");
               $("resetProgressModal").classList.add("hidden");
+              $("deleteMemberModal").classList.add("hidden");
+              $("resetDbModal").classList.add("hidden");
             }
           });
 
