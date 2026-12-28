@@ -1151,7 +1151,7 @@
       .modal-backdrop {
         position: fixed;
         inset: 0;
-        z-index: 90;
+        z-index: 220;
         background: rgba(5, 8, 15, 0.84);
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
@@ -1172,7 +1172,7 @@
         position: fixed;
         inset: 0;
         pointer-events: none;
-        z-index: 120;
+        z-index: 260;
         overflow: hidden;
       }
 
@@ -1195,7 +1195,7 @@
       .welcome-splash {
         position: fixed;
         inset: 0;
-        z-index: 110;
+        z-index: 230;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1302,7 +1302,7 @@
 
       .stats-row {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 10px;
         margin-bottom: 14px;
       }
@@ -1598,8 +1598,8 @@
       .drawer-backdrop {
         position: fixed;
         inset: 0;
-        z-index: 85;
-        background: rgba(4, 7, 13, 0.56);
+        z-index: 199;
+        background: rgba(4, 7, 13, 0.64);
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
         opacity: 0;
@@ -1618,8 +1618,9 @@
         top: 0;
         right: 0;
         bottom: 0;
-        z-index: 86;
+        z-index: 200;
         width: min(100vw, 430px);
+        max-height: 100dvh;
         background: #101624;
         border-left: 1px solid var(--border-strong);
         box-shadow: -20px 0 60px rgba(0, 0, 0, 0.55);
@@ -1639,6 +1640,7 @@
         justify-content: space-between;
         padding: 16px 18px;
         border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
       }
 
       .drawer-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--text); }
@@ -1657,8 +1659,11 @@
 
       .drawer-body {
         flex: 1;
+        min-height: 0;
         overflow-y: auto;
-        padding: 16px 18px calc(28px + env(safe-area-inset-bottom, 0px));
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        padding: 16px 18px calc(130px + env(safe-area-inset-bottom, 0px)) !important;
         display: flex;
         flex-direction: column;
         gap: 14px;
@@ -1847,7 +1852,7 @@
         bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom, 0px));
         left: 50%;
         transform: translateX(-50%);
-        z-index: 115;
+        z-index: 300;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -1873,7 +1878,7 @@
         position: fixed;
         bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom, 0px));
         left: 14px;
-        z-index: 80;
+        z-index: 150;
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -1918,10 +1923,12 @@
         .toast-container, .offline-pill { bottom: 24px; }
       }
 
+      @media (max-width: 600px) {
+        .stats-row { grid-template-columns: 1fr 1fr; }
+      }
+
       @media (max-width: 420px) {
         .hide-xs { display: none; }
-        .stats-row { grid-template-columns: 1fr 1fr; }
-        .stats-row .stat-box:last-child { grid-column: span 2; }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -2213,7 +2220,7 @@
           0 0 26px rgba(var(--card-glow-rgb, var(--glow-rgb)), 0.2);
       }
 
-      /* Disable lagging touch glows, canvas animations, confetti & blur on touch/mobile devices */
+      /* Mobile touch performance: hide touch/cursor glow circles & disable heavy blur while keeping live GPU #bgCanvas */
       @media (hover: none) and (pointer: coarse) {
         :root {
           --glass-blur: none !important;
@@ -2223,11 +2230,11 @@
         .touch-glow-orb,
         .touch-glow-ring,
         .finger-ripple,
-        #bgCanvas,
         .confetti-layer {
           display: none !important;
           opacity: 0 !important;
           animation: none !important;
+          pointer-events: none !important;
         }
 
         /* Disable hover/touch radial spotlight pseudo-elements on cards */
@@ -2244,18 +2251,7 @@
           display: none !important;
         }
 
-        /* Lightweight static background matching #0d111a (zero animation lag) */
-        html:not([data-mode="light"]) .app-bg-layer {
-          background-color: #0d111a;
-          background-image:
-            radial-gradient(circle at 18% 12%, rgba(34, 211, 238, 0.14), transparent 46%),
-            radial-gradient(circle at 84% 18%, rgba(217, 70, 239, 0.11), transparent 44%),
-            radial-gradient(circle at 50% 88%, rgba(16, 240, 159, 0.1), transparent 48%),
-            linear-gradient(180deg, #0d111a 0%, #090c14 100%);
-          animation: none !important;
-        }
-
-        /* Remove expensive backdrop-filter blur to prevent card blanking & scroll lag */
+        /* Remove expensive backdrop-filter blur on scrolling cards to prevent blanking/stalls on Android Chrome */
         .sticky-shell,
         .topbar,
         .headline-bar,
@@ -2295,12 +2291,12 @@
           -webkit-backdrop-filter: none !important;
         }
 
-        /* Slightly stronger solid-tinted surfaces so cards remain crisp without blur */
+        /* Sleek semi-transparent dark gradients so live #bgCanvas shines through with zero GPU stalls */
         html:not([data-mode="light"]) .topbar {
-          background: rgba(13, 17, 26, 0.96);
+          background: rgba(13, 17, 26, 0.92);
         }
         html:not([data-mode="light"]) .headline-bar {
-          background: rgba(18, 24, 38, 0.95);
+          background: rgba(16, 22, 35, 0.9);
         }
         html:not([data-mode="light"]) .xp-strip,
         html:not([data-mode="light"]) .panel,
@@ -2312,23 +2308,23 @@
         html:not([data-mode="light"]) .dash-action-btn,
         html:not([data-mode="light"]) .net-subtabs,
         html:not([data-mode="light"]) .room-start-gate {
-          background: rgba(21, 28, 44, 0.94);
+          background: linear-gradient(155deg, rgba(22, 30, 48, 0.9), rgba(13, 17, 26, 0.88));
         }
         html:not([data-mode="light"]) .cat-card {
-          background: linear-gradient(145deg, var(--c-bg), rgba(18, 24, 38, 0.96) 65%);
+          background: linear-gradient(145deg, var(--c-bg), rgba(13, 17, 26, 0.88) 68%);
         }
         html:not([data-mode="light"]) .level-card,
         html:not([data-mode="light"]) .guide-card {
-          background: linear-gradient(145deg, var(--fn-bg), rgba(18, 24, 38, 0.96) 65%);
+          background: linear-gradient(145deg, var(--fn-bg), rgba(13, 17, 26, 0.88) 68%);
         }
         html:not([data-mode="light"]) .terminal-shell {
-          background: rgba(7, 10, 18, 0.97);
+          background: rgba(7, 10, 18, 0.96);
         }
         html:not([data-mode="light"]) .modal-backdrop {
           background: rgba(5, 8, 15, 0.92);
         }
         html:not([data-mode="light"]) .customize-drawer {
-          background: rgba(15, 21, 34, 0.98);
+          background: rgba(13, 17, 26, 0.98);
         }
       }
 
@@ -2341,7 +2337,140 @@
       }
 
       /* =====================================================================
-         Interactive Transparent Canvas Network Overlay
+         Install-First Gate Screen (Shown in browser mode before Login)
+         ===================================================================== */
+      .install-gate {
+        position: fixed;
+        inset: 0;
+        z-index: 250;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 22px;
+        background:
+          radial-gradient(circle at 18% 16%, rgba(34, 211, 238, 0.2), transparent 44%),
+          radial-gradient(circle at 84% 22%, rgba(217, 70, 239, 0.16), transparent 44%),
+          radial-gradient(circle at 50% 88%, rgba(16, 240, 159, 0.18), transparent 48%),
+          #090d16;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .install-gate-card {
+        width: 100%;
+        max-width: 420px;
+        background: linear-gradient(160deg, rgba(21, 28, 44, 0.96), rgba(11, 15, 23, 0.98));
+        border: 1px solid rgba(16, 240, 159, 0.28);
+        border-radius: var(--radius-xl);
+        padding: 30px 24px 24px;
+        text-align: center;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+      }
+
+      .install-gate-logo {
+        width: 84px;
+        height: 84px;
+        border-radius: 22px;
+        margin: 0 auto 18px;
+        overflow: hidden;
+        border: 1.5px solid var(--accent-border);
+        box-shadow: 0 12px 32px rgba(16, 240, 159, 0.25);
+        background: #0d111a;
+      }
+
+      .install-gate-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .install-gate-badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+      }
+
+      .install-gate-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: var(--text);
+        line-height: 1.2;
+      }
+
+      .install-gate-sub {
+        margin: 10px 0 22px;
+        font-size: 13.5px;
+        color: var(--text-secondary);
+        line-height: 1.55;
+      }
+
+      .install-gate-btn {
+        width: 100%;
+        min-height: 50px;
+        padding: 0 22px;
+        border-radius: 14px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 15px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        box-shadow: 0 0 26px rgba(16, 240, 159, 0.38), 0 8px 20px rgba(0, 0, 0, 0.35);
+        transition: transform 0.14s ease, filter 0.15s ease;
+      }
+
+      .install-gate-btn:active {
+        transform: scale(0.96);
+      }
+
+      .install-gate-fallback {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        font-size: 12.5px;
+        color: var(--text-secondary);
+        line-height: 1.55;
+        text-align: left;
+      }
+
+      .install-gate-fallback strong {
+        color: var(--text);
+      }
+
+      .install-gate-skip {
+        margin-top: 16px;
+        display: inline-block;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        transition: color 0.15s ease;
+      }
+
+      .install-gate-skip:hover {
+        color: var(--text);
+      }
+
+      /* =====================================================================
+         Interactive Transparent Canvas Network Overlay (GPU-Composited Layer)
          Always above theme/wallpaper layers (-2/-1), strictly below UI (5+)
          ===================================================================== */
       #bgCanvas {
@@ -2353,6 +2482,8 @@
         pointer-events: none;
         z-index: 0;
         opacity: 1;
+        transform: translateZ(0);
+        will-change: transform;
         transition: opacity 260ms var(--ease);
       }
 
@@ -3737,11 +3868,11 @@
       }
       /* Solid opaque bottom navigation dock with clear separation & smooth tap animation */
       .bottom-nav {
-        background: rgba(13, 17, 26, 0.98) !important;
+        background: rgba(11, 15, 23, 0.98) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
         border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
-        box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.65) !important;
+        box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.68) !important;
         z-index: 100 !important;
       }
 
@@ -3753,7 +3884,7 @@
 
       @media (max-width: 899px) {
         .app-main {
-          padding-bottom: 100px !important;
+          padding-bottom: 130px !important;
         }
       }
 
@@ -4045,6 +4176,10 @@
                 <div class="stat-label">Levels Cleared</div>
                 <div class="stat-value" id="statTotalCleared">0</div>
               </div>
+              <div class="stat-box">
+                <div class="stat-label">Total Installs</div>
+                <div class="stat-value" id="statTotalInstalls">0</div>
+              </div>
             </div>
 
             <form id="headlineForm">
@@ -4065,6 +4200,10 @@
       "chatLocked": { ".read": true, ".write": true },
       "roomStarted": { ".read": true, ".write": true }
     },
+    "stats": {
+      "totalInstalls": { ".read": true, ".write": true }
+    },
+    "installs": { ".read": true, "$installId": { ".write": true } },
     "members": { ".read": true, "$uid": { ".write": true } },
     "discussion": { ".read": true, ".write": true },
     "private_chats": { ".read": true, ".write": true }
@@ -4483,6 +4622,29 @@
       </div>
     </aside>
 
+    <!-- Strict Install-Only Gate Screen (Locked until opened as installed standalone PWA) -->
+    <div class="install-gate hidden" id="installGate" role="dialog" aria-modal="true" aria-labelledby="installGateTitle">
+      <div class="install-gate-card">
+        <div class="install-gate-logo">
+          <img src="./public/icon-192.png" alt="Kali Vault Logo" />
+        </div>
+        <span class="install-gate-badge">Install Required</span>
+        <h1 class="install-gate-title" id="installGateTitle">Kali Basics — Network Vault</h1>
+        <p class="install-gate-sub">
+          40 interactive Kali Linux terminal missions, color-coded commands, Roman Urdu guides &amp; live room. Install the app on your device and open it from your Home Screen to unlock access.
+        </p>
+        <button type="button" class="install-gate-btn" id="gateInstallBtn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="gateInstallBtnLabel">Install App</span>
+        </button>
+        <div class="install-gate-fallback hidden" id="gateFallbackNote"></div>
+      </div>
+    </div>
+
     <!-- Bold Animated Welcome Splash Screen -->
     <div class="welcome-splash hidden" id="welcomeSplash" role="dialog" aria-modal="true">
       <div class="welcome-card">
@@ -4624,7 +4786,10 @@
           localRoomStarted: "kb_local_room_started_v1",
           localPrivateChats: "kb_local_private_chats_v1",
           lastSeenRoomStart: "kb_last_room_start_v1",
-          lastSeenHeadline: "kb_last_headline_v1"
+          lastSeenHeadline: "kb_last_headline_v1",
+          installId: "kv_install_id",
+          installCounted: "kv_install_counted",
+          localInstalls: "kv_local_installs_v1"
         };
 
         const ACCENT_SWATCHES = [
@@ -5099,7 +5264,12 @@
           syncTimer: null,
           manifestBlobUrl: null,
           drawerOpen: false,
-          splashTimer: null
+          splashTimer: null,
+          totalInstalls: 0,
+          installsFromStat: 0,
+          installsFromNode: 0,
+          pendingInstallSource: null,
+          installConfirmedInTab: false
         };
 
         // =====================================================================
@@ -5235,6 +5405,94 @@
           typeof window.matchMedia === "function" &&
           window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 
+        const IS_DESKTOP_POINTER =
+          typeof window !== "undefined" &&
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+        function isStandaloneMode() {
+          try {
+            return (
+              (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+              window.navigator.standalone === true
+            );
+          } catch {
+            return false;
+          }
+        }
+
+        function shouldShowInstallGate() {
+          return !isStandaloneMode();
+        }
+
+        function getOrCreateInstallId() {
+          try {
+            let id = localStorage.getItem(STORAGE_KEYS.installId);
+            if (!id) {
+              id = "inst_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+              localStorage.setItem(STORAGE_KEYS.installId, id);
+            }
+            return id;
+          } catch {
+            return "inst_ephemeral_" + Date.now().toString(36);
+          }
+        }
+
+        function detectInstallPlatform() {
+          const ua = navigator.userAgent || "";
+          if (/iphone|ipad|ipod/i.test(ua)) return "ios";
+          if (/android/i.test(ua)) return "android";
+          return "desktop";
+        }
+
+        function renderTotalInstalls() {
+          const el = $("statTotalInstalls");
+          if (!el) return;
+          const total = Math.max(Number(state.totalInstalls) || 0, Number(state.installsFromStat) || 0, Number(state.installsFromNode) || 0);
+          el.textContent = String(total);
+        }
+
+        async function trackUniqueInstall(source) {
+          try {
+            if (localStorage.getItem(STORAGE_KEYS.installCounted) === "1") return;
+          } catch {}
+
+          const installId = getOrCreateInstallId();
+          const platform = detectInstallPlatform();
+
+          if (state.firebaseReady && state.db) {
+            try {
+              const ref = state.db.ref("installs/" + installId);
+              const snap = await ref.once("value");
+              if (!snap.exists()) {
+                await ref.set({
+                  id: installId,
+                  source: source || "unknown",
+                  platform: platform,
+                  installedAt: firebase.database.ServerValue.TIMESTAMP
+                });
+                await state.db.ref("stats/totalInstalls").transaction((cur) => (Number(cur) || 0) + 1);
+              }
+              try { localStorage.setItem(STORAGE_KEYS.installCounted, "1"); } catch {}
+              state.pendingInstallSource = null;
+            } catch (err) {
+              console.warn("Install tracking failed:", err);
+              state.pendingInstallSource = source || "standalone";
+            }
+          } else {
+            // Queue for Firebase once ready; update local preview fallback
+            state.pendingInstallSource = source || "standalone";
+            const localInstalls = loadJSON(STORAGE_KEYS.localInstalls, {});
+            if (!localInstalls[installId]) {
+              localInstalls[installId] = { id: installId, source: source || "unknown", platform: platform, installedAt: Date.now() };
+              saveJSON(STORAGE_KEYS.localInstalls, localInstalls);
+            }
+            state.installsFromNode = Object.keys(localInstalls).length;
+            state.totalInstalls = state.installsFromNode;
+            renderTotalInstalls();
+          }
+        }
+
         function getStreakCount() {
           if (state.streak && typeof state.streak === "object") {
             return Number(state.streak.count) || 0;
@@ -5243,7 +5501,7 @@
         }
 
         function fireConfetti() {
-          if (IS_TOUCH_DEVICE) return;
+          if (IS_TOUCH_DEVICE || !IS_DESKTOP_POINTER) return;
           const layer = $("confettiLayer");
           if (!layer) return;
           const colors = ["#10f09f", "#22d3ee", "#d946ef", "#fbbf24", "#ff6b4a", "#ffffff"];
@@ -5264,10 +5522,11 @@
           }
         }
 
-        // Global Finger Ripple Effect (desktop only — disabled on touch devices for smooth scrolling)
+        // Global Finger Ripple Effect (strictly desktop mouse users only)
         function initRipples() {
-          if (IS_TOUCH_DEVICE) return;
+          if (IS_TOUCH_DEVICE || !IS_DESKTOP_POINTER) return;
           document.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "touch") return;
             const host = e.target.closest(".ripple-host");
             if (!host) return;
             const rect = host.getBoundingClientRect();
@@ -5291,9 +5550,9 @@
           });
         }
 
-        // Universal Desktop Cursor Spotlight (disabled on touch devices to eliminate scroll/tap lag)
+        // Universal Desktop Mouse Spotlight (strictly desktop mouse users only — zero touch glow on mobile)
         function initCursorTouchGlow() {
-          if (IS_TOUCH_DEVICE) return;
+          if (IS_TOUCH_DEVICE || !IS_DESKTOP_POINTER) return;
           const root = document.documentElement;
           const surfaceSelector =
             ".cat-card, .level-card, .guide-card, .panel, .stat-box, .member-row, .guide-intro, .start-levels-banner, .track-mode-switch, .ripple-host";
@@ -5441,44 +5700,6 @@
           document.documentElement.addEventListener("pointerleave", hideCursorGlow, { passive: true });
           document.documentElement.addEventListener("mouseleave", hideCursorGlow, { passive: true });
           window.addEventListener("blur", hideCursorGlow, { passive: true });
-
-          // Phone / mobile real-time touch glow & drag tracking (passive so scrolling never lags)
-          document.addEventListener(
-            "touchstart",
-            (e) => {
-              if (!e.touches || !e.touches.length) return;
-              const t = e.touches[0];
-              pendingTouch = { x: t.clientX, y: t.clientY, isStart: true };
-              if (!touchFrame) touchFrame = requestAnimationFrame(flushTouch);
-            },
-            { passive: true }
-          );
-
-          document.addEventListener(
-            "touchmove",
-            (e) => {
-              if (!e.touches || !e.touches.length) return;
-              const t = e.touches[0];
-              pendingTouch = { x: t.clientX, y: t.clientY, isStart: false };
-              if (!touchFrame) touchFrame = requestAnimationFrame(flushTouch);
-            },
-            { passive: true }
-          );
-
-          function hideTouchGlow(e) {
-            if (e && e.touches && e.touches.length > 0) return;
-            if (touchFrame) {
-              cancelAnimationFrame(touchFrame);
-              touchFrame = 0;
-            }
-            pendingTouch = null;
-            root.style.setProperty("--touch-opacity", "0");
-            root.style.setProperty("--touch-scale", "0.72");
-            clearSurface(touchActiveSurface);
-            touchActiveSurface = null;
-          }
-          document.addEventListener("touchend", hideTouchGlow, { passive: true });
-          document.addEventListener("touchcancel", hideTouchGlow, { passive: true });
         }
 
         // =====================================================================
@@ -5503,11 +5724,178 @@
         function initBgCanvas() {
           const canvas = $("bgCanvas");
           if (!canvas || !canvas.getContext) return null;
-          if (IS_TOUCH_DEVICE) {
-            canvas.classList.add("hidden-anim");
-            return { refreshAccent() {}, setEnabled() {} };
-          }
           const ctx = canvas.getContext("2d");
+
+          // GPU-lightweight 60fps mobile mode on touch devices (no touch glow/lag)
+          if (IS_TOUCH_DEVICE) {
+            const MOBILE_PARTICLES = 26;
+            const MOBILE_DPR_CAP = 1.25;
+            const MOBILE_LINK_DIST = 115;
+            const MOBILE_LINK_DIST_SQ = MOBILE_LINK_DIST * MOBILE_LINK_DIST;
+
+            let mWidth = window.innerWidth;
+            let mHeight = window.innerHeight;
+            let mDpr = Math.min(window.devicePixelRatio || 1, MOBILE_DPR_CAP);
+            let mParticles = [];
+            let mRafId = 0;
+            let mLastTime = 0;
+            let mEnabled = state.prefs.bgAnim !== false;
+            let mResizeRaf = 0;
+            let mAccentRgb = "16, 240, 159";
+            let mSkipLinesUntil = 0;
+
+            function mParseRgb(raw) {
+              if (!raw) return null;
+              const s = raw.trim();
+              if (s.startsWith("#")) {
+                const hex = s.slice(1);
+                if (hex.length === 3) {
+                  return parseInt(hex[0] + hex[0], 16) + ", " + parseInt(hex[1] + hex[1], 16) + ", " + parseInt(hex[2] + hex[2], 16);
+                }
+                if (hex.length === 6) {
+                  const r = parseInt(hex.slice(0, 2), 16);
+                  const g = parseInt(hex.slice(2, 4), 16);
+                  const b = parseInt(hex.slice(4, 6), 16);
+                  if (![r, g, b].some(Number.isNaN)) return r + ", " + g + ", " + b;
+                }
+              }
+              const m = s.match(/rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
+              return m ? m[1] + ", " + m[2] + ", " + m[3] : null;
+            }
+
+            function mRefreshAccent() {
+              const raw = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+              const parsed = mParseRgb(raw);
+              if (parsed) mAccentRgb = parsed;
+            }
+
+            function mSeed() {
+              mParticles = [];
+              for (let i = 0; i < MOBILE_PARTICLES; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 0.28 + Math.random() * 0.42;
+                mParticles.push({
+                  x: Math.random() * mWidth,
+                  y: Math.random() * mHeight,
+                  vx: Math.cos(angle) * speed,
+                  vy: Math.sin(angle) * speed,
+                  r: 1.5 + Math.random() * 1.4
+                });
+              }
+            }
+
+            function mResize() {
+              mWidth = window.innerWidth;
+              mHeight = window.innerHeight;
+              mDpr = Math.min(window.devicePixelRatio || 1, MOBILE_DPR_CAP);
+              canvas.width = Math.floor(mWidth * mDpr);
+              canvas.height = Math.floor(mHeight * mDpr);
+              canvas.style.width = mWidth + "px";
+              canvas.style.height = mHeight + "px";
+              ctx.setTransform(mDpr, 0, 0, mDpr, 0, 0);
+              if (!mParticles.length) mSeed();
+              else {
+                for (let i = 0; i < mParticles.length; i++) {
+                  if (mParticles[i].x > mWidth) mParticles[i].x = Math.random() * mWidth;
+                  if (mParticles[i].y > mHeight) mParticles[i].y = Math.random() * mHeight;
+                }
+              }
+            }
+
+            function mDraw(now) {
+              mRafId = 0;
+              if (!mEnabled || document.hidden) return;
+              const dt = mLastTime ? Math.min((now - mLastTime) / 16.667, 2.0) : 1;
+              mLastTime = now;
+
+              ctx.clearRect(0, 0, mWidth, mHeight);
+              const count = mParticles.length;
+              const rgb = mAccentRgb;
+
+              for (let i = 0; i < count; i++) {
+                const p = mParticles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                if (p.x <= 0) { p.x = 0; p.vx = Math.abs(p.vx); }
+                else if (p.x >= mWidth) { p.x = mWidth; p.vx = -Math.abs(p.vx); }
+                if (p.y <= 0) { p.y = 0; p.vy = Math.abs(p.vy); }
+                else if (p.y >= mHeight) { p.y = mHeight; p.vy = -Math.abs(p.vy); }
+              }
+
+              // Skip line connections briefly during active scroll/touchmove for zero jank
+              if (now >= mSkipLinesUntil) {
+                ctx.lineWidth = 0.85;
+                ctx.strokeStyle = "rgba(" + rgb + ",0.16)";
+                ctx.beginPath();
+                for (let i = 0; i < count; i++) {
+                  const a = mParticles[i];
+                  let links = 0;
+                  for (let j = i + 1; j < count && links < 3; j++) {
+                    const b = mParticles[j];
+                    const dx = a.x - b.x;
+                    const dy = a.y - b.y;
+                    if (dx * dx + dy * dy < MOBILE_LINK_DIST_SQ) {
+                      links++;
+                      ctx.moveTo(a.x, a.y);
+                      ctx.lineTo(b.x, b.y);
+                    }
+                  }
+                }
+                ctx.stroke();
+              }
+
+              // Single batched draw for glowing floating dots
+              ctx.fillStyle = "rgba(" + rgb + ",0.78)";
+              ctx.beginPath();
+              for (let i = 0; i < count; i++) {
+                const p = mParticles[i];
+                ctx.moveTo(p.x + p.r, p.y);
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              }
+              ctx.fill();
+
+              mRafId = requestAnimationFrame(mDraw);
+            }
+
+            function mStart() {
+              if (!mEnabled || document.hidden || mRafId) return;
+              mLastTime = 0;
+              mRafId = requestAnimationFrame(mDraw);
+            }
+
+            function mStop() {
+              if (mRafId) { cancelAnimationFrame(mRafId); mRafId = 0; mLastTime = 0; }
+            }
+
+            function mSetEnabled(next) {
+              mEnabled = Boolean(next);
+              canvas.classList.toggle("hidden-anim", !mEnabled);
+              if (!mEnabled) {
+                mStop();
+                ctx.clearRect(0, 0, mWidth, mHeight);
+              } else {
+                mRefreshAccent();
+                mStart();
+              }
+            }
+
+            const markScrolling = () => { mSkipLinesUntil = performance.now() + 140; };
+            window.addEventListener("scroll", markScrolling, { passive: true });
+            window.addEventListener("touchmove", markScrolling, { passive: true });
+            window.addEventListener("resize", () => {
+              if (mResizeRaf) cancelAnimationFrame(mResizeRaf);
+              mResizeRaf = requestAnimationFrame(() => { mResizeRaf = 0; mResize(); });
+            }, { passive: true });
+            document.addEventListener("visibilitychange", () => {
+              if (document.hidden) mStop();
+              else mStart();
+            });
+
+            mRefreshAccent();
+            mResize();
+            mSetEnabled(mEnabled);
+            return { refreshAccent: mRefreshAccent, setEnabled: mSetEnabled };
+          }
 
           const PARTICLE_COUNT_MOBILE = 130;
           const PARTICLE_COUNT_DESKTOP = 220;
@@ -6014,6 +6402,11 @@
               $("networkSyncState").textContent = "Live Firebase";
               $("firebaseNotice").classList.add("hidden");
               subscribeFirebase();
+              if (state.pendingInstallSource) {
+                trackUniqueInstall(state.pendingInstallSource);
+              } else if (isStandaloneMode()) {
+                trackUniqueInstall("standalone");
+              }
               return;
             } catch (err) {
               console.warn("Firebase init error:", err);
@@ -6026,12 +6419,16 @@
           state.discussion = normalizeDiscussionMap(loadJSON(STORAGE_KEYS.localDiscussion, {}));
           state.chatLocked = Boolean(loadJSON(STORAGE_KEYS.localChatLocked, false));
           state.privateChats = loadJSON(STORAGE_KEYS.localPrivateChats, {});
+          const localInstalls = loadJSON(STORAGE_KEYS.localInstalls, {});
+          state.installsFromNode = Object.keys(localInstalls).length;
+          state.totalInstalls = state.installsFromNode;
           const lh = loadJSON(STORAGE_KEYS.localHeadline, null);
           if (lh && lh.text) state.headline = lh;
           state.headlineInitialized = true;
           state.roomStartedInitialized = true;
           renderHeadline();
           renderNetwork();
+          renderTotalInstalls();
           renderDiscussion(false);
           renderAdminDmMonitor();
         }
@@ -6080,6 +6477,19 @@
             state.members = snap.val() || {};
             renderNetwork();
             if (state.discussion.length) renderDiscussion(false);
+          });
+
+          // Real-time Total Installs counter (shown strictly in Admin Control Panel)
+          state.db.ref("stats/totalInstalls").on("value", (snap) => {
+            state.installsFromStat = Number(snap.val()) || 0;
+            state.totalInstalls = Math.max(state.installsFromStat, state.installsFromNode);
+            renderTotalInstalls();
+          });
+
+          state.db.ref("installs").on("value", (snap) => {
+            state.installsFromNode = snap.exists() ? snap.numChildren() : 0;
+            state.totalInstalls = Math.max(state.installsFromStat, state.installsFromNode);
+            renderTotalInstalls();
           });
 
           // Anonymous Room: strictly latest 100 messages for fast performance
@@ -6546,6 +6956,16 @@
 
         function updateSessionUI() {
           const s = state.session;
+          const gateOpen = shouldShowInstallGate();
+          const gateEl = $("installGate");
+          if (gateEl) gateEl.classList.toggle("hidden", !gateOpen);
+          if (gateOpen) {
+            $("loginModal").classList.add("hidden");
+            $("adminControlPanel").classList.add("hidden");
+            $("adminDmMonitorPanel").classList.add("hidden");
+            updateInstallUI();
+            return;
+          }
           if (!s) {
             $("adminControlPanel").classList.add("hidden");
             $("adminDmMonitorPanel").classList.add("hidden");
@@ -8696,9 +9116,13 @@
         }
 
         function updateInstallUI() {
-          const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+          const standalone = isStandaloneMode();
           const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+          const gateBtnLbl = $("gateInstallBtnLabel");
+          const gateFallback = $("gateFallbackNote");
+          const gateEl = $("installGate");
           if (standalone) {
+            if (gateEl) gateEl.classList.add("hidden");
             $("headerInstallBtn").classList.add("hidden");
             $("installStatusText").textContent = "Installed as standalone app";
             $("customizeInstallBtn").classList.add("hidden");
@@ -8709,14 +9133,28 @@
             $("headerInstallBtn").classList.remove("hidden");
             $("customizeInstallBtn").textContent = "Install App";
             $("installStatusText").textContent = "Ready to install offline";
+            if (gateBtnLbl) gateBtnLbl.textContent = "Install App";
+            if (gateFallback) gateFallback.classList.add("hidden");
           } else if (isIOS) {
             $("headerInstallBtn").classList.remove("hidden");
             $("customizeInstallBtn").textContent = "How to Install";
             $("installStatusText").textContent = "Safari Share > Add to Home Screen";
+            if (gateBtnLbl) gateBtnLbl.textContent = "How to Install";
+            if (gateFallback) {
+              gateFallback.innerHTML = "<strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> icon in the toolbar → tap <strong>Add to Home Screen</strong> → <strong>Open from Home Screen</strong>.";
+              gateFallback.classList.remove("hidden");
+            }
           } else {
-            $("headerInstallBtn").classList.add("hidden");
-            $("customizeInstallBtn").textContent = "Guide";
+            $("headerInstallBtn").classList.remove("hidden");
+            $("customizeInstallBtn").textContent = "Install Guide";
             $("installStatusText").textContent = "Install from browser menu";
+            if (gateBtnLbl) gateBtnLbl.textContent = state.installConfirmedInTab ? "Installed ✓ Open App" : "Install App";
+            if (gateFallback) {
+              gateFallback.innerHTML = state.installConfirmedInTab
+                ? "<strong>Kali Vault is installed!</strong> Close this browser tab and <strong>open Kali Vault from your Home Screen</strong> to unlock the app."
+                : "<strong>Android / Desktop:</strong> Tap your browser menu (<strong>⋮</strong>) → tap <strong>Install app</strong> (or <strong>Add to Home screen</strong>) → <strong>Open from Home Screen</strong>.";
+              gateFallback.classList.remove("hidden");
+            }
           }
         }
 
@@ -8724,15 +9162,20 @@
           if (state.deferredPrompt) {
             state.deferredPrompt.prompt();
             const c = await state.deferredPrompt.userChoice;
-            if (c.outcome === "accepted") showToast("Kali Vault installed!");
+            if (c.outcome === "accepted") {
+              state.installConfirmedInTab = true;
+              showToast("Installed! Open from your Home Screen.");
+              trackUniqueInstall("appinstalled");
+            }
             state.deferredPrompt = null;
-            return updateInstallUI();
+            updateInstallUI();
+            return;
           }
           const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
           $("installModalBody").textContent = isIOS ? "Install on iPhone / iPad:" : "Install on Android / Desktop:";
           $("installModalSteps").innerHTML = isIOS
-            ? "1. Tap the <strong>Share</strong> button in Safari.<br>2. Tap <strong>Add to Home Screen</strong>.<br>3. Tap <strong>Add</strong>."
-            : "1. Open your browser menu (<strong>⋮</strong>).<br>2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.";
+            ? "1. Tap the <strong>Share</strong> button in Safari.<br>2. Tap <strong>Add to Home Screen</strong>.<br>3. Tap <strong>Add</strong> and <strong>open from Home Screen</strong>."
+            : "1. Open your browser menu (<strong>⋮</strong>).<br>2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br>3. <strong>Open Kali Vault from your Home Screen</strong>.";
           $("installModal").classList.remove("hidden");
         }
 
@@ -9093,6 +9536,7 @@
           $("testNotifyBtn").addEventListener("click", () => { triggerHeadlineNotification(state.headline.text); showToast("Test alert sent"); });
           $("headerInstallBtn").addEventListener("click", triggerInstall);
           $("customizeInstallBtn").addEventListener("click", triggerInstall);
+          $("gateInstallBtn").addEventListener("click", triggerInstall);
           $("closeInstallModalBtn").addEventListener("click", () => $("installModal").classList.add("hidden"));
 
           // Logout (Runaway / uncatchable for regular users; completely normal for Admin @DMIN)
@@ -9181,7 +9625,13 @@
             showToast("Offline Mode — Learn & Terminal still work");
           });
           window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); state.deferredPrompt = e; updateInstallUI(); });
-          window.addEventListener("appinstalled", () => { state.deferredPrompt = null; updateInstallUI(); });
+          window.addEventListener("appinstalled", () => {
+            state.deferredPrompt = null;
+            state.installConfirmedInTab = true;
+            trackUniqueInstall("appinstalled");
+            updateInstallUI();
+            updateSessionUI();
+          });
         }
 
         // =====================================================================
@@ -9223,6 +9673,9 @@
             });
           }
 
+          if (isStandaloneMode()) {
+            trackUniqueInstall("standalone");
+          }
           if (state.session) registerMember(state.session);
           updateSessionUI();
         }
