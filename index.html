@@ -2454,6 +2454,20 @@
         html:not([data-mode="light"]) .customize-drawer {
           background: rgba(13, 17, 26, 0.98);
         }
+        /* Trim heavy glows/shadows on mobile for smooth 60fps scrolling */
+        .chat-bubble,
+        .cat-card,
+        .level-card,
+        .guide-card,
+        .panel,
+        .stat-box,
+        .member-row,
+        .room-start-gate {
+          box-shadow: none !important;
+        }
+        .chat-color-dot {
+          box-shadow: none !important;
+        }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -3366,30 +3380,6 @@
         line-height: 1.48;
         color: var(--text);
         white-space: pre-wrap;
-      }
-
-      .chat-del-btn {
-        background: rgba(255, 107, 74, 0.14);
-        border: 1px solid rgba(255, 107, 74, 0.38);
-        color: #fca5a5;
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        flex-shrink: 0;
-        font-size: 13px;
-        transition: transform 140ms var(--ease), background 140ms var(--ease);
-      }
-
-      .chat-del-btn:hover {
-        background: rgba(255, 107, 74, 0.24);
-      }
-
-      .chat-del-btn:active {
-        transform: scale(0.92);
       }
 
       .chat-locked-banner {
@@ -5130,20 +5120,20 @@
         <div class="section-head">
           <div>
             <h1 class="section-title">Room</h1>
-            <p class="section-sub" id="networkSubtitle">Members directory &amp; anonymous color chat</p>
+            <p class="section-sub" id="networkSubtitle">Anonymous glowing color chat</p>
           </div>
           <span class="xp-count" id="networkSyncState">Local preview</span>
         </div>
 
-        <!-- Diagonal Frosted-Glass Sub-Tabs (Members | Room) -->
-        <div class="net-subtabs" role="tablist" aria-label="Room view">
-          <button type="button" class="net-subtab-btn active ripple-host" id="netTabMembersBtn" data-net-tab="members" role="tab" aria-selected="true">
+        <!-- Diagonal Frosted-Glass Sub-Tabs (Visible only to Admin UID) -->
+        <div class="net-subtabs hidden" id="netSubtabsBar" role="tablist" aria-label="Room view">
+          <button type="button" class="net-subtab-btn hidden ripple-host" id="netTabMembersBtn" data-net-tab="members" role="tab" aria-selected="false">
             <span class="nav-skew-fix">
               <span>Members</span>
               <span class="subtab-unread-badge hidden" id="membersUnreadBadge" aria-label="Unread private messages">0</span>
             </span>
           </button>
-          <button type="button" class="net-subtab-btn ripple-host" id="netTabDiscussionBtn" data-net-tab="discussion" role="tab" aria-selected="false">
+          <button type="button" class="net-subtab-btn active ripple-host" id="netTabDiscussionBtn" data-net-tab="discussion" role="tab" aria-selected="true">
             <span class="nav-skew-fix">
               <span>Room</span>
               <span class="net-count-chip" id="discussionCountChip">0</span>
@@ -5155,27 +5145,8 @@
           <strong>Firebase config not set yet.</strong> Running in local preview mode. Paste your Firebase Realtime Database credentials into the marked <code>firebaseConfig</code> block inside <code>index.html</code> to sync live across devices.
         </div>
 
-        <!-- SUB-TAB 1: MEMBERS (Read-Only for Users + Admin Controls & Time Tracking) -->
-        <div class="stack" id="netMembersView">
-          <!-- Signed-In User Profile Area -->
-          <div class="profile-session-card hidden" id="roomProfileCard">
-            <div class="member-left">
-              <div class="avatar" id="roomProfileAvatar">?</div>
-              <div style="min-width:0;">
-                <div class="member-name" id="roomProfileName">Guest</div>
-                <div class="member-meta" id="roomProfileRole">Member</div>
-              </div>
-            </div>
-            <button type="button" class="btn btn-signout btn-sm ripple-host" id="profileSignOutBtn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                <polyline points="16 17 21 12 16 7"></polyline>
-                <line x1="21" y1="12" x2="9" y2="12"></line>
-              </svg>
-              <span>Sign Out</span>
-            </button>
-          </div>
-
+        <!-- SUB-TAB 1: MEMBERS (Hidden from normal users — Admin UID only) -->
+        <div class="stack hidden" id="netMembersView">
           <!-- Members Directory -->
           <div class="panel">
             <div class="panel-header">
@@ -5200,7 +5171,7 @@
         </div>
 
         <!-- SUB-TAB 2: ANONYMOUS UNIQUE-COLOR ROOM (Entry Gate + Apple-Glass Chat) -->
-        <div class="hidden" id="netDiscussionView">
+        <div id="netDiscussionView">
           <!-- Room Entry Gate (Shown before chat messages) -->
           <div class="room-start-gate" id="roomStartGate">
             <div class="room-gate-icon" aria-hidden="true">
@@ -5862,6 +5833,7 @@
         const MAX_XP_PER_UPDATE = 100;
         const MAX_VALID_XP = 50000;
         const MAX_STREAK_DAYS = 3650;
+        const MEMBERS_ADMIN_UID = "9wcR3hsd0nfQYuwGEvwW3iithOn1";
         // =====================================================================
 
         const DEFAULT_HEADLINE = "Welcome to Kali Basics — Network Vault. Type commands and clear levels!";
@@ -6342,7 +6314,11 @@
           customSoundUrl: "",
           customSoundName: "",
           members: {},
-          networkSubTab: "members",
+          membersRef: null,
+          membersScope: "",
+          networkSubTab: "discussion",
+          lastDiscussionSig: "",
+          lastNetworkSig: "",
           roomEntered: false,
           roomStartedInitialized: false,
           emittedRoomStartId: "",
@@ -6836,7 +6812,8 @@
             }
           }
 
-          // Desktop mouse / pen spotlight (skip pure touch pointer events so touch orb handles mobile)
+          // Desktop mouse / pen spotlight only (skip completely on touch devices for smooth mobile performance)
+          if (IS_TOUCH_DEVICE) return;
           document.addEventListener(
             "pointermove",
             (e) => {
@@ -6894,11 +6871,11 @@
             return 1.0;
           }
 
-          // Unified desktop engine running identically on BOTH desktop and mobile
-          // Optimized with zero per-frame array/bucket allocations & passive listeners
-          const PARTICLE_COUNT_MOBILE = 130;
-          const PARTICLE_COUNT_DESKTOP = 220;
-          const DPR_CAP = 1.4;
+          // Lightweight GPU particle mesh: heavily reduced count, DPR & glows on mobile
+          const PARTICLE_COUNT_MOBILE = 38;
+          const PARTICLE_COUNT_DESKTOP = 110;
+          const DPR_CAP_MOBILE = 1.0;
+          const DPR_CAP_DESKTOP = 1.25;
           const RESTITUTION = 1.0; // Pure elastic bounce — zero speed loss on wall impact
           const grid = new Map();
           const bucketPool = [];
@@ -6912,11 +6889,12 @@
           let width = window.innerWidth;
           let height = window.innerHeight;
           let worldHeight = height;
-          let dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
+          let dpr = Math.min(window.devicePixelRatio || 1, (IS_TOUCH_DEVICE || width < 768) ? DPR_CAP_MOBILE : DPR_CAP_DESKTOP);
           let particles = [];
           let trail = [];
           let rafId = 0;
           let lastTime = 0;
+          let lastRenderTime = 0;
           let speedFactor = getAnimSpeedFactor();
           let enabled = state.prefs.bgAnim !== false;
           let resizeRaf = 0;
@@ -7024,7 +7002,7 @@
             } else {
               worldHeight = sameWidth ? Math.max(nextH, worldHeight) : nextH;
             }
-            dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
+            dpr = Math.min(window.devicePixelRatio || 1, (IS_TOUCH_DEVICE || width < 768) ? DPR_CAP_MOBILE : DPR_CAP_DESKTOP);
             canvas.width = Math.floor(width * dpr);
             canvas.height = Math.floor(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -7038,16 +7016,23 @@
           function drawFrame(now) {
             rafId = 0;
             if (!enabled || document.hidden) return;
+            const isNarrow = width < 768;
+            const isLightMobile = isNarrow || IS_TOUCH_DEVICE;
+            const minFrameMs = isLightMobile ? 33 : 16;
+            if (lastRenderTime && (now - lastRenderTime) < minFrameMs) {
+              rafId = requestAnimationFrame(drawFrame);
+              return;
+            }
+            lastRenderTime = now;
 
             const dt = (lastTime ? Math.min((now - lastTime) / 16.667, 2.0) : 1) * speedFactor;
             lastTime = now;
 
             ctx.clearRect(0, 0, width, height);
 
-            const isNarrow = width < 768;
-            const linkDist = isNarrow ? 82 : 102;
+            const linkDist = isLightMobile ? 76 : 96;
             const linkDistSq = linkDist * linkDist;
-            const cursorDist = isNarrow ? 160 : 210;
+            const cursorDist = isLightMobile ? 0 : 190;
             const cursorDistSq = cursorDist * cursorDist;
             const rgb = accentRgb;
             const pCount = particles.length;
@@ -7186,16 +7171,17 @@
             linesNear.length = 0;
             const nearSq = linkDistSq * 0.22;
             const midSq = linkDistSq * 0.56;
+            const maxLinks = isLightMobile ? 3 : 5;
             for (let i = 0; i < pCount; i++) {
               const a = particles[i];
               const cx = (a.x / cellSize) | 0;
               const cy = (a.y / cellSize) | 0;
               let linksForNode = 0;
-              for (let ox = -1; ox <= 1 && linksForNode < 6; ox++) {
-                for (let oy = -1; oy <= 1 && linksForNode < 6; oy++) {
+              for (let ox = -1; ox <= 1 && linksForNode < maxLinks; ox++) {
+                for (let oy = -1; oy <= 1 && linksForNode < maxLinks; oy++) {
                   const bucket = grid.get((cx + ox) * 10000 + (cy + oy));
                   if (!bucket) continue;
-                  for (let bi = 0; bi < bucket.length && linksForNode < 6; bi++) {
+                  for (let bi = 0; bi < bucket.length && linksForNode < maxLinks; bi++) {
                     const j = bucket[bi];
                     if (j <= i) continue;
                     const b = particles[j];
@@ -7290,16 +7276,18 @@
               }
             }
 
-            // Batched soft halos (exact desktop glow on both desktop & mobile)
-            ctx.fillStyle = fillHalo;
-            ctx.beginPath();
-            for (let i = 0; i < pCount; i++) {
-              const p = particles[i];
-              const gr = p.r * 2.8;
-              ctx.moveTo(p.x + gr, p.y);
-              ctx.arc(p.x, p.y, gr, 0, Math.PI * 2);
+            // Batched soft halos on desktop only (skipped on mobile to eliminate lag)
+            if (!isLightMobile) {
+              ctx.fillStyle = fillHalo;
+              ctx.beginPath();
+              for (let i = 0; i < pCount; i++) {
+                const p = particles[i];
+                const gr = p.r * 2.4;
+                ctx.moveTo(p.x + gr, p.y);
+                ctx.arc(p.x, p.y, gr, 0, Math.PI * 2);
+              }
+              ctx.fill();
             }
-            ctx.fill();
 
             // Batched glowing particle dots (exact desktop dots on both desktop & mobile)
             ctx.fillStyle = fillDot;
@@ -7361,29 +7349,7 @@
             window.addEventListener("blur", () => { pointer.active = false; }, { passive: true });
           }
 
-          // Touch magnet tracking on mobile (passive: true so scrolling never lags; no visible touch ring/orb)
-          function updateTouchMagnet(e) {
-            if (!e.touches || !e.touches.length) return;
-            const t = e.touches[0];
-            pointer.x = t.clientX;
-            pointer.y = t.clientY;
-            pointer.active = true;
-            pointer.isTouch = true;
-          }
-          function clearTouchMagnet(e) {
-            if (e && e.touches && e.touches.length > 0) return;
-            pointer.active = false;
-            pointer.x = -9999;
-            pointer.y = -9999;
-          }
-          window.addEventListener("touchstart", updateTouchMagnet, { passive: true });
-          window.addEventListener("touchmove", updateTouchMagnet, { passive: true });
-          window.addEventListener("touchend", clearTouchMagnet, { passive: true });
-          window.addEventListener("touchcancel", () => {
-            pointer.active = false;
-            pointer.x = -9999;
-            pointer.y = -9999;
-          }, { passive: true });
+          // Touch magnet disabled on mobile to keep scrolling and keyboard typing lag-free
 
           document.addEventListener("visibilitychange", () => {
             if (document.hidden) stopLoop();
@@ -7542,6 +7508,77 @@
           }, () => {});
         }
 
+        function canViewMembersList() {
+          const uid = getVerifiedUid();
+          return Boolean(uid && uid === MEMBERS_ADMIN_UID);
+        }
+
+        function syncMembersViewVisibility() {
+          const allowed = canViewMembersList();
+          const bar = $("netSubtabsBar");
+          const membersBtn = $("netTabMembersBtn");
+          const membersView = $("netMembersView");
+          const discBtn = $("netTabDiscussionBtn");
+          const discView = $("netDiscussionView");
+          const subtitle = $("networkSubtitle");
+
+          if (bar) bar.classList.toggle("hidden", !allowed);
+          if (membersBtn) membersBtn.classList.toggle("hidden", !allowed);
+
+          if (!allowed) {
+            state.networkSubTab = "discussion";
+            if (membersView) membersView.classList.add("hidden");
+            if (discView) discView.classList.remove("hidden");
+            if (membersBtn) {
+              membersBtn.classList.remove("active");
+              membersBtn.setAttribute("aria-selected", "false");
+            }
+            if (discBtn) {
+              discBtn.classList.add("active");
+              discBtn.setAttribute("aria-selected", "true");
+            }
+            if (subtitle) subtitle.textContent = "Anonymous glowing color chat";
+            const listEl = $("membersList");
+            if (listEl) listEl.innerHTML = "";
+            ["desktopRoomUnreadDot", "mobileRoomUnreadDot", "membersUnreadBadge"].forEach((id) => {
+              const el = $(id);
+              if (el) el.classList.add("hidden");
+            });
+            syncRoomGateUI();
+          } else {
+            if (subtitle) subtitle.textContent = "Members directory & anonymous color chat";
+            setNetworkSubTab(state.networkSubTab || "discussion");
+          }
+        }
+
+        function syncMembersSubscription() {
+          if (!state.firebaseReady || !state.db) return;
+          const allowed = canViewMembersList();
+          const desiredScope = allowed ? "admin" : "none";
+          if (state.membersRef && state.membersScope === desiredScope) return;
+          if (state.membersRef) {
+            try { state.membersRef.off(); } catch {}
+            state.membersRef = null;
+          }
+          state.membersScope = desiredScope;
+          if (!allowed) {
+            state.members = {};
+            state.lastNetworkSig = "";
+            detachAllDmMetaListeners();
+            updateUnreadDmBadges();
+            return;
+          }
+          const ref = state.db.ref("members");
+          state.membersRef = ref;
+          ref.on("value", (snap) => {
+            state.members = snap.val() || {};
+            syncDmMetaSubscriptions();
+            if (state.activeTab === "network" && state.networkSubTab === "members") {
+              renderNetwork();
+            }
+          }, () => {});
+        }
+
         function subscribeFirebase() {
           if (!state.db) return;
           state.db.ref(".info/connected").on("value", (snap) => {
@@ -7566,7 +7603,7 @@
 
           state.db.ref("settings/chatLocked").on("value", (snap) => {
             state.chatLocked = snap.val() === true;
-            renderDiscussion(false);
+            if (state.activeTab === "network") renderDiscussion(false);
           });
 
           // Anonymous Room Start ping (Browser Notification + Top Headline Ping)
@@ -7582,18 +7619,18 @@
             state.roomStartedInitialized = true;
           });
 
-          state.db.ref("members").on("value", (snap) => {
-            state.members = snap.val() || {};
-            syncDmMetaSubscriptions();
-            renderNetwork();
-            if (state.discussion.length) renderDiscussion(false);
-          }, () => {});
+          // Members directory listener is strictly restricted to Admin UID
+          syncMembersSubscription();
 
-          // Anonymous Room: strictly latest 100 messages for fast performance (RTDB path: discussion)
-          state.db.ref("discussion").limitToLast(100).on("value", (snap) => {
+          // Anonymous Room: strictly latest 50 messages for fast performance (RTDB path: discussion)
+          state.db.ref("discussion").limitToLast(50).on("value", (snap) => {
             const prevLen = state.discussion.length;
             state.discussion = normalizeDiscussionMap(snap.val() || {});
-            renderDiscussion(state.discussion.length > prevLen);
+            const chip = $("discussionCountChip");
+            if (chip) chip.textContent = String(state.discussion.length);
+            if (state.activeTab === "network" && state.networkSubTab === "discussion") {
+              renderDiscussion(state.discussion.length > prevLen);
+            }
           }, () => {});
 
           syncReportsSubscription();
@@ -8065,11 +8102,17 @@
           state.reports = [];
           state.activeBannerUpdateId = "";
           state.lastSyncedXp = null;
+          state.membersScope = "";
+          state.members = {};
+          state.lastDiscussionSig = "";
+          state.lastNetworkSig = "";
+          if (state.membersRef) { try { state.membersRef.off(); } catch {} state.membersRef = null; }
           if (state.reportsRef) { try { state.reportsRef.off(); } catch {} state.reportsRef = null; }
           if (state.blockedRef) { try { state.blockedRef.off(); } catch {} state.blockedRef = null; }
           if (state.userUpdatesRef) { try { state.userUpdatesRef.off(); } catch {} state.userUpdatesRef = null; }
           if (state.activeDmRef) { try { state.activeDmRef.off(); } catch {} state.activeDmRef = null; }
           detachAllDmMetaListeners();
+          syncMembersViewVisibility();
 
           try {
             localStorage.removeItem(STORAGE_KEYS.session);
@@ -8212,16 +8255,12 @@
           document.body.classList.toggle("auth-locked", gateOpen || !s);
           if (gateOpen) {
             $("loginModal").classList.add("hidden");
-            const rpc = $("roomProfileCard");
-            if (rpc) rpc.classList.add("hidden");
             const dss = $("drawerSessionSection");
             if (dss) dss.classList.add("hidden");
             updateInstallUI();
             return;
           }
           if (!s) {
-            const rpc = $("roomProfileCard");
-            if (rpc) rpc.classList.add("hidden");
             const dss = $("drawerSessionSection");
             if (dss) dss.classList.add("hidden");
             $("loginModal").classList.remove("hidden");
@@ -8233,29 +8272,23 @@
           const initials = getInitials(s.name);
           $("profileName").textContent = s.name;
           $("profileAvatar").textContent = initials;
-          const roleLabel = "Member";
-          $("profileRole").textContent = roleLabel;
+          $("profileRole").textContent = "Member";
           const dss = $("drawerSessionSection");
           if (dss) dss.classList.remove("hidden");
-          const rpc = $("roomProfileCard");
-          if (rpc) rpc.classList.remove("hidden");
-          const rpa = $("roomProfileAvatar");
-          if (rpa) rpa.textContent = initials;
-          const rpn = $("roomProfileName");
-          if (rpn) rpn.textContent = s.name;
-          const rpr = $("roomProfileRole");
-          if (rpr) rpr.textContent = roleLabel;
-          $("networkSubtitle").textContent = "Members directory & anonymous color chat";
           $("directoryDesc").textContent = "Tap any member to start a private 1-on-1 chat";
           syncReportsSubscription();
           syncBlockedSubscription();
           syncUserUpdatesSubscription();
-          syncDmMetaSubscriptions();
-          renderNetwork();
+          syncMembersSubscription();
+          syncMembersViewVisibility();
+          if (canViewMembersList()) {
+            syncDmMetaSubscriptions();
+            renderNetwork();
+          }
           checkUserReportStatusNotifications(state.reports);
           renderUserUpdatesUI();
           enforceBlockedState();
-          renderDiscussion(false);
+          if (state.activeTab === "network") renderDiscussion(false);
           startActiveTracking();
         }
 
@@ -8490,6 +8523,12 @@
         }
 
         function renderNetwork() {
+          if (!canViewMembersList()) {
+            const listEl = $("membersList");
+            if (listEl) listEl.innerHTML = "";
+            state.lastNetworkSig = "";
+            return;
+          }
           const myId = getVerifiedUid() || (state.session ? state.session.id : "");
           const byName = new Map();
           Object.keys(state.members || {}).forEach((k) => {
@@ -8530,6 +8569,10 @@
           const q = ($("memberSearchInput").value || "").trim().toLowerCase();
           const filtered = q ? list.filter((m) => m.name.toLowerCase().includes(q)) : list;
           $("memberCountLabel").textContent = filtered.length + (filtered.length === 1 ? " member" : " members");
+
+          const sig = myId + "|" + q + "|" + filtered.map((m) => m.id + ":" + m.name + ":" + m.joinDate + ":" + m.unreadCount).join(";");
+          if (sig === state.lastNetworkSig) return;
+          state.lastNetworkSig = sig;
 
           $("membersList").innerHTML = filtered.length
             ? filtered.map((m) => {
@@ -9168,7 +9211,7 @@
             };
           }).filter((m) => m.text.trim().length > 0);
           arr.sort((a, b) => a.timestamp - b.timestamp);
-          return arr.slice(-100);
+          return arr.slice(-50);
         }
 
         function formatChatTime(ts) {
@@ -9215,7 +9258,8 @@
         }
 
         function setNetworkSubTab(tab) {
-          state.networkSubTab = tab === "discussion" ? "discussion" : "members";
+          const allowed = canViewMembersList();
+          state.networkSubTab = allowed && tab === "members" ? "members" : "discussion";
           const isDisc = state.networkSubTab === "discussion";
           $("netTabMembersBtn").classList.toggle("active", !isDisc);
           $("netTabMembersBtn").setAttribute("aria-selected", String(!isDisc));
@@ -9226,6 +9270,8 @@
           if (isDisc) {
             syncRoomGateUI();
             if (state.roomEntered) renderDiscussion(true);
+          } else if (allowed) {
+            renderNetwork();
           }
         }
 
@@ -9315,11 +9361,18 @@
               : "Swipe left to reply · Unique colors, no names";
           }
 
+          const myId = state.session ? state.session.id : "";
+          const sig = myId + "|" + (state.chatLocked ? 1 : 0) + "|" + msgs.map((m) => m.id + ":" + m.timestamp + ":" + m.text.length).join(";");
+          if (sig === state.lastDiscussionSig) {
+            if (scrollBottom) feed.scrollTop = feed.scrollHeight;
+            updateChatCooldownUI();
+            return;
+          }
+          state.lastDiscussionSig = sig;
+
           if (!msgs.length) {
             feed.innerHTML = '<div class="chat-empty">No messages yet. Say hi — swipe left on any bubble to reply!</div>';
           } else {
-            const myId = state.session ? state.session.id : "";
-
             feed.innerHTML = msgs.map((m) => {
               const isMine = myId && m.senderId === myId;
               const safeColor = isValidHexColor(m.color) ? m.color.trim() : fallbackColorForSender(m.id);
@@ -9336,17 +9389,13 @@
               }
 
               const replyTrigger = '<button type="button" class="chat-reply-trigger" data-reply-msg="' + esc(m.id) + '" title="Reply" aria-label="Reply">↩</button>';
-              const delBtn = isMine
-                ? '<button type="button" class="chat-del-btn ripple-host" data-del-msg="' + esc(m.id) + '" title="Delete my message" aria-label="Delete message" style="position:absolute; top:6px; right:8px;">🗑</button>'
-                : "";
 
-              // Strictly anonymous for all equal members
+              // Strictly anonymous and permanent — no delete button for messages
               return (
                 '<div class="chat-swipe-row' + (isMine ? " is-mine" : "") + '" data-msg-id="' + esc(m.id) + '">' +
                   '<span class="chat-swipe-icon" aria-hidden="true">↩</span>' +
                   '<div class="chat-bubble-wrap">' +
                     '<article class="chat-bubble' + (isMine ? " is-mine" : "") + '" style="' + bubbleVars + '">' +
-                      delBtn +
                       quoteHtml +
                       '<p class="chat-text">' + esc(m.text) + "</p>" +
                       '<div class="chat-foot"><span class="chat-color-dot" style="width:6px;height:6px;" aria-hidden="true"></span><span class="chat-time">' + esc(formatChatTime(m.timestamp)) + "</span></div>" +
@@ -9545,13 +9594,14 @@
         }
 
         function updateUnreadDmBadges() {
-          const total = Number(state.dmUnreadTotal) || 0;
+          const allowed = canViewMembersList();
+          const total = allowed ? (Number(state.dmUnreadTotal) || 0) : 0;
           const label = total > 99 ? "99+" : String(total);
           ["desktopRoomUnreadDot", "mobileRoomUnreadDot", "membersUnreadBadge"].forEach((id) => {
             const el = $(id);
             if (!el) return;
             el.textContent = label;
-            el.classList.toggle("hidden", total <= 0);
+            el.classList.toggle("hidden", !allowed || total <= 0);
           });
         }
 
@@ -9601,6 +9651,11 @@
         }
 
         function syncDmMetaSubscriptions() {
+          if (!canViewMembersList()) {
+            detachAllDmMetaListeners();
+            updateUnreadDmBadges();
+            return;
+          }
           const myId = getVerifiedUid();
           if (!state.firebaseReady || !state.db || !myId) {
             if (!state.firebaseReady) recomputeUnreadDmsFromLocal();
@@ -9671,7 +9726,7 @@
           renderNetwork();
 
           if (state.firebaseReady && state.db) {
-            state.activeDmRef = state.db.ref("private_chats/" + pairId + "/messages").limitToLast(100);
+            state.activeDmRef = state.db.ref("private_chats/" + pairId + "/messages").limitToLast(50);
             state.activeDmRef.on("value", (snap) => {
               state.activeDmMessages = normalizeDmMessages(snap.val() || {});
               const latest = state.activeDmMessages.length ? state.activeDmMessages[state.activeDmMessages.length - 1] : null;
@@ -9710,7 +9765,7 @@
             };
           }).filter((m) => m.text.trim().length > 0);
           arr.sort((a, b) => a.timestamp - b.timestamp);
-          return arr.slice(-100);
+          return arr.slice(-50);
         }
 
         function renderDmFeed(scrollBottom) {
@@ -9790,31 +9845,7 @@
           }
         }
 
-        async function deleteDiscussionMessage(msgId) {
-          if (!state.session || !msgId) return;
-          const uid = getVerifiedUid();
-          const targetMsg = (state.discussion || []).find((m) => m && m.id === msgId);
-          // Ownership check: only the verified author may delete their own message
-          if (!targetMsg || !uid || targetMsg.senderId !== uid) {
-            showToast("You can only delete your own messages");
-            return;
-          }
-          if (state.firebaseReady && state.db) {
-            try {
-              await state.db.ref("discussion/" + msgId).remove();
-              showToast("Message deleted");
-            } catch {
-              showToast("Delete failed (check Firebase rules)");
-            }
-          } else {
-            const local = loadJSON(STORAGE_KEYS.localDiscussion, {});
-            delete local[msgId];
-            saveJSON(STORAGE_KEYS.localDiscussion, local);
-            state.discussion = normalizeDiscussionMap(local);
-            renderDiscussion(false);
-            showToast("Message deleted");
-          }
-        }
+        // Anonymous Room messages are permanent and cannot be deleted by users.
 
         // =====================================================================
         //  In-Browser Virtual Kali Linux Terminal Engine
@@ -10895,8 +10926,12 @@
           document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + tab));
           document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
           if (tab === "network") {
-            renderNetwork();
-            renderDiscussion(state.networkSubTab === "discussion");
+            syncMembersViewVisibility();
+            if (canViewMembersList() && state.networkSubTab === "members") {
+              renderNetwork();
+            } else {
+              renderDiscussion(true);
+            }
           }
           if (tab === "home") state.openTrackId ? renderTrackView() : renderDashboard();
           if (tab === "terminal" && !IS_TOUCH_DEVICE && window.innerWidth >= 900) {
@@ -11128,8 +11163,6 @@
             sendDiscussionMessage($("discussionInput").value);
           });
           $("discussionFeed").addEventListener("click", (e) => {
-            const del = e.target.closest("[data-del-msg]");
-            if (del) return deleteDiscussionMessage(del.dataset.delMsg);
             const rep = e.target.closest("[data-reply-msg]");
             if (rep) setReplyTarget(rep.dataset.replyMsg);
           });
@@ -11321,10 +11354,8 @@
           $("gateInstallBtn").addEventListener("click", triggerInstall);
           $("closeInstallModalBtn").addEventListener("click", () => $("installModal").classList.add("hidden"));
 
-          // Sign Out (Settings drawer & Room profile card) with confirmation prompt & Firebase Auth signOut
+          // Sign Out (Settings drawer only) with confirmation prompt & Firebase Auth signOut
           $("logoutBtn").addEventListener("click", openSignOutModal);
-          const profileSignOutBtn = $("profileSignOutBtn");
-          if (profileSignOutBtn) profileSignOutBtn.addEventListener("click", openSignOutModal);
           $("cancelLogoutBtn").addEventListener("click", () => $("logoutModal").classList.add("hidden"));
           $("logoutModal").addEventListener("click", (e) => {
             if (e.target === $("logoutModal") && !$("confirmLogoutBtn").disabled) {
