@@ -13,12 +13,12 @@
     </script>
     <meta
       name="description"
-      content="Gamified offline-ready Kali Linux learning PWA with 40 interactive terminal missions, color-coded commands, Roman Urdu guides, live network members, and theme customization."
+      content="Gamified offline-ready Kali Linux &amp; Docker learning PWA with 79 interactive terminal missions, color-coded commands, Roman Urdu guides, live room, and theme customization."
     />
     <meta property="og:title" content="Kali Basics — Network Vault" />
     <meta
       property="og:description"
-      content="Gamified offline-ready Kali Linux learning PWA with 40 interactive terminal missions, color-coded commands, Roman Urdu guides, live network members, and theme customization."
+      content="Gamified offline-ready Kali Linux &amp; Docker learning PWA with 79 interactive terminal missions, color-coded commands, Roman Urdu guides, live room, and theme customization."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -750,6 +750,18 @@
         --c: var(--cat-expert);
         --c-bg: rgba(255, 107, 74, 0.17);
         --c-bd: rgba(255, 107, 74, 0.5);
+      }
+
+      .cat-card[data-diff="advanced"] {
+        --c: #fbbf24;
+        --c-bg: rgba(251, 191, 36, 0.15);
+        --c-bd: rgba(251, 191, 36, 0.48);
+      }
+
+      .cat-card[data-diff="docker"] {
+        --c: #38bdf8;
+        --c-bg: rgba(56, 189, 248, 0.16);
+        --c-bd: rgba(56, 189, 248, 0.5);
       }
 
       .cat-top {
@@ -5670,7 +5682,7 @@
         <span class="install-gate-badge">Install Required</span>
         <h1 class="install-gate-title" id="installGateTitle">Kali Basics — Network Vault</h1>
         <p class="install-gate-sub">
-          40 interactive Kali Linux terminal missions, color-coded commands, Roman Urdu guides &amp; live room. Install the app on your device and open it from your Home Screen to unlock access.
+          79 interactive Kali Linux &amp; Docker terminal missions, color-coded commands, Roman Urdu guides &amp; live room. Install the app on your device and open it from your Home Screen to unlock access.
         </p>
         <button type="button" class="install-gate-btn" id="gateInstallBtn">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -6002,7 +6014,7 @@
         };
 
         // =====================================================================
-        //  4 GAMIFIED TRACKS × 10 REAL KALI LINUX LEVELS = 40 MISSIONS
+        //  6 GAMIFIED TRACKS (79 REAL KALI LINUX & DOCKER MISSIONS · +25 XP EACH)
         // =====================================================================
         const TRACKS = [
           {
@@ -6091,6 +6103,30 @@
                 task: "'my_notes.txt' file ko delete karne ki command run karein.",
                 hint: "'Remove' ka 2-letter short form likh kar file ka naam dein.",
                 match: (raw) => /^rm\s+(-f\s+)?my_notes\.txt$/.test(norm(raw))
+              },
+              {
+                id: "easy-11", fn: "files", cmd: "clear",
+                explain: "Terminal screen ko saaf (clear) karke naya clean prompt dikhata hai.",
+                usage: "Lambe outputs ke baad screen dubara tidy karne ke liye.",
+                task: "Terminal screen clear karne ki command run karein.",
+                hint: "Screen saaf karne ke liye simple 5-letter English word likhein.",
+                match: (raw) => norm(raw) === "clear"
+              },
+              {
+                id: "easy-12", fn: "system", cmd: "history",
+                explain: "Is session mein pehle chalayi gayi tamam commands ki list dikhata hai.",
+                usage: "Purani lambi command dubara dekhne ya repeat karne ke liye.",
+                task: "Apni previous commands ki history check karein.",
+                hint: "Maazi (past) ka record dikhane wali 7-letter command likhein.",
+                match: (raw) => norm(raw) === "history"
+              },
+              {
+                id: "easy-13", fn: "system", cmd: "date",
+                explain: "System ki current date aur time terminal mein print karta hai.",
+                usage: "Logs aur reports par timestamp verify karne ke liye.",
+                task: "Current system date aur time display karein.",
+                hint: "Tareekh ke liye simple 4-letter command likhein.",
+                match: (raw) => norm(raw) === "date"
               }
             ]
           },
@@ -6180,6 +6216,14 @@
                 task: "'secret.key' par strict 600 permission set karein.",
                 hint: "Permission change command ke baad sirf owner read+write wala 3-digit code lagayein.",
                 match: (raw) => /^chmod\s+600\s+secret\.key$/.test(norm(raw))
+              },
+              {
+                id: "norm-11", fn: "text", cmd: "less notes.txt",
+                explain: "Bari file ko page-by-page aasaani se parhne ka pager viewer.",
+                usage: "Long log ya config files bina terminal flood kiye read karne ke liye.",
+                task: "'notes.txt' ko less pager ke sath kholein.",
+                hint: "4-letter pager command ('more' ke opposite) + file ka naam.",
+                match: (raw) => /^less\s+\S+$/.test(norm(raw))
               }
             ]
           },
@@ -6269,6 +6313,167 @@
                 task: "https://example.com ke headers (-I) curl se fetch karein.",
                 hint: "URL fetch tool ke sath capital 'I' flag lagayein sirf headers dekhne ke liye.",
                 match: (raw) => /^curl\s+-I\s+https?:\/\/example\.com\/?$/.test(norm(raw))
+              },
+              {
+                id: "daily-11", fn: "files", cmd: "ls -l",
+                explain: "Hidden files ke baghair har item ki permissions, owner, size aur date dikhata hai.",
+                usage: "Files aur folders ke access rights aur size jaldi check karne ke liye.",
+                task: "Long format (-l) mein directory listing dekhein.",
+                hint: "List command ke sath sirf long-format flag (-l) lagayein.",
+                match: (raw) => /^ls\s+-l$/.test(norm(raw))
+              },
+              {
+                id: "daily-12", fn: "files", cmd: "rmdir demo",
+                explain: "Sirf khali (empty) folder ko safely delete karta hai.",
+                usage: "Bina files risk kiye khali temporary directories hatane ke liye.",
+                task: "Khali 'demo' directory remove karein.",
+                hint: "'Remove Directory' ka 5-letter command + folder naam.",
+                match: (raw) => /^rmdir\s+demo\/?$/.test(norm(raw))
+              },
+              {
+                id: "daily-13", fn: "files", cmd: 'find . -name "*.txt"',
+                explain: "Current folder aur sub-folders mein naam ke pattern se files dhoondhta hai.",
+                usage: "Kisi extension wali tamam files (jaise .txt) turant locate karne ke liye.",
+                task: "Current directory (.) mein sab .txt files find karein.",
+                hint: "find . ke baad -name flag aur \"*.txt\" pattern dein.",
+                match: (raw) => /^find\s+\.\s+-name\s+["']?\*\.txt["']?$/.test(norm(raw))
+              },
+              {
+                id: "daily-14", fn: "system", cmd: "man ls",
+                explain: "Kisi Linux command ka official manual aur tamam flags dikhata hai.",
+                usage: "Naye flags ya syntax bhoolne par offline help dekhne ke liye.",
+                task: "'ls' command ka manual page kholein.",
+                hint: "'Manual' ka 3-letter short form + command naam.",
+                match: (raw) => /^man\s+ls$/.test(norm(raw))
+              },
+              {
+                id: "daily-15", fn: "system", cmd: "du -sh labs",
+                explain: "Kisi folder ka total disk size human-readable format (KB/MB) mein dikhata hai.",
+                usage: "Check karne ke liye ke kaun sa folder sab se zyada storage le raha hai.",
+                task: "'labs' folder ka total size (-sh) check karein.",
+                hint: "'Disk Usage' ka 2-letter command + summary (-s) aur human (-h) flags + folder.",
+                match: (raw) => /^du\s+-(sh|hs)\s+\S+$/.test(norm(raw))
+              },
+              {
+                id: "daily-16", fn: "system", cmd: "uptime",
+                explain: "Batata hai ke system kitni der se ON hai aur average load kya hai.",
+                usage: "Server restart hua ya nahi aur load check karne ke liye.",
+                task: "System uptime aur load average check karein.",
+                hint: "'Up' + 'time' milakar simple 6-letter command likhein.",
+                match: (raw) => norm(raw) === "uptime"
+              },
+              {
+                id: "daily-17", fn: "system", cmd: "hostname",
+                explain: "Current machine ka network hostname display karta hai.",
+                usage: "Multiple servers/SSH tabs mein verify karne ke liye ke aap kis host par hain.",
+                task: "Apne system ka hostname print karein.",
+                hint: "Host ka naam dikhane wali simple 8-letter command likhein.",
+                match: (raw) => norm(raw) === "hostname"
+              },
+              {
+                id: "daily-18", fn: "system", cmd: "sudo apt upgrade",
+                explain: "Installed packages ko unke latest available versions par upgrade karta hai.",
+                usage: "apt update ke baad security patches aur bug fixes apply karne ke liye.",
+                task: "Installed Kali packages ko sudo ke sath upgrade karein.",
+                hint: "sudo apt ke baad upgrade keyword likhein.",
+                match: (raw) => /^sudo\s+apt(-get)?\s+upgrade(\s+-y)?$/.test(norm(raw))
+              }
+            ]
+          },
+          {
+            id: "advanced",
+            title: "Advanced",
+            subtitle: "Permissions, Users, Processes & Text Search",
+            xpEach: 25,
+            icon: '<path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"></path><path d="M9 12l2 2 4-4"></path>',
+            levels: [
+              {
+                id: "adv-1", fn: "permissions", cmd: "chmod 755 scan.sh",
+                explain: "Owner ko full access (rwx) aur group/others ko read+execute (r-x) deta hai.",
+                usage: "Shared scripts aur web directories ko standard safe permission dene ke liye.",
+                task: "'scan.sh' par 755 permission set karein.",
+                hint: "chmod ke baad 755 aur script ka naam dein.",
+                match: (raw) => /^chmod\s+755\s+\S+$/.test(norm(raw))
+              },
+              {
+                id: "adv-2", fn: "permissions", cmd: "chgrp sudo report.txt",
+                explain: "Kisi file ya directory ka group owner change karta hai.",
+                usage: "Team ya specific system group (jaise sudo) ko shared access dene ke liye.",
+                task: "'report.txt' ka group 'sudo' set karein.",
+                hint: "'Change Group' ka 5-letter short form + group naam + file naam.",
+                match: (raw) => /^(sudo\s+)?chgrp\s+\S+\s+\S+$/.test(norm(raw))
+              },
+              {
+                id: "adv-3", fn: "permissions", cmd: "groups",
+                explain: "Batata hai ke aapka current user kin system groups ka member hai.",
+                usage: "sudo, docker ya shared folder access verify karne ke liye.",
+                task: "Apne user ke tamam groups list karein.",
+                hint: "Plural form mein 'groups' likhein.",
+                match: (raw) => /^groups(\s+\S+)?$/.test(norm(raw))
+              },
+              {
+                id: "adv-4", fn: "system", cmd: "sudo whoami",
+                explain: "Kisi command ko elevated (root) privileges ke sath chalata hai.",
+                usage: "Protected files, services aur package management safely run karne ke liye.",
+                task: "sudo ke sath 'whoami' chala kar verify karein ke elevated privilege root hai.",
+                hint: "sudo likh kar uske aage whoami command dein.",
+                match: (raw) => /^sudo\s+\S+/.test(norm(raw))
+              },
+              {
+                id: "adv-5", fn: "permissions", cmd: "su - kali",
+                explain: "Login environment ke sath doosre user account par switch karta hai.",
+                usage: "Admin ya service account ke context mein safely test karne ke liye.",
+                task: "'-' flag ke sath user 'kali' par switch karein.",
+                hint: "su ke baad space, dash (-), aur username likhein.",
+                match: (raw) => /^(sudo\s+)?su\s+-\s+\S+$/.test(norm(raw))
+              },
+              {
+                id: "adv-6", fn: "permissions", cmd: "passwd",
+                explain: "Current user (ya sudo ke sath kisi user) ka account password badalta hai.",
+                usage: "Default lab passwords ko strong custom password se replace karne ke liye.",
+                task: "Password change karne ki command run karein.",
+                hint: "'password' ka classic 6-letter Unix short form likhein.",
+                match: (raw) => /^(sudo\s+)?passwd(\s+\S+)?$/.test(norm(raw))
+              },
+              {
+                id: "adv-7", fn: "system", cmd: "top",
+                explain: "Running processes, CPU aur RAM usage ki live table monitor karta hai.",
+                usage: "System hang hone ya high CPU process dhoondhne ke liye (q se quit).",
+                task: "Process monitor command run karein.",
+                hint: "Sirf 3 letters: jo sab se zyada CPU use karne wale processes 'upar' dikhaye.",
+                match: (raw) => norm(raw) === "top"
+              },
+              {
+                id: "adv-8", fn: "files", cmd: "find . -type f",
+                explain: "Current directory tree ke andar sirf regular files (folders ke bina) dhoondhta hai.",
+                usage: "Kisi folder mein mojood saari nested files ek list mein nikalne ke liye.",
+                task: "Current directory (.) mein sab regular files (-type f) find karein.",
+                hint: "find . ke baad -type f flag lagayein.",
+                match: (raw) => /^find\s+\.\s+-type\s+f$/.test(norm(raw))
+              },
+              {
+                id: "adv-9", fn: "text", cmd: "tail -f app.log",
+                explain: "Log file ke aakhir ko live follow karta hai jab bhi nayi entries aayein.",
+                usage: "Live server errors ya traffic real-time monitor karne ke liye.",
+                task: "'app.log' ko follow mode (-f) mein dekhein.",
+                hint: "tail command + follow flag (-f) + app.log.",
+                match: (raw) => /^tail\s+-f\s+app\.log$/.test(norm(raw))
+              },
+              {
+                id: "adv-10", fn: "text", cmd: "cut -d: -f1 /etc/passwd",
+                explain: "Har line ko delimiter (:) se kaat kar specific column/field (-f1) nikalta hai.",
+                usage: "/etc/passwd se sirf usernames ya CSV se ek column extract karne ke liye.",
+                task: "/etc/passwd file se pehla field (usernames) cut command se nikalen.",
+                hint: "cut -d: -f1 ke baad file path (/etc/passwd) likhein.",
+                match: (raw) => /^cut\s+-d:\s*-f1\s+\S+$/.test(norm(raw))
+              },
+              {
+                id: "adv-11", fn: "text", cmd: "tar -xzf backup.tar.gz",
+                explain: "Compressed .tar.gz archive ko extract karke original files bahar nikalta hai.",
+                usage: "Backup archives ya downloaded source code packages unpack karne ke liye.",
+                task: "'backup.tar.gz' archive ko extract (-xzf) karein.",
+                hint: "tar ke sath extract (-x), gzip (-z), aur file (-f) flags + archive naam.",
+                match: (raw) => /^tar\s+-?xzv?f\s+\S+\.tar\.gz$/.test(norm(raw))
               }
             ]
           },
@@ -6358,6 +6563,143 @@
                 task: "Apne localhost (127.0.0.1) par version detection (-sV) scan chalayein.",
                 hint: "Network Mapper tool + service version detection flag + localhost IP.",
                 match: (raw) => /^(sudo\s+)?nmap\s+-sV\s+127\.0\.0\.1$/.test(norm(raw))
+              },
+              {
+                id: "exp-11", fn: "network", cmd: "ip route",
+                explain: "System ki routing table aur default gateway dikhata hai.",
+                usage: "Network traffic kis interface/router se guzar raha hai, yeh check karne ke liye.",
+                task: "System ki active routing table dekhein.",
+                hint: "Modern Linux network tool (ip) ke baad 'route' likhein.",
+                match: (raw) => /^ip\s+(route|r)$/.test(norm(raw))
+              },
+              {
+                id: "exp-12", fn: "network", cmd: "wget https://example.com/file.txt",
+                explain: "HTTP/HTTPS URL se file seedha current folder mein download karta hai.",
+                usage: "Scripts, wordlists ya packages bina browser ke server par download karne ke liye.",
+                task: "wget se https://example.com/file.txt download karein.",
+                hint: "'Web Get' ka 4-letter command + URL likhein.",
+                match: (raw) => /^wget\s+https?:\/\/\S+$/.test(norm(raw))
+              },
+              {
+                id: "exp-13", fn: "network", cmd: "ssh kali@192.168.1.10",
+                explain: "Encrypted SSH tunnel ke zariye remote Linux machine se connect karta hai.",
+                usage: "Cloud servers, VPS ya lab VMs ko remotely manage karne ke liye.",
+                task: "SSH ke zariye user@host (e.g. kali@192.168.1.10) par connect karein.",
+                hint: "ssh likh kar user@ip format mein target dein.",
+                match: (raw) => /^ssh\s+\S+@\S+$/.test(norm(raw))
+              },
+              {
+                id: "exp-14", fn: "network", cmd: "scp notes.txt kali@192.168.1.10:/tmp/",
+                explain: "SSH encryption ke sath local aur remote machine ke beech files copy karta hai.",
+                usage: "Secure tarike se backups, configs ya scripts remote server par bhejne ke liye.",
+                task: "'notes.txt' ko SSH ke zariye remote path par copy karein.",
+                hint: "scp + source file + user@host:/path/ likhein.",
+                match: (raw) => /^scp\s+\S+\s+\S+@\S+:\S+$/.test(norm(raw))
+              },
+              {
+                id: "exp-15", fn: "system", cmd: "journalctl -u ssh",
+                explain: "Systemd journal se kisi specific service (jaise ssh) ke logs parhta hai.",
+                usage: "Failed services ya authentication events debug karne ke liye.",
+                task: "SSH service ke systemd logs (-u ssh) dekhein.",
+                hint: "journalctl ke baad unit flag (-u) aur service naam dein.",
+                match: (raw) => /^(sudo\s+)?journalctl\s+-u\s+\S+/.test(norm(raw))
+              },
+              {
+                id: "exp-16", fn: "system", cmd: "crontab -e",
+                explain: "User ke scheduled automatic jobs (cron tasks) edit karne ke liye file kholta hai.",
+                usage: "Daily backups, updates ya monitoring scripts automatically chalane ke liye.",
+                task: "Apna crontab editor (-e) kholein.",
+                hint: "crontab command + edit flag (-e).",
+                match: (raw) => /^(sudo\s+)?crontab\s+-e$/.test(norm(raw))
+              }
+            ]
+          },
+          {
+            id: "docker",
+            title: "Docker & Containers",
+            subtitle: "Images, Containers, Logs & Exec",
+            xpEach: 25,
+            icon: '<rect x="3" y="10" width="4" height="4" rx="0.5"></rect><rect x="8" y="10" width="4" height="4" rx="0.5"></rect><rect x="13" y="10" width="4" height="4" rx="0.5"></rect><rect x="8" y="5" width="4" height="4" rx="0.5"></rect><path d="M2 15h17c1.6 0 3-.8 3-2.5-1 .2-1.8.4-2.5 0"></path><path d="M2 15c.6 3.5 3.6 5.5 8 5.5 5.6 0 9.8-2.3 11.4-6.5"></path>',
+            levels: [
+              {
+                id: "dock-1", fn: "system", cmd: "docker --version",
+                explain: "Verify karta hai ke system par Docker CLI installed hai aur kaun sa version hai.",
+                usage: "Container setup start karne se pehle Docker installation check karne ke liye.",
+                task: "Docker ka installed version check karein.",
+                hint: "docker command ke baad --version flag lagayein.",
+                match: (raw) => /^docker\s+(--version|-v)$/.test(norm(raw))
+              },
+              {
+                id: "dock-2", fn: "files", cmd: "docker images",
+                explain: "Aapke system par locally stored sab Docker images ki list dikhata hai.",
+                usage: "Downloaded images aur unka tag/size dekhne ke liye.",
+                task: "Local Docker images list karein.",
+                hint: "docker ke baad plural word 'images' likhein.",
+                match: (raw) => /^docker\s+(images|image\s+ls)$/.test(norm(raw))
+              },
+              {
+                id: "dock-3", fn: "network", cmd: "docker pull nginx",
+                explain: "Docker Hub registry se image ko apne local machine par download karta hai.",
+                usage: "Container run karne se pehle official web server ya app image lene ke liye.",
+                task: "Official 'nginx' image pull karein.",
+                hint: "docker + pull keyword + image naam (nginx).",
+                match: (raw) => /^docker\s+pull\s+nginx(:\S+)?$/.test(norm(raw))
+              },
+              {
+                id: "dock-4", fn: "network", cmd: "docker run -d -p 8080:80 nginx",
+                explain: "Background (-d) mein container start karke host port 8080 ko container port 80 se jorta hai.",
+                usage: "Web app ya Nginx server ko isolated container mein live launch karne ke liye.",
+                task: "nginx ko detached (-d) mode aur port mapping 8080:80 par run karein.",
+                hint: "docker run -d -p 8080:80 nginx likhein.",
+                match: (raw) => /^docker\s+run\s+-d\s+-p\s+8080:80(\s+--name\s+\S+)?\s+nginx(:\S+)?$/.test(norm(raw))
+              },
+              {
+                id: "dock-5", fn: "system", cmd: "docker ps",
+                explain: "Is waqt chalne wale (running) Docker containers ki list aur ports dikhata hai.",
+                usage: "Active containers ka ID, status aur port mapping check karne ke liye.",
+                task: "Running Docker containers ki list dekhein.",
+                hint: "Linux 'ps' ki tarah docker ke aage 'ps' likhein.",
+                match: (raw) => /^docker\s+ps$/.test(norm(raw))
+              },
+              {
+                id: "dock-6", fn: "system", cmd: "docker ps -a",
+                explain: "Running aur stopped (exited) — tamam Docker containers dikhata hai.",
+                usage: "Band ho chuke ya crashed containers ka ID dhoondhne ke liye.",
+                task: "Stopped containers samait tamam containers list karein.",
+                hint: "docker ps ke sath 'all' flag (-a) lagayein.",
+                match: (raw) => /^docker\s+ps\s+-a$/.test(norm(raw))
+              },
+              {
+                id: "dock-7", fn: "system", cmd: "docker stop web",
+                explain: "Running Docker container ko gracefully band (stop) karta hai.",
+                usage: "Update ya maintenance se pehle container ko safely rokne ke liye.",
+                task: "Container ko stop karein (e.g. docker stop web).",
+                hint: "docker stop ke baad container ka naam ya ID dein.",
+                match: (raw) => /^docker\s+stop\s+\S+$/.test(norm(raw))
+              },
+              {
+                id: "dock-8", fn: "files", cmd: "docker rm web",
+                explain: "Stopped Docker container ko system se permanently delete karta hai.",
+                usage: "Purane aur unused containers clean karke disk space bachane ke liye.",
+                task: "Stopped container ko remove karein (e.g. docker rm web).",
+                hint: "docker rm ke baad container naam ya ID likhein.",
+                match: (raw) => /^docker\s+rm\s+(-f\s+)?\S+$/.test(norm(raw))
+              },
+              {
+                id: "dock-9", fn: "text", cmd: "docker logs web",
+                explain: "Container ke stdout/stderr output aur startup logs terminal mein dikhata hai.",
+                usage: "Container crash ya web server errors debug karne ke liye.",
+                task: "Container ke logs inspect karein (e.g. docker logs web).",
+                hint: "docker logs ke baad container naam ya ID dein.",
+                match: (raw) => /^docker\s+logs\s+(-f\s+)?\S+$/.test(norm(raw))
+              },
+              {
+                id: "dock-10", fn: "permissions", cmd: "docker exec -it web bash",
+                explain: "Running container ke andar interactive shell (bash/sh) open karta hai.",
+                usage: "Live container ke andar files, config ya processes inspect karne ke liye.",
+                task: "Container ke andar interactive bash shell open karein (e.g. docker exec -it web bash).",
+                hint: "docker exec -it <container> bash likhein.",
+                match: (raw) => /^docker\s+exec\s+-it\s+\S+\s+(bash|sh|\/bin\/bash|\/bin\/sh)$/.test(norm(raw))
               }
             ]
           }
@@ -6780,7 +7122,9 @@
             easy: "#22d3ee",
             normal: "#c084fc",
             daily: "#10f09f",
-            expert: "#ff6b4a"
+            advanced: "#fbbf24",
+            expert: "#ff6b4a",
+            docker: "#38bdf8"
           };
 
           function hexToRgbString(hex) {
@@ -10034,6 +10378,8 @@
                         }
                       },
                       Downloads: { type: "dir", mtime: now, children: {} },
+                      "backup.tar.gz": { type: "file", mtime: now, content: "[gzip archive placeholder]\n" },
+                      demo: { type: "dir", mtime: now, children: {} },
                       labs: {
                         type: "dir",
                         mtime: now,
@@ -10071,7 +10417,13 @@
             tabMatches: [],
             tabIdx: 0,
             lastTabPrefix: null,
-            onCommand: null
+            onCommand: null,
+            dockerImages: [
+              { repo: "alpine", tag: "latest", id: "324bc02ae123", created: "2 weeks ago", size: "7.8MB" }
+            ],
+            dockerContainers: [
+              { id: "a1b2c3d4e5f6", image: "alpine:latest", cmd: '"/bin/sh"', status: "Exited (0) 2 hours ago", ports: "", name: "demo-box", running: false }
+            ]
           };
 
           function normalizePath(p) {
@@ -10197,18 +10549,39 @@
             switch (cmd) {
               case "clear": $(ids.screen).innerHTML = ""; return;
               case "help":
-                print("Supported commands: pwd, ls, cd, mkdir, touch, cp, mv, rm, cat, head, tail, grep, sort, wc, nano, echo, chmod, chown, whoami, id, groups, su, apt, uname, df, free, ps, kill, systemctl, reboot, tar, zip, unzip, ip, ping, ss, curl, wget, dig, nmap, ssh, date, history, clear", "out-accent");
+                print("Supported commands: pwd, ls, cd, mkdir, rmdir, touch, cp, mv, rm, find, cat, less, head, tail, grep, sort, wc, cut, nano, echo, chmod, chown, chgrp, whoami, id, groups, su, sudo, passwd, apt, man, uname, hostname, uptime, df, du, free, ps, top, kill, systemctl, journalctl, crontab, tar, zip, unzip, ip, ping, ss, curl, wget, dig, nmap, ssh, scp, docker, date, history, clear", "out-accent");
                 return;
               case "pwd": return print(inst.cwd, "out-cyan");
-              case "whoami": return print("kali", "out-purple");
-              case "id": return print("uid=1000(kali) gid=1000(kali) groups=1000(kali),27(sudo)", "out-purple");
-              case "groups": return print("kali : kali sudo", "out-purple");
-              case "su": return print("[simulated] Switched shell context safely (sandbox stays kali).", "out-purple");
+              case "whoami": return print(usedSudo ? "root" : "kali", "out-purple");
+              case "id": return print(usedSudo ? "uid=0(root) gid=0(root) groups=0(root)" : "uid=1000(kali) gid=1000(kali) groups=1000(kali),27(sudo)", "out-purple");
+              case "groups": return print("kali : kali sudo docker", "out-purple");
+              case "hostname": return print("vault", "out-cyan");
+              case "uptime": return print(" 09:12:41 up 4 days,  3:18,  1 user,  load average: 0.14, 0.21, 0.19 [simulated]", "out-muted");
+              case "su": return print("[simulated] Switched shell context safely (sandbox stays " + (rest[rest.length - 1] || "kali") + ").", "out-purple");
+              case "passwd": return print("Changing password for kali.\nNew password: ********\nRetype new password: ********\npasswd: password updated successfully [simulated]", "out-purple");
               case "date": return print(new Date().toString(), "out-muted");
               case "history": inst.history.forEach((h, i) => print("  " + (i + 1) + "  " + h, "out-muted")); return;
               case "echo": return print(rest.join(" "));
               case "uname": return print(rest.includes("-a") ? "Linux vault 6.8.11-amd64 #1 SMP PREEMPT_DYNAMIC Kali 6.8.11-1kali2 x86_64 GNU/Linux" : "Linux", "out-err");
               case "df": return print("Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        40G   14G   24G  37% /", "out-muted");
+              case "du": {
+                const tgt = rest.find((a) => !a.startsWith("-")) || ".";
+                const node = getNode(normalizePath(tgt));
+                if (!node) return print("du: cannot access '" + tgt + "': No such file or directory", "out-err");
+                const sumBytes = (nd) => {
+                  if (nd.type === "file") return Math.max(4096, (nd.content || "").length);
+                  return 4096 + Object.keys(nd.children || {}).reduce((acc, k) => acc + sumBytes(nd.children[k]), 0);
+                };
+                const kb = Math.max(4, Math.round(sumBytes(node) / 1024));
+                return print(kb + "K\t" + tgt, "out-muted");
+              }
+              case "man": {
+                const topic = rest[0] || "ls";
+                if (topic === "ls") {
+                  return print("LS(1)                    User Commands                    LS(1)\nNAME\n  ls - list directory contents\nSYNOPSIS\n  ls [OPTION]... [FILE]...\nOPTIONS\n  -a  do not ignore entries starting with .\n  -l  use a long listing format\n[manual simulator — press q to exit]", "out-cyan");
+                }
+                return print(topic.toUpperCase() + "(1) — Offline manual summary available in Kali Vault guide cards [simulated].", "out-cyan");
+              }
               case "free": return print("               total        used        free\nMem:           7.8Gi       2.4Gi       5.4Gi\nSwap:          2.0Gi       0.0Gi       2.0Gi", "out-muted");
               case "reboot": return print("[simulated] System reboot skipped safely in browser sandbox.", "out-err");
               case "nano": {
@@ -10266,6 +10639,46 @@
                 });
                 return print("Directory ready.", "out-cyan");
               }
+              case "rmdir": {
+                const tgts = rest.filter((a) => !a.startsWith("-"));
+                if (!tgts.length) return print("rmdir: missing operand", "out-err");
+                tgts.forEach((t) => {
+                  const abs = normalizePath(t);
+                  if (abs === "/" || abs === "/home/kali") return print("rmdir: protected directory", "out-err");
+                  const info = parentInfo(abs);
+                  if (!info || !info.parent || !info.parent.children[info.name]) return print("rmdir: failed to remove '" + t + "': No such file or directory", "out-err");
+                  const nd = info.parent.children[info.name];
+                  if (nd.type !== "dir") return print("rmdir: failed to remove '" + t + "': Not a directory", "out-err");
+                  if (Object.keys(nd.children || {}).length > 0) return print("rmdir: failed to remove '" + t + "': Directory not empty", "out-err");
+                  delete info.parent.children[info.name];
+                });
+                return print("Empty directory removed.", "out-cyan");
+              }
+              case "find": {
+                const startArg = rest[0] && !rest[0].startsWith("-") ? rest[0] : ".";
+                const startAbs = normalizePath(startArg);
+                const startNode = getNode(startAbs);
+                if (!startNode) return print("find: '" + startArg + "': No such file or directory", "out-err");
+                const nameIdx = rest.indexOf("-name");
+                const namePat = nameIdx >= 0 ? rest[nameIdx + 1] : null;
+                const nameRe = namePat ? new RegExp("^" + namePat.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$") : null;
+                const typeIdx = rest.indexOf("-type");
+                const typeFilter = typeIdx >= 0 ? rest[typeIdx + 1] : null;
+                const results = [];
+                const walk = (nd, rel) => {
+                  const base = rel.split("/").pop() || "";
+                  const typeOk = !typeFilter || (typeFilter === "f" && nd.type === "file") || (typeFilter === "d" && nd.type === "dir");
+                  const nameOk = !nameRe || nameRe.test(base);
+                  if (typeOk && nameOk && (rel !== startArg || !namePat)) results.push(rel);
+                  if (nd.type === "dir" && nd.children) {
+                    Object.keys(nd.children).sort().forEach((k) => {
+                      walk(nd.children[k], (rel === "." ? "." : rel.replace(/\/$/, "")) + "/" + k);
+                    });
+                  }
+                };
+                walk(startNode, startArg);
+                return print(results.length ? results.join("\n") : "(no matching entries)", "out-cyan");
+              }
               case "touch": {
                 if (!rest.length) return print("touch: missing file operand", "out-err");
                 rest.forEach((t) => {
@@ -10306,8 +10719,10 @@
                 return print("Removed.", "out-cyan");
               }
               case "cat":
+              case "less":
               case "head":
               case "tail": {
+                const follow = cmd === "tail" && rest.includes("-f");
                 const f = rest.find((a) => !a.startsWith("-") && !/^\d+$/.test(a));
                 if (!f) return print(cmd + ": missing file", "out-err");
                 const node = getNode(normalizePath(f));
@@ -10316,8 +10731,11 @@
                 const nIdx = rest.indexOf("-n");
                 const n = nIdx >= 0 ? Math.max(1, parseInt(rest[nIdx + 1], 10) || 5) : 10;
                 if (cmd === "head") print(lines.slice(0, n).join("\n"), "out-amber");
-                else if (cmd === "tail") print(lines.slice(-n).join("\n"), "out-amber");
-                else print(lines.join("\n"), "out-amber");
+                else if (cmd === "tail") {
+                  print(lines.slice(-n).join("\n") + (follow ? "\n[following " + f + " — Ctrl+C to stop (simulated)]" : ""), "out-amber");
+                } else if (cmd === "less") {
+                  print(lines.join("\n") + "\n\n[less pager simulator — press q to quit]", "out-amber");
+                } else print(lines.join("\n"), "out-amber");
                 return;
               }
               case "grep": {
@@ -10356,6 +10774,17 @@
                 const cnt = (node.content || "").trim() ? (node.content || "").replace(/\n$/, "").split("\n").length : 0;
                 return print(cnt + " " + f, "out-amber");
               }
+              case "cut": {
+                const dArg = rest.find((a) => a.startsWith("-d"));
+                const fArg = rest.find((a) => a.startsWith("-f"));
+                const delim = dArg ? (dArg.length > 2 ? dArg.slice(2) : rest[rest.indexOf(dArg) + 1] || "\t") : "\t";
+                const fieldNum = fArg ? Math.max(1, parseInt(fArg.length > 2 ? fArg.slice(2) : rest[rest.indexOf(fArg) + 1], 10) || 1) : 1;
+                const fileArg = rest.find((a) => !a.startsWith("-") && a !== delim && !/^\d+$/.test(a));
+                const node = fileArg ? getNode(normalizePath(fileArg)) : null;
+                if (!node || node.type !== "file") return print("usage: cut -d: -f1 <file>", "out-err");
+                const out = (node.content || "").replace(/\n$/, "").split("\n").map((ln) => (ln.split(delim)[fieldNum - 1] || ""));
+                return print(out.join("\n"), "out-amber");
+              }
               case "chmod": {
                 if (rest.length >= 2) {
                   const modeArg = rest[0];
@@ -10370,24 +10799,43 @@
               }
               case "chown":
                 return print("[simulated] Updated ownership: " + rest.join(" "), "out-purple");
+              case "chgrp":
+                return print("[simulated] Updated group ownership: " + rest.join(" "), "out-purple");
               case "apt":
               case "apt-get":
                 if (rest[0] === "update") return print("Hit:1 http://http.kali.org/kali kali-rolling InRelease\nReading package lists... Done [simulated]", "out-accent");
+                if (rest[0] === "upgrade") return print("Reading package lists... Done\nBuilding dependency tree... Done\n0 upgraded, 0 newly installed, 0 to remove. System is up to date! [simulated]", "out-accent");
                 if (rest[0] === "install") return print("Reading package lists... Done\nSetting up " + (rest.filter((a) => !a.startsWith("-")).slice(1).join(" ") || "package") + " (simulated) ...", "out-accent");
-                return print("apt: supported subcommands: update, install, search", "out-muted");
+                return print("apt: supported subcommands: update, upgrade, install, search", "out-muted");
               case "ps":
                 return print("USER   PID %CPU %MEM COMMAND\nroot     1  0.0  0.1 systemd\nroot   412  0.0  0.2 sshd\nkali  2401  1.4  0.8 python3 demo_worker.py\nkali  2488  0.0  0.1 bash", "out-muted");
+              case "top":
+                return print("top - 09:12:41 up 4 days,  3:18,  1 user,  load average: 0.14, 0.21, 0.19\nTasks: 4 total, 1 running, 3 sleeping\n%Cpu(s):  3.2 us,  1.1 sy, 95.7 id\nMiB Mem :  7980.0 total,  5520.0 free,  2460.0 used\n\n  PID USER  %CPU %MEM COMMAND\n 2401 kali   1.4  0.8 python3\n  412 root   0.0  0.2 sshd\n    1 root   0.0  0.1 systemd\n[top snapshot simulator — press q to quit]", "out-cyan");
               case "kill":
                 return print("Sent signal to PID " + (rest.filter((a) => !a.startsWith("-"))[0] || "") + " [simulated]", "out-err");
               case "systemctl":
-                return print("● " + (rest[1] || "ssh") + ".service - OpenBSD Secure Shell server\n   Active: active (running) [simulated]", "out-accent");
+                return print("● " + (rest[1] || "ssh") + ".service - OpenBSD Secure Shell server\n   Loaded: loaded (/lib/systemd/system/" + (rest[1] || "ssh") + ".service; enabled)\n   Active: active (running) since Mon 09:00:01 [simulated]", "out-accent");
+              case "journalctl": {
+                const uIdx = rest.indexOf("-u");
+                const svc = uIdx >= 0 && rest[uIdx + 1] ? rest[uIdx + 1] : "ssh";
+                return print("-- Journal begins Mon 09:00:00 [simulated] --\n09:00:01 vault systemd[1]: Started " + svc + ".service.\n09:03:05 vault " + svc + "[412]: Server listening on 0.0.0.0 port 22.\n09:04:19 vault " + svc + "[412]: Accepted simulated lab check for kali.", "out-muted");
+              }
+              case "crontab":
+                if (rest.includes("-e")) return print("[crontab simulator] Editing user crontab for kali:\n# m h  dom mon dow   command\n0 3 * * * /home/kali/scan.sh >> /home/kali/app.log\n(no changes saved in sandbox)", "out-amber");
+                return print("0 3 * * * /home/kali/scan.sh >> /home/kali/app.log [simulated]", "out-amber");
               case "tar":
-                return print("Archive processed: " + rest.join(" ") + " [simulated]", "out-amber");
+                if (rest[0] && rest[0].includes("x")) {
+                  return print("Extracting archive '" + (rest[1] || "backup.tar.gz") + "'...\n  demo/\n  labs/README.txt\nDone [simulated]", "out-amber");
+                }
+                return print("Archive created: " + rest.join(" ") + " [simulated]", "out-amber");
               case "zip":
                 return print("  adding: " + (rest[rest.length - 1] || "files") + "/ (deflated 62%) [simulated]", "out-amber");
               case "unzip":
                 return print("Extracting archive... done [simulated]", "out-amber");
               case "ip":
+                if (rest[0] === "route" || rest[0] === "r") {
+                  return print("default via 192.168.1.1 dev eth0 proto dhcp metric 100\n192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.42 [simulated]", "out-accent");
+                }
                 return print("1: lo: inet 127.0.0.1/8\n2: eth0: inet 192.168.1.42/24 brd 192.168.1.255 [simulated]", "out-accent");
               case "ping": {
                 const h = rest.find((a) => !a.startsWith("-") && !/^\d+$/.test(a)) || "8.8.8.8";
@@ -10398,13 +10846,93 @@
               case "curl":
                 return print("HTTP/2 200 OK\ncontent-type: text/html; charset=UTF-8\nserver: simulated-edge", "out-accent");
               case "wget":
-                return print("Saving to: 'index.html' [100% simulated]", "out-accent");
+                return print("Saving to: 'file.txt' [100% 1.2KB simulated]", "out-accent");
               case "dig":
                 return print(";; ANSWER SECTION:\n" + (rest[0] || "example.com") + ".  300  IN  A  93.184.216.34 [simulated]", "out-accent");
               case "nmap":
                 return print("Starting Nmap 7.95 ( https://nmap.org ) [simulated]\nPORT     STATE SERVICE VERSION\n22/tcp   open  ssh     OpenSSH 9.6p1\n80/tcp   open  http    nginx 1.24.0\nNmap done: 1 IP address scanned in 0.42 seconds", "out-accent");
               case "ssh":
-                return print("[simulated] Connected to remote lab host.", "out-accent");
+                return print("[simulated] Connected to " + (rest[0] || "remote lab host") + " (read-only sandbox).", "out-accent");
+              case "scp":
+                return print((rest[0] || "file") + "   100%   4.0KB   1.2MB/s   00:00 [simulated]", "out-accent");
+              case "docker": {
+                const sub = rest[0] || "";
+                if (sub === "--version" || sub === "-v") {
+                  return print("Docker version 27.3.1, build ce12230 [simulated]", "out-cyan");
+                }
+                if (sub === "images" || (sub === "image" && rest[1] === "ls")) {
+                  const rows = ["REPOSITORY   TAG       IMAGE ID       CREATED       SIZE"];
+                  inst.dockerImages.forEach((im) => {
+                    rows.push(
+                      im.repo.padEnd(13) + im.tag.padEnd(10) + im.id.padEnd(15) + im.created.padEnd(14) + im.size
+                    );
+                  });
+                  return print(rows.join("\n"), "out-cyan");
+                }
+                if (sub === "pull") {
+                  const rawImg = rest[1] || "nginx";
+                  const [repo, tag = "latest"] = rawImg.split(":");
+                  if (!inst.dockerImages.some((im) => im.repo === repo && im.tag === tag)) {
+                    inst.dockerImages.push({
+                      repo,
+                      tag,
+                      id: Math.random().toString(16).slice(2, 14),
+                      created: "Just now",
+                      size: repo === "nginx" ? "187MB" : "94MB"
+                    });
+                  }
+                  return print("Using default tag: " + tag + "\n" + tag + ": Pulling from library/" + repo + "\nStatus: Downloaded newer image for " + repo + ":" + tag + " [simulated]", "out-cyan");
+                }
+                if (sub === "run") {
+                  const nameIdx = rest.indexOf("--name");
+                  const cName = nameIdx >= 0 && rest[nameIdx + 1] ? rest[nameIdx + 1] : "web";
+                  const portIdx = rest.indexOf("-p");
+                  const portMap = portIdx >= 0 && rest[portIdx + 1] ? rest[portIdx + 1].replace(":", "->") + "/tcp" : "0.0.0.0:8080->80/tcp";
+                  const img = rest[rest.length - 1] || "nginx";
+                  const cid = Math.random().toString(16).slice(2, 14);
+                  inst.dockerContainers.unshift({
+                    id: cid,
+                    image: img.includes(":") ? img : img + ":latest",
+                    cmd: '"/docker-entrypoint"',
+                    status: "Up 2 seconds",
+                    ports: portMap,
+                    name: cName,
+                    running: true
+                  });
+                  return print(cid + "89fa30bc112e9a4d7c10 [container '" + cName + "' started]", "out-accent");
+                }
+                if (sub === "ps") {
+                  const showAll = rest.includes("-a");
+                  const list = inst.dockerContainers.filter((c) => showAll || c.running);
+                  const rows = ["CONTAINER ID   IMAGE          STATUS                     PORTS                  NAMES"];
+                  list.forEach((c) => {
+                    rows.push(
+                      c.id.padEnd(15) + c.image.padEnd(15) + c.status.padEnd(27) + (c.ports || "").padEnd(23) + c.name
+                    );
+                  });
+                  return print(rows.join("\n"), "out-cyan");
+                }
+                if (sub === "stop") {
+                  const tgt = rest[1] || "web";
+                  const found = inst.dockerContainers.find((c) => c.name === tgt || c.id.startsWith(tgt));
+                  if (found) { found.running = false; found.status = "Exited (0) just now"; found.ports = ""; }
+                  return print(tgt + " [stopped simulated]", "out-amber");
+                }
+                if (sub === "rm") {
+                  const tgt = rest.filter((a) => !a.startsWith("-"))[1] || "web";
+                  inst.dockerContainers = inst.dockerContainers.filter((c) => c.name !== tgt && !c.id.startsWith(tgt));
+                  return print(tgt + " [removed simulated]", "out-amber");
+                }
+                if (sub === "logs") {
+                  const tgt = rest.filter((a) => !a.startsWith("-"))[1] || "web";
+                  return print("[" + tgt + "] 2026/12/29 09:05:00 [notice] nginx/1.27 started\n[" + tgt + "] 172.17.0.1 - \"GET / HTTP/1.1\" 200 615 [simulated]", "out-muted");
+                }
+                if (sub === "exec") {
+                  const tgt = rest.find((a, i) => i > 0 && !a.startsWith("-")) || "web";
+                  return print("[simulated shell] root@" + tgt.slice(0, 12) + ":/#  (interactive container shell ready — exit to return)", "out-purple");
+                }
+                return print("docker: supported subcommands: --version, images, pull, run, ps, stop, rm, logs, exec", "out-muted");
+              }
               default:
                 return print("bash: " + cmd + ": command not found — type 'help'", "out-err");
             }
@@ -10425,6 +10953,12 @@
             inst.fs = createDefaultVfs();
             inst.cwd = "/home/kali";
             inst.prevCwd = "/home/kali";
+            inst.dockerImages = [
+              { repo: "alpine", tag: "latest", id: "324bc02ae123", created: "2 weeks ago", size: "7.8MB" }
+            ];
+            inst.dockerContainers = [
+              { id: "a1b2c3d4e5f6", image: "alpine:latest", cmd: '"/bin/sh"', status: "Exited (0) 2 hours ago", ports: "", name: "demo-box", running: false }
+            ];
             $(ids.screen).innerHTML = "";
             updatePrompt();
             if (banner) print(banner, "out-accent");
@@ -10450,11 +10984,12 @@
           });
 
           const TERM_CMDS = [
-            "apt", "apt-get", "cat", "cd", "chmod", "chown", "clear", "cp", "curl", "date",
-            "df", "dig", "echo", "free", "grep", "groups", "head", "help", "history", "id",
-            "ip", "kill", "ls", "mkdir", "mv", "nano", "nmap", "ping", "ps", "pwd", "reboot",
-            "rm", "sort", "ss", "ssh", "su", "sudo", "systemctl", "tail", "tar", "touch",
-            "uname", "unzip", "wc", "wget", "whoami", "zip"
+            "apt", "apt-get", "cat", "cd", "chgrp", "chmod", "chown", "clear", "cp", "crontab",
+            "curl", "cut", "date", "df", "dig", "docker", "du", "echo", "find", "free", "grep",
+            "groups", "head", "help", "history", "hostname", "id", "ip", "journalctl", "kill",
+            "less", "ls", "man", "mkdir", "mv", "nano", "nmap", "passwd", "ping", "ps", "pwd",
+            "reboot", "rm", "rmdir", "scp", "sort", "ss", "ssh", "su", "sudo", "systemctl",
+            "tail", "tar", "top", "touch", "uname", "unzip", "uptime", "wc", "wget", "whoami", "zip"
           ];
 
           $(ids.input).addEventListener("keydown", (e) => {
