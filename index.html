@@ -1478,6 +1478,49 @@
         border: 1px solid rgba(255, 107, 74, 0.45);
       }
 
+      /* Sign Out button: matches dark neon green theme with subtle red warning accent on hover */
+      .btn-signout {
+        background: rgba(16, 240, 159, 0.08);
+        color: var(--text);
+        border: 1px solid rgba(16, 240, 159, 0.36);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+        transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), box-shadow 180ms var(--ease), transform 120ms var(--ease);
+      }
+
+      .btn-signout:hover,
+      .btn-signout:focus-visible {
+        background: rgba(239, 68, 68, 0.15);
+        border-color: rgba(248, 113, 113, 0.65);
+        color: #fca5a5;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12), 0 6px 18px rgba(239, 68, 68, 0.18);
+        outline: none;
+      }
+
+      html[data-mode="light"] .btn-signout:hover,
+      html[data-mode="light"] .btn-signout:focus-visible {
+        background: rgba(220, 38, 38, 0.11);
+        border-color: rgba(220, 38, 38, 0.55);
+        color: #b91c1c;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+      }
+
+      .profile-session-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 13px 15px;
+        border-radius: var(--radius-md);
+        background: linear-gradient(135deg, rgba(16, 240, 159, 0.08), rgba(21, 28, 44, 0.88));
+        border: 1px solid rgba(16, 240, 159, 0.24);
+      }
+
+      html[data-mode="light"] .profile-session-card {
+        background: linear-gradient(135deg, rgba(5, 150, 105, 0.08), rgba(255, 255, 255, 0.94));
+        border-color: rgba(5, 150, 105, 0.26);
+      }
+
       .btn-sm {
         min-height: 36px;
         padding: 0 13px;
@@ -3651,6 +3694,10 @@
       }
 
       .member-dm-pill {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         font-size: 11px;
         font-weight: 800;
         padding: 4px 10px;
@@ -3660,6 +3707,63 @@
         color: var(--accent);
         white-space: nowrap;
         flex-shrink: 0;
+      }
+
+      .member-dm-pill.has-unread {
+        background: rgba(255, 71, 87, 0.16);
+        border-color: rgba(255, 95, 109, 0.72);
+        color: #ff8a95;
+        box-shadow: 0 0 12px rgba(255, 71, 87, 0.25);
+      }
+
+      .dm-unread-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #ff4757;
+        box-shadow: 0 0 0 2px rgba(13, 17, 26, 0.85), 0 0 8px rgba(255, 71, 87, 0.85);
+        flex-shrink: 0;
+      }
+
+      .nav-unread-badge {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: #ff4757;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 16px;
+        text-align: center;
+        box-shadow: 0 0 0 2px rgba(13, 17, 26, 0.9), 0 0 10px rgba(255, 71, 87, 0.75);
+        pointer-events: none;
+      }
+
+      .desktop-nav-btn,
+      .bottom-tab {
+        position: relative;
+      }
+
+      .subtab-unread-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 17px;
+        height: 17px;
+        padding: 0 5px;
+        margin-left: 6px;
+        border-radius: 999px;
+        background: #ff4757;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 1;
+        box-shadow: 0 0 8px rgba(255, 71, 87, 0.7);
       }
 
       .dm-thread-list {
@@ -4810,6 +4914,7 @@
           </button>
           <button type="button" class="desktop-nav-btn ripple-host" data-tab="network">
             <span class="nav-skew-fix">Room</span>
+            <span class="nav-unread-badge hidden" id="desktopRoomUnreadDot" aria-label="Unread private messages">0</span>
           </button>
         </nav>
 
@@ -5033,7 +5138,10 @@
         <!-- Diagonal Frosted-Glass Sub-Tabs (Members | Room) -->
         <div class="net-subtabs" role="tablist" aria-label="Room view">
           <button type="button" class="net-subtab-btn active ripple-host" id="netTabMembersBtn" data-net-tab="members" role="tab" aria-selected="true">
-            <span class="nav-skew-fix">Members</span>
+            <span class="nav-skew-fix">
+              <span>Members</span>
+              <span class="subtab-unread-badge hidden" id="membersUnreadBadge" aria-label="Unread private messages">0</span>
+            </span>
           </button>
           <button type="button" class="net-subtab-btn ripple-host" id="netTabDiscussionBtn" data-net-tab="discussion" role="tab" aria-selected="false">
             <span class="nav-skew-fix">
@@ -5049,155 +5157,23 @@
 
         <!-- SUB-TAB 1: MEMBERS (Read-Only for Users + Admin Controls & Time Tracking) -->
         <div class="stack" id="netMembersView">
-          <!-- Admin Control Panel -->
-          <div class="panel hidden" id="adminControlPanel">
-            <div class="panel-header">
-              <div>
-                <h2 class="panel-title">Admin Control Panel</h2>
-                <p class="panel-desc">Update the sticky top headline for all connected learners</p>
-              </div>
-              <button type="button" class="btn btn-secondary btn-sm ripple-host" id="toggleRulesBtn">DB Rules</button>
-            </div>
-
-            <div class="stats-row">
-              <div class="stat-box">
-                <div class="stat-label">Members</div>
-                <div class="stat-value" id="statTotalMembers">0</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-label">Active Time</div>
-                <div class="stat-value" id="statTotalTime">0s</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-label">Levels Cleared</div>
-                <div class="stat-value" id="statTotalCleared">0</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-label">Total Installs</div>
-                <div class="stat-value" id="statTotalInstalls">0</div>
+          <!-- Signed-In User Profile Area -->
+          <div class="profile-session-card hidden" id="roomProfileCard">
+            <div class="member-left">
+              <div class="avatar" id="roomProfileAvatar">?</div>
+              <div style="min-width:0;">
+                <div class="member-name" id="roomProfileName">Guest</div>
+                <div class="member-meta" id="roomProfileRole">Member</div>
               </div>
             </div>
-
-            <form id="headlineForm">
-              <label for="headlineInput" class="field-label">Live Headline Message</label>
-              <textarea id="headlineInput" class="textarea-input" maxlength="220" placeholder="Write a live announcement for all members..."></textarea>
-              <div class="helper-text tabular" id="headlineCharCount">0 / 220 characters</div>
-              <div class="form-row">
-                <button type="submit" class="btn btn-primary ripple-host">Publish Headline</button>
-                <button type="button" class="btn btn-secondary ripple-host" id="clearHeadlineBtn">Reset Default</button>
-              </div>
-            </form>
-
-            <div class="admin-danger-zone">
-              <div class="helper-text" style="margin:0;">Clear all test members, reports &amp; reset install counter to 0.</div>
-              <button type="button" class="btn btn-danger btn-sm ripple-host" id="resetDbBtn">Reset / Clear Database</button>
-            </div>
-
-            <div class="helper-text" id="adminAuthUidHint" style="margin:6px 0 8px; word-break:break-all;">Your Verified Auth UID: <strong id="adminAuthUidText">Signing in...</strong></div>
-
-            <div class="hidden" id="rulesBox">
-              <pre class="code-snippet">{
-  "rules": {
-    "admins": {
-      ".read": "auth != null &amp;&amp; (root.child('admins').child(auth.uid).val() === true)",
-      "$uid": {
-        ".read": "auth != null &amp;&amp; auth.uid === $uid",
-        ".write": "false"
-      }
-    },
-    "settings": {
-      "headline": { ".read": true, ".write": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true" },
-      "chatLocked": { ".read": true, ".write": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true" },
-      "roomStarted": { ".read": true, ".write": "auth != null &amp;&amp; !root.child('blockedUsers').child(auth.uid).child('blocked').exists()" }
-    },
-    "stats": {
-      "totalInstalls": {
-        ".read": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true",
-        ".write": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true"
-      }
-    },
-    "installs": {
-      ".read": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true",
-      "$installId": {
-        ".write": "auth != null &amp;&amp; ((!data.exists() &amp;&amp; $installId === auth.uid) || root.child('admins').child(auth.uid).val() === true)"
-      }
-    },
-    "members": {
-      ".read": "auth != null",
-      "$uid": {
-        ".write": "auth != null &amp;&amp; ((auth.uid === $uid &amp;&amp; !root.child('blockedUsers').child(auth.uid).child('blocked').exists()) || root.child('admins').child(auth.uid).val() === true)",
-        "role": { ".validate": "newData.val() === 'user' || (root.child('admins').child(auth.uid).val() === true &amp;&amp; newData.val() === 'admin')" },
-        "name": { ".validate": "newData.isString() &amp;&amp; newData.val().length &gt;= 2 &amp;&amp; newData.val().length &lt;= 40" },
-        "xp": { ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 50000 &amp;&amp; (root.child('admins').child(auth.uid).val() === true || !data.exists() &amp;&amp; newData.val() &lt;= 100 || (data.exists() &amp;&amp; newData.val() &gt;= data.val() &amp;&amp; newData.val() &lt;= data.val() + 100))" },
-        "completedCount": { ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 40" },
-        "streak": { ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 3650" }
-      }
-    },
-    "blockedUsers": {
-      ".read": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true",
-      "$uid": {
-        ".read": "auth != null &amp;&amp; (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
-        ".write": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true"
-      }
-    },
-    "userUpdates": {
-      "$uid": {
-        ".read": "auth != null &amp;&amp; (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
-        ".write": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true",
-        "$updateId": {
-          "read": { ".write": "auth != null &amp;&amp; auth.uid === $uid" },
-          "readAt": { ".write": "auth != null &amp;&amp; auth.uid === $uid" }
-        }
-      }
-    },
-    "reports": {
-      ".read": "auth != null &amp;&amp; (root.child('admins').child(auth.uid).val() === true || (query.orderByChild === 'userId' &amp;&amp; query.equalTo === auth.uid))",
-      ".indexOn": ["userId"],
-      "$reportId": {
-        ".write": "auth != null &amp;&amp; (root.child('admins').child(auth.uid).val() === true || (!data.exists() &amp;&amp; newData.child('userId').val() === auth.uid &amp;&amp; !root.child('blockedUsers').child(auth.uid).child('blocked').exists() &amp;&amp; newData.child('message').val().length &gt;= 4 &amp;&amp; newData.child('message').val().length &lt;= 400))"
-      }
-    },
-    "discussion": {
-      ".read": "auth != null",
-      "$msgId": {
-        ".write": "auth != null &amp;&amp; (root.child('admins').child(auth.uid).val() === true || (!data.exists() &amp;&amp; newData.exists() &amp;&amp; !root.child('blockedUsers').child(auth.uid).child('blocked').exists() &amp;&amp; (root.child('settings/chatLocked').val() !== true) &amp;&amp; newData.child('senderId').val() === auth.uid &amp;&amp; newData.child('role').val() === 'user' &amp;&amp; newData.child('text').isString() &amp;&amp; newData.child('text').val().length &gt;= 1 &amp;&amp; newData.child('text').val().length &lt;= 400) || (data.exists() &amp;&amp; !newData.exists() &amp;&amp; data.child('senderId').val() === auth.uid))"
-      }
-    },
-    "private_chats": {
-      ".read": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true",
-      "$pairId": {
-        ".read": "auth != null &amp;&amp; (root.child('admins').child(auth.uid).val() === true || $pairId.contains(auth.uid))",
-        ".write": "auth != null &amp;&amp; (root.child('admins').child(auth.uid).val() === true || ($pairId.contains(auth.uid) &amp;&amp; !root.child('blockedUsers').child(auth.uid).child('blocked').exists()))"
-      }
-    }
-  }
-}</pre>
-              <p class="helper-text">Enable <strong>Authentication &gt; Sign-in method &gt; Anonymous</strong> in Firebase Console, add your Admin UID under <code>admins/{YOUR_UID}: true</code>, then paste these rules in <strong>Realtime Database &gt; Rules</strong>.</p>
-            </div>
-          </div>
-
-          <!-- Admin-Only Real-Time Reports Inbox -->
-          <div class="panel hidden" id="adminReportsPanel">
-            <div class="panel-header" style="margin-bottom: 6px;">
-              <div>
-                <h2 class="panel-title">User Reports</h2>
-                <p class="panel-desc">Live feedback &amp; issue reports submitted by learners</p>
-              </div>
-              <span class="xp-count" id="adminReportCountBadge">0 open</span>
-            </div>
-            <div class="report-list" id="adminReportsList"></div>
-          </div>
-
-          <!-- Admin-Only Private Chats / Monitor -->
-          <div class="panel hidden" id="adminDmMonitorPanel">
-            <div class="panel-header" style="margin-bottom: 6px;">
-              <div>
-                <h2 class="panel-title">Private Chats / Monitor</h2>
-                <p class="panel-desc">Full oversight of all 1-on-1 member messages</p>
-              </div>
-              <span class="xp-count" id="adminDmCountBadge">0 threads</span>
-            </div>
-            <div class="dm-thread-list" id="adminDmThreadList"></div>
+            <button type="button" class="btn btn-signout btn-sm ripple-host" id="profileSignOutBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Sign Out</span>
+            </button>
           </div>
 
           <!-- Members Directory -->
@@ -5244,13 +5220,12 @@
                 <h2 class="panel-title">Anonymous Room</h2>
                 <p class="panel-desc" id="discussionStatusDesc">Every member gets a unique color · No names shown</p>
               </div>
-              <button type="button" class="btn btn-secondary btn-sm hidden ripple-host" id="chatLockToggleBtn">🔒 Lock Chat</button>
             </div>
 
             <div class="discussion-feed" id="discussionFeed" role="log" aria-live="polite"></div>
 
             <div class="chat-locked-banner hidden" id="chatLockedBanner">
-              <span>🔒 Chat is locked by Admin. Past messages stay visible.</span>
+              <span>Chat is currently paused. Past messages stay visible.</span>
             </div>
 
             <div class="reply-preview-bar hidden" id="replyPreviewBar">
@@ -5310,6 +5285,7 @@
           </svg>
           <span>Room</span>
         </span>
+        <span class="nav-unread-badge hidden" id="mobileRoomUnreadDot" aria-label="Unread private messages">0</span>
       </button>
     </nav>
 
@@ -5617,18 +5593,24 @@
           </div>
         </div>
 
-        <div class="drawer-section">
+        <div class="drawer-section" id="drawerSessionSection">
           <h3 class="drawer-section-title">Active Session</h3>
           <div class="setting-row">
             <div class="member-left">
               <div class="avatar" id="profileAvatar">?</div>
               <div>
                 <div class="member-name" id="profileName">Guest</div>
-                <div class="member-meta" id="profileRole">User</div>
+                <div class="member-meta" id="profileRole">Member</div>
               </div>
             </div>
-            <span id="logoutBtnSlot" class="hidden" aria-hidden="true" style="display:inline-block; flex-shrink:0;"></span>
-            <button type="button" class="btn btn-danger btn-sm ripple-host" id="logoutBtn">Logout</button>
+            <button type="button" class="btn btn-signout btn-sm ripple-host" id="logoutBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Sign Out</span>
+            </button>
           </div>
         </div>
       </div>
@@ -5683,10 +5665,6 @@
         <form id="loginForm" autocomplete="off">
           <label for="loginNameInput" class="field-label">Your Name</label>
           <input type="text" id="loginNameInput" class="text-input" maxlength="40" placeholder="Enter your name" required />
-          <div class="stealth-key-group" id="stealthKeyGroup" aria-hidden="true">
-            <label for="loginPasswordInput" class="field-label">Passkey</label>
-            <input type="password" id="loginPasswordInput" class="text-input" placeholder="Enter passkey" autocomplete="current-password" />
-          </div>
           <p class="error-text hidden" id="loginError"></p>
           <button type="submit" class="btn btn-primary ripple-host" id="loginSubmitBtn" style="width:100%; margin-top:14px; min-height:46px;">
             Enter Vault
@@ -5707,7 +5685,7 @@
       </div>
     </div>
 
-    <!-- 1-on-1 Private DM / Admin Oversight Modal -->
+    <!-- 1-on-1 Private DM Modal -->
     <div class="modal-backdrop hidden" id="dmModal" role="dialog" aria-modal="true" aria-labelledby="dmModalTitle">
       <div class="dm-modal-card">
         <div class="panel-header" style="margin-bottom: 0; align-items: flex-start;">
@@ -5738,14 +5716,15 @@
       </div>
     </div>
 
-    <!-- Logout Confirmation Modal -->
-    <div class="modal-backdrop hidden" id="logoutModal" role="dialog" aria-modal="true">
+    <!-- Sign Out Confirmation Modal -->
+    <div class="modal-backdrop hidden" id="logoutModal" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
       <div class="modal-card">
-        <h2 class="modal-title">Logout / Switch User?</h2>
-        <p class="modal-subtitle" style="margin-top:8px;">Your customization and cleared levels stay saved on this device.</p>
-        <div class="form-row" style="justify-content:flex-end;">
+        <h2 class="modal-title" id="logoutModalTitle">Sign Out</h2>
+        <p class="modal-subtitle" style="margin-top:8px;">Are you sure you want to sign out? Your customization and cleared levels stay saved on this device.</p>
+        <p class="error-text hidden" id="logoutError" role="alert"></p>
+        <div class="form-row" style="justify-content:flex-end; margin-top:16px;">
           <button type="button" class="btn btn-secondary btn-sm ripple-host" id="cancelLogoutBtn">Cancel</button>
-          <button type="button" class="btn btn-danger btn-sm ripple-host" id="confirmLogoutBtn">Logout</button>
+          <button type="button" class="btn btn-signout btn-sm ripple-host" id="confirmLogoutBtn">Sign Out</button>
         </div>
       </div>
     </div>
@@ -5766,7 +5745,7 @@
     <div class="modal-backdrop hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
       <div class="modal-card">
         <h2 class="modal-title" id="reportModalTitle">Report an Issue</h2>
-        <p class="modal-subtitle" style="margin:4px 0 12px;">Send feedback or report a bug directly to the admin inbox.</p>
+        <p class="modal-subtitle" style="margin:4px 0 12px;">Send feedback or report a bug.</p>
         <form id="reportForm" autocomplete="off">
           <label for="reportReasonInput" class="field-label">Reason</label>
           <select id="reportReasonInput" class="report-select">
@@ -5786,31 +5765,7 @@
       </div>
     </div>
 
-    <!-- Admin Delete Member Confirmation Modal -->
-    <div class="modal-backdrop hidden" id="deleteMemberModal" role="dialog" aria-modal="true">
-      <div class="modal-card">
-        <h2 class="modal-title">Delete Member?</h2>
-        <p class="modal-subtitle" id="deleteMemberModalText" style="margin-top:8px;">Remove this user from the Vault directory?</p>
-        <div class="form-row" style="justify-content:flex-end;">
-          <button type="button" class="btn btn-secondary btn-sm ripple-host" id="cancelDeleteMemberBtn">Cancel</button>
-          <button type="button" class="btn btn-danger btn-sm ripple-host" id="confirmDeleteMemberBtn">Delete User</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Admin Reset / Clear Database Confirmation Modal -->
-    <div class="modal-backdrop hidden" id="resetDbModal" role="dialog" aria-modal="true">
-      <div class="modal-card">
-        <h2 class="modal-title">Reset / Clear Database?</h2>
-        <p class="modal-subtitle" style="margin-top:8px;">This will permanently remove all members, reports, and reset total install counters back to <strong>0</strong>. This cannot be undone.</p>
-        <div class="form-row" style="justify-content:flex-end;">
-          <button type="button" class="btn btn-secondary btn-sm ripple-host" id="cancelResetDbBtn">Cancel</button>
-          <button type="button" class="btn btn-danger btn-sm ripple-host" id="confirmResetDbBtn">Yes, Clear All</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Real-Time Blocked User Full-Screen Overlay -->
+    <!-- Real-Time Restricted Account Full-Screen Overlay -->
     <div id="blockedOverlay" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="blockedOverlayTitle">
       <div class="blocked-card">
         <div class="blocked-icon-wrap" aria-hidden="true">
@@ -5820,63 +5775,9 @@
           </svg>
         </div>
         <div class="blocked-eyebrow">Access Restricted</div>
-        <h1 class="blocked-title" id="blockedOverlayTitle">Access Restricted — Your account has been blocked by the Admin.</h1>
-        <p class="blocked-sub">You cannot use the Terminal, send messages, or submit reports while blocked. Access will restore automatically if an Admin unblocks your account.</p>
+        <h1 class="blocked-title" id="blockedOverlayTitle">Access Restricted — Your account is currently restricted.</h1>
+        <p class="blocked-sub">You cannot use the Terminal, send messages, or submit reports while restricted.</p>
         <p class="blocked-meta" id="blockedReasonText"></p>
-      </div>
-    </div>
-
-    <!-- Admin Individual User Update / Direct Notification Modal -->
-    <div class="modal-backdrop hidden" id="userUpdateModal" role="dialog" aria-modal="true" aria-labelledby="userUpdateModalTitle">
-      <div class="modal-card">
-        <h2 class="modal-title" id="userUpdateModalTitle">Send Direct Update</h2>
-        <div class="update-recipient-pill" id="userUpdateRecipientPill">To: Member</div>
-        <form id="userUpdateForm" autocomplete="off">
-          <label for="userUpdateTitleInput" class="field-label">Notification Title</label>
-          <input type="text" id="userUpdateTitleInput" class="text-input" maxlength="80" placeholder="Update from Admin" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="true" />
-          <label for="userUpdateMessageInput" class="field-label">Direct Message</label>
-          <textarea id="userUpdateMessageInput" class="textarea-input" maxlength="400" placeholder="Write a message only this user will receive..."></textarea>
-
-          <div class="helper-text" style="margin:8px 0 2px; font-weight:700;">Optional Profile Updates (leave blank to keep current)</div>
-          <div class="update-optional-grid">
-            <div>
-              <label for="userUpdateStatusInput" class="field-label">Status</label>
-              <select id="userUpdateStatusInput" class="report-select">
-                <option value="">No change</option>
-                <option value="Active">Active</option>
-                <option value="Featured">Featured</option>
-                <option value="Good Standing">Good Standing</option>
-                <option value="Needs Attention">Needs Attention</option>
-                <option value="Warning">Warning</option>
-              </select>
-            </div>
-            <div>
-              <label for="userUpdateBadgeInput" class="field-label">Role / Badge</label>
-              <input type="text" id="userUpdateBadgeInput" class="text-input" maxlength="24" placeholder="e.g. VIP, Verified" list="adminBadgePresets" autocomplete="off" autocorrect="off" spellcheck="false" />
-              <datalist id="adminBadgePresets">
-                <option value="Verified"></option>
-                <option value="Top Learner"></option>
-                <option value="VIP"></option>
-                <option value="Mentor"></option>
-                <option value="Member"></option>
-              </datalist>
-            </div>
-            <div>
-              <label for="userUpdateXpInput" class="field-label">Set XP</label>
-              <input type="number" id="userUpdateXpInput" class="text-input" min="0" max="999999" step="1" placeholder="Keep current" inputmode="numeric" />
-            </div>
-            <div>
-              <label for="userUpdateStreakInput" class="field-label">Set Streak (days)</label>
-              <input type="number" id="userUpdateStreakInput" class="text-input" min="0" max="9999" step="1" placeholder="Keep current" inputmode="numeric" />
-            </div>
-          </div>
-
-          <p class="error-text hidden" id="userUpdateError"></p>
-          <div class="form-row" style="justify-content:flex-end; margin-top:14px;">
-            <button type="button" class="btn btn-secondary btn-sm ripple-host" id="cancelUserUpdateBtn">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-sm ripple-host" id="submitUserUpdateBtn">Send Update</button>
-          </div>
-        </form>
       </div>
     </div>
 
@@ -5887,7 +5788,7 @@
           <h2 class="modal-title" id="userUpdatesModalTitle" style="margin:0;">Direct Updates</h2>
           <button type="button" class="btn btn-secondary btn-sm ripple-host hidden" id="markAllUpdatesReadBtn">Mark All Read</button>
         </div>
-        <p class="modal-subtitle" style="margin:2px 0 6px;">Personal updates sent only to your account by the Admin.</p>
+        <p class="modal-subtitle" style="margin:2px 0 6px;">Personal updates sent to your account.</p>
         <div class="inbox-list" id="userUpdatesList"></div>
         <div class="inbox-browser-row">
           <div>
@@ -5905,10 +5806,10 @@
     <!-- Real-Time Direct Update Floating Banner -->
     <div class="direct-update-banner hidden" id="directUpdateBanner" role="status" aria-live="polite">
       <div class="direct-banner-top">
-        <span class="direct-banner-eyebrow">Admin Update</span>
+        <span class="direct-banner-eyebrow">Direct Update</span>
         <button type="button" class="btn btn-secondary btn-sm" id="dismissDirectBannerBtn" style="min-height:24px; padding:0 8px; font-size:11px;">Dismiss</button>
       </div>
-      <div class="direct-banner-title" id="directBannerTitle">Update from Admin</div>
+      <div class="direct-banner-title" id="directBannerTitle">New Update</div>
       <div class="direct-banner-msg" id="directBannerMsg"></div>
       <div class="direct-banner-actions">
         <button type="button" class="btn btn-secondary btn-sm ripple-host" id="openInboxFromBannerBtn">View Inbox</button>
@@ -5954,11 +5855,8 @@
 };
 
         // =====================================================================
-        //  STEP 2: ADMIN SECURITY CONSTANTS
-        //  Note: Add your verified Firebase Auth UID to RTDB at admins/{uid}: true
-        //  so Firebase Security Rules enforce Admin privileges server-side.
+        //  SECURITY & RATE-LIMIT CONSTANTS
         // =====================================================================
-        const ADMIN_PASSKEY_SHA256 = "5f0484979a36eb8f9f94f04d254b76d8d6f75d843035926b5ab2108a551bd26f";
         const CHAT_COOLDOWN_MS = 3000;
         const MAX_CHAT_LENGTH = 400;
         const MAX_XP_PER_UPDATE = 100;
@@ -5980,7 +5878,6 @@
           localMembers: "kb_local_members_v1",
           localHeadline: "kb_local_headline_v1",
           localDiscussion: "kb_local_discussion_v1",
-          localChatLocked: "kb_local_chat_locked_v1",
           localRoomStarted: "kb_local_room_started_v1",
           localPrivateChats: "kb_local_private_chats_v1",
           lastSeenRoomStart: "kb_last_room_start_v1",
@@ -5994,7 +5891,8 @@
           notifiedUserUpdates: "kv_notified_user_updates_v1",
           appliedUserPatches: "kv_applied_user_patches_v1",
           notifiedReportStates: "kv_notified_report_states_v1",
-          lastChatSentAt: "kv_last_chat_sent_at_v1"
+          lastChatSentAt: "kv_last_chat_sent_at_v1",
+          dmLastReadAt: "kv_dm_last_read_v1"
         };
 
         const ACCENT_SWATCHES = [
@@ -6460,21 +6358,22 @@
           activeDmReadOnly: false,
           activeDmRef: null,
           activeDmMessages: [],
-          adminDmRef: null,
+          dmMetaListeners: {},
+          dmMetaMap: {},
+          dmUnreadByPair: {},
+          dmUnreadByPartner: {},
+          dmUnreadTotal: 0,
           headline: { text: DEFAULT_HEADLINE, updatedAt: null, updatedBy: "" },
           headlineInitialized: false,
           firebaseReady: false,
           authReady: false,
           auth: null,
           authUid: "",
-          adminUidVerified: false,
-          sessionAdminVerified: false,
           db: null,
           reportsRef: null,
           reportsScope: "",
           blockedRef: null,
           blockedScope: "",
-          adminStatsSubscribed: false,
           lastSyncedXp: null,
           swReg: null,
           deferredPrompt: null,
@@ -6492,8 +6391,6 @@
           userUpdatesRef: null,
           userUpdatesUid: "",
           activeBannerUpdateId: "",
-          pendingUpdateTarget: null,
-          pendingDeleteMember: null,
           pendingInstallSource: null,
           installConfirmedInTab: false
         };
@@ -6593,19 +6490,6 @@
           return "";
         }
 
-        async function sha256Hex(text) {
-          if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
-            const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text || "")));
-            return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-          }
-          return "";
-        }
-
-        async function verifyAdminPasskey(input) {
-          const digest = await sha256Hex(String(input || ""));
-          return Boolean(digest && digest === ADMIN_PASSKEY_SHA256);
-        }
-
         function getVerifiedUid() {
           if (state.authUid) return String(state.authUid);
           if (state.firebaseReady && state.auth && state.auth.currentUser && state.auth.currentUser.uid) {
@@ -6615,11 +6499,11 @@
           return state.session && state.session.id ? String(state.session.id) : "";
         }
 
-        function sanitizeXpForSync(rawXp, prevXp, allowAdminJump) {
+        function sanitizeXpForSync(rawXp, prevXp) {
           const n = Math.floor(Number(rawXp) || 0);
           if (!Number.isFinite(n) || n < 0) return Math.max(0, Math.floor(Number(prevXp) || 0));
           const bounded = Math.min(MAX_VALID_XP, n);
-          if (allowAdminJump || prevXp === null || prevXp === undefined || !Number.isFinite(Number(prevXp))) {
+          if (prevXp === null || prevXp === undefined || !Number.isFinite(Number(prevXp))) {
             return bounded;
           }
           const prev = Math.max(0, Math.floor(Number(prevXp)));
@@ -6729,13 +6613,6 @@
           return "desktop";
         }
 
-        function renderTotalInstalls() {
-          const el = $("statTotalInstalls");
-          if (!el) return;
-          const total = Math.max(Number(state.totalInstalls) || 0, Number(state.installsFromStat) || 0, Number(state.installsFromNode) || 0);
-          el.textContent = String(total);
-        }
-
         async function trackUniqueInstall(source) {
           try {
             if (localStorage.getItem(STORAGE_KEYS.installCounted) === "1") return;
@@ -6773,7 +6650,6 @@
             }
             state.installsFromNode = Object.keys(localInstalls).length;
             state.totalInstalls = state.installsFromNode;
-            renderTotalInstalls();
           }
         }
 
@@ -7554,25 +7430,6 @@
           }
         }
 
-        async function checkAdminUidStatus(uid) {
-          if (!state.db || !uid) return false;
-          try {
-            const snap = await state.db.ref("admins/" + uid).once("value");
-            const isAdm = snap.val() === true;
-            state.adminUidVerified = isAdm;
-            if (isAdm) {
-              state.sessionAdminVerified = true;
-              if (state.session) {
-                state.session.id = uid;
-                state.session.role = "admin";
-              }
-            }
-            return isAdm;
-          } catch {
-            return false;
-          }
-        }
-
         function initFirebase() {
           if (isFirebaseConfigured()) {
             try {
@@ -7584,16 +7441,9 @@
                 $("networkSyncState").textContent = "Authenticating...";
                 $("firebaseNotice").classList.add("hidden");
                 ensureFirebaseAuth().then(async (uid) => {
-                  const uidEl = $("adminAuthUidText");
-                  if (uidEl) uidEl.textContent = uid || "Enable Anonymous Auth in Firebase Console";
                   if (uid) {
-                    if (state.session && state.session.id !== uid) {
+                    if (state.session && (state.session.id !== uid || state.session.role !== "user")) {
                       state.session.id = uid;
-                      saveJSON(STORAGE_KEYS.session, state.session);
-                    }
-                    await checkAdminUidStatus(uid);
-                    // Never trust a localStorage-spoofed admin role without server or passkey verification
-                    if (state.session && state.session.role === "admin" && !state.adminUidVerified && !state.sessionAdminVerified) {
                       state.session.role = "user";
                       saveJSON(STORAGE_KEYS.session, state.session);
                     }
@@ -7625,7 +7475,6 @@
           $("firebaseNotice").classList.remove("hidden");
           state.members = loadJSON(STORAGE_KEYS.localMembers, {});
           state.discussion = normalizeDiscussionMap(loadJSON(STORAGE_KEYS.localDiscussion, {}));
-          state.chatLocked = Boolean(loadJSON(STORAGE_KEYS.localChatLocked, false));
           state.privateChats = loadJSON(STORAGE_KEYS.localPrivateChats, {});
           const localInstalls = loadJSON(STORAGE_KEYS.localInstalls, {});
           state.installsFromNode = Object.keys(localInstalls).length;
@@ -7638,20 +7487,17 @@
           state.headlineInitialized = true;
           state.roomStartedInitialized = true;
           renderHeadline();
+          recomputeUnreadDmsFromLocal();
           renderNetwork();
-          renderTotalInstalls();
-          renderAdminReports();
           renderDiscussion(false);
-          renderAdminDmMonitor();
           renderUserUpdatesUI();
           enforceBlockedState();
         }
 
         function syncReportsSubscription() {
           if (!state.firebaseReady || !state.db) return;
-          const isAdmin = isCurrentUserAdmin();
           const uid = getVerifiedUid();
-          const desiredScope = isAdmin ? "admin_all" : (uid ? ("user:" + uid) : "none");
+          const desiredScope = uid ? ("user:" + uid) : "none";
           if (state.reportsRef && state.reportsScope === desiredScope) return;
           if (state.reportsRef) {
             try { state.reportsRef.off(); } catch {}
@@ -7660,30 +7506,23 @@
           state.reportsScope = desiredScope;
           if (desiredScope === "none") {
             state.reports = [];
-            renderAdminReports();
             return;
           }
-          // Privacy hardening: Only Admin UID reads full reports inbox; users read strictly their own reports
-          const ref = isAdmin
-            ? state.db.ref("reports")
-            : state.db.ref("reports").orderByChild("userId").equalTo(uid);
+          // Users read strictly their own reports
+          const ref = state.db.ref("reports").orderByChild("userId").equalTo(uid);
           state.reportsRef = ref;
           ref.on("value", (snap) => {
             state.reports = normalizeReportsMap(snap.val() || {});
-            renderAdminReports();
             checkUserReportStatusNotifications(state.reports);
-            markPendingReportsSeenIfVisible();
           }, () => {
             state.reports = [];
-            renderAdminReports();
           });
         }
 
         function syncBlockedSubscription() {
           if (!state.firebaseReady || !state.db) return;
-          const isAdmin = isCurrentUserAdmin();
           const uid = getVerifiedUid();
-          const desiredScope = isAdmin ? "admin_all" : (uid ? ("user:" + uid) : "none");
+          const desiredScope = uid ? ("user:" + uid) : "none";
           if (state.blockedRef && state.blockedScope === desiredScope) return;
           if (state.blockedRef) {
             try { state.blockedRef.off(); } catch {}
@@ -7691,43 +7530,15 @@
           }
           state.blockedScope = desiredScope;
           if (desiredScope === "none") return;
-          if (isAdmin) {
-            const ref = state.db.ref("blockedUsers");
-            state.blockedRef = ref;
-            ref.on("value", (snap) => {
-              const val = snap.val();
-              state.blockedUsers = val && typeof val === "object" ? val : {};
-              saveJSON(STORAGE_KEYS.localBlockedUsers, state.blockedUsers);
-              enforceBlockedState();
-              renderNetwork();
-              renderAdminReports();
-            }, () => {});
-          } else {
-            const ref = state.db.ref("blockedUsers/" + uid);
-            state.blockedRef = ref;
-            ref.on("value", (snap) => {
-              const val = snap.val();
-              const next = {};
-              if (val && (val === true || val.blocked === true)) next[uid] = val;
-              state.blockedUsers = next;
-              saveJSON(STORAGE_KEYS.localBlockedUsers, state.blockedUsers);
-              enforceBlockedState();
-            }, () => {});
-          }
-        }
-
-        function syncAdminStatsSubscription() {
-          if (!state.firebaseReady || !state.db || !isCurrentUserAdmin() || state.adminStatsSubscribed) return;
-          state.adminStatsSubscribed = true;
-          state.db.ref("stats/totalInstalls").on("value", (snap) => {
-            state.installsFromStat = Number(snap.val()) || 0;
-            state.totalInstalls = Math.max(state.installsFromStat, state.installsFromNode);
-            renderTotalInstalls();
-          }, () => {});
-          state.db.ref("installs").on("value", (snap) => {
-            state.installsFromNode = snap.exists() ? snap.numChildren() : 0;
-            state.totalInstalls = Math.max(state.installsFromStat, state.installsFromNode);
-            renderTotalInstalls();
+          const ref = state.db.ref("blockedUsers/" + uid);
+          state.blockedRef = ref;
+          ref.on("value", (snap) => {
+            const val = snap.val();
+            const next = {};
+            if (val && (val === true || val.blocked === true)) next[uid] = val;
+            state.blockedUsers = next;
+            saveJSON(STORAGE_KEYS.localBlockedUsers, state.blockedUsers);
+            enforceBlockedState();
           }, () => {});
         }
 
@@ -7773,11 +7584,12 @@
 
           state.db.ref("members").on("value", (snap) => {
             state.members = snap.val() || {};
+            syncDmMetaSubscriptions();
             renderNetwork();
             if (state.discussion.length) renderDiscussion(false);
           }, () => {});
 
-          // Anonymous Room: strictly latest 100 messages for fast performance
+          // Anonymous Room: strictly latest 100 messages for fast performance (RTDB path: discussion)
           state.db.ref("discussion").limitToLast(100).on("value", (snap) => {
             const prevLen = state.discussion.length;
             state.discussion = normalizeDiscussionMap(snap.val() || {});
@@ -7786,8 +7598,6 @@
 
           syncReportsSubscription();
           syncBlockedSubscription();
-          syncAdminStatsSubscription();
-          syncAdminDmSubscription();
           syncUserUpdatesSubscription();
         }
 
@@ -7796,7 +7606,7 @@
           const uid = getVerifiedUid();
           if (!uid) return;
           const count = Math.max(0, Math.min(ALL_LEVELS.length, state.completed.size));
-          const xp = sanitizeXpForSync(calcXp(), state.lastSyncedXp, isCurrentUserAdmin());
+          const xp = sanitizeXpForSync(calcXp(), state.lastSyncedXp);
           state.lastSyncedXp = xp;
           const rank = getRankByXp(xp);
           const streak = sanitizeStreak(getStreakCount());
@@ -8187,94 +7997,113 @@
           document.body.style.overflow = "hidden";
         }
 
-        let logoutDodgeCount = 0;
-        let lastLogoutToastAt = 0;
-        const RUNAWAY_LABELS = ["Nope!", "Can't catch me!", "Too slow! 😜", "Nice try!", "Almost! 😂", "Stay here!"];
-
-        function isCurrentUserAdmin() {
-          if (!state.session || state.session.role !== "admin") return false;
-          if (!state.firebaseReady) return Boolean(state.sessionAdminVerified);
-          return Boolean(state.adminUidVerified || state.sessionAdminVerified);
+        function openSignOutModal() {
+          if (!state.session) return;
+          if (state.drawerOpen) closeDrawer();
+          const errEl = $("logoutError");
+          if (errEl) {
+            errEl.textContent = "";
+            errEl.classList.add("hidden");
+          }
+          const confirmBtn = $("confirmLogoutBtn");
+          if (confirmBtn) {
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = "Sign Out";
+          }
+          $("logoutModal").classList.remove("hidden");
         }
 
-        function resetLogoutBtnPosition() {
-          const btn = $("logoutBtn");
-          const slot = $("logoutBtnSlot");
-          if (!btn) return;
-          btn.classList.remove("logout-runaway");
-          btn.style.left = "";
-          btn.style.top = "";
-          btn.style.transform = "";
-          btn.textContent = "Logout";
-          if (slot && slot.parentNode) {
-            if (btn.parentNode !== slot.parentNode) {
-              slot.parentNode.insertBefore(btn, slot.nextSibling);
+        async function handleSignOut() {
+          const confirmBtn = $("confirmLogoutBtn");
+          const cancelBtn = $("cancelLogoutBtn");
+          const errEl = $("logoutError");
+          if (errEl) {
+            errEl.textContent = "";
+            errEl.classList.add("hidden");
+          }
+          if (confirmBtn) {
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = "Signing out...";
+          }
+          if (cancelBtn) cancelBtn.disabled = true;
+
+          try {
+            flushActiveSeconds(false);
+            if (state.firebaseReady && state.auth && typeof state.auth.signOut === "function") {
+              await state.auth.signOut();
+            } else if (state.firebaseReady && typeof firebase !== "undefined" && typeof firebase.auth === "function") {
+              await firebase.auth().signOut();
             }
-            slot.classList.add("hidden");
-            slot.style.width = "";
-            slot.style.height = "";
-          }
-        }
-
-        function dodgeLogoutBtn(showMsg) {
-          if (isCurrentUserAdmin()) return false;
-          const btn = $("logoutBtn");
-          const slot = $("logoutBtnSlot");
-          if (!btn) return false;
-
-          const curRect = btn.getBoundingClientRect();
-          const btnW = Math.max(curRect.width || 96, 88);
-          const btnH = Math.max(curRect.height || 38, 36);
-
-          // Hoist to document.body so drawer's transform doesn't trap position:fixed
-          if (!btn.classList.contains("logout-runaway")) {
-            if (slot) {
-              slot.style.width = btnW + "px";
-              slot.style.height = btnH + "px";
-              slot.classList.remove("hidden");
+          } catch (err) {
+            console.warn("Firebase signOut error:", err);
+            const msg = "Could not sign out right now. Please check your connection and try again.";
+            if (errEl) {
+              errEl.textContent = msg;
+              errEl.classList.remove("hidden");
             }
-            document.body.appendChild(btn);
-            btn.classList.add("logout-runaway");
-            btn.style.left = Math.max(16, curRect.left) + "px";
-            btn.style.top = Math.max(16, curRect.top) + "px";
-            // Force reflow so the very first jump animates smoothly
-            void btn.offsetWidth;
-          }
-
-          const pad = 24;
-          const maxLeft = Math.max(pad, window.innerWidth - btnW - pad - 44);
-          const maxTop = Math.max(pad, window.innerHeight - btnH - pad - 16);
-          let nextLeft = pad;
-          let nextTop = pad;
-          for (let tries = 0; tries < 14; tries++) {
-            const candL = pad + Math.random() * Math.max(1, maxLeft - pad);
-            const candT = pad + Math.random() * Math.max(1, maxTop - pad);
-            const dist = Math.hypot(candL - curRect.left, candT - curRect.top);
-            nextLeft = candL;
-            nextTop = candT;
-            if (dist >= 120) break;
-          }
-
-          btn.textContent = RUNAWAY_LABELS[logoutDodgeCount % RUNAWAY_LABELS.length];
-          logoutDodgeCount++;
-          btn.style.left = Math.round(nextLeft) + "px";
-          btn.style.top = Math.round(nextTop) + "px";
-          const tilt = (Math.random() - 0.5) * 14;
-          btn.style.transform = "rotate(" + tilt.toFixed(1) + "deg) scale(1.05)";
-
-          if (showMsg) {
-            const now = Date.now();
-            if (now - lastLogoutToastAt > 1600) {
-              lastLogoutToastAt = now;
-              showToast("Nice try! You're stuck in the Vault 😈");
+            if (confirmBtn) {
+              confirmBtn.disabled = false;
+              confirmBtn.textContent = "Sign Out";
             }
+            if (cancelBtn) cancelBtn.disabled = false;
+            showToast("Sign out failed — please try again");
+            return;
           }
-          return true;
+
+          stopActiveTracking();
+          closePrivateDm();
+          if (typeof closeUserUpdatesModal === "function") closeUserUpdatesModal();
+          clearReplyTarget();
+          state.roomEntered = false;
+          state.session = null;
+          state.authUid = "";
+          state.authReady = false;
+          state.reportsScope = "";
+          state.blockedScope = "";
+          state.userUpdatesUid = "";
+          state.userUpdates = [];
+          state.reports = [];
+          state.activeBannerUpdateId = "";
+          state.lastSyncedXp = null;
+          if (state.reportsRef) { try { state.reportsRef.off(); } catch {} state.reportsRef = null; }
+          if (state.blockedRef) { try { state.blockedRef.off(); } catch {} state.blockedRef = null; }
+          if (state.userUpdatesRef) { try { state.userUpdatesRef.off(); } catch {} state.userUpdatesRef = null; }
+          if (state.activeDmRef) { try { state.activeDmRef.off(); } catch {} state.activeDmRef = null; }
+          detachAllDmMetaListeners();
+
+          try {
+            localStorage.removeItem(STORAGE_KEYS.session);
+            localStorage.removeItem(STORAGE_KEYS.lastChatSentAt);
+            localStorage.removeItem(STORAGE_KEYS.notifiedUserUpdates);
+            localStorage.removeItem(STORAGE_KEYS.appliedUserPatches);
+            localStorage.removeItem(STORAGE_KEYS.notifiedReportStates);
+          } catch {}
+
+          $("logoutModal").classList.add("hidden");
+          const blockedEl = $("blockedOverlay");
+          if (blockedEl) blockedEl.classList.add("hidden");
+          document.body.classList.remove("user-blocked");
+          const bannerEl = $("directUpdateBanner");
+          if (bannerEl) bannerEl.classList.add("hidden");
+          const badgeEl = $("headerNotifyBadge");
+          if (badgeEl) {
+            badgeEl.textContent = "0";
+            badgeEl.classList.add("hidden");
+          }
+          updateUnreadDmBadges();
+          hideWelcomeSplash();
+          resetLoginForm();
+          if (confirmBtn) {
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = "Sign Out";
+          }
+          if (cancelBtn) cancelBtn.disabled = false;
+          updateSessionUI();
+          showToast("Signed out successfully");
         }
 
         function closeDrawer() {
           state.drawerOpen = false;
-          resetLogoutBtnPosition();
           $("customizeDrawer").classList.remove("open");
           $("customizeDrawer").setAttribute("aria-hidden", "true");
           $("drawerBackdrop").classList.remove("open");
@@ -8285,23 +8114,17 @@
         // =====================================================================
         //  Login, Welcome Splash Screen & Active Time Tracking
         // =====================================================================
-        function resetStealthLogin() {
+        function resetLoginForm() {
           const inp = $("loginNameInput");
-          const pw = $("loginPasswordInput");
-          const grp = $("stealthKeyGroup");
           const err = $("loginError");
           if (inp) inp.value = "";
-          if (pw) { pw.value = ""; pw.required = false; }
-          if (grp) { grp.classList.remove("open"); grp.setAttribute("aria-hidden", "true"); }
           if (err) err.classList.add("hidden");
         }
 
-        function showWelcomeSplash(name, role) {
+        function showWelcomeSplash(name) {
           if (state.splashTimer) clearTimeout(state.splashTimer);
           $("welcomeHeadline").textContent = "WELCOME " + String(name || "USER").toUpperCase();
-          $("welcomeSub").textContent = role === "admin"
-            ? "Vault console unlocked."
-            : "Type real Kali commands, clear levels, and earn XP.";
+          $("welcomeSub").textContent = "Type real Kali commands, clear levels, and earn XP.";
           $("welcomeSplash").classList.remove("hidden");
           state.splashTimer = setTimeout(hideWelcomeSplash, 2600);
         }
@@ -8316,11 +8139,10 @@
           const uid = getVerifiedUid() || session.id;
           if (!uid || isCurrentUserBlocked()) return;
           session.id = uid;
-          const safeRole = isCurrentUserAdmin() ? "admin" : "user";
-          session.role = safeRole;
+          session.role = "user";
           const safeName = String(session.name || "Member").trim().slice(0, 40) || "Member";
           const now = Date.now();
-          const xp = sanitizeXpForSync(calcXp(), state.lastSyncedXp, isCurrentUserAdmin());
+          const xp = sanitizeXpForSync(calcXp(), state.lastSyncedXp);
           state.lastSyncedXp = xp;
           const rank = getRankByXp(xp);
           const streak = sanitizeStreak(touchStreak());
@@ -8331,11 +8153,11 @@
               const snap = await ref.once("value");
               if (snap.exists()) {
                 const exXp = Number((snap.val() || {}).xp) || 0;
-                const validatedXp = sanitizeXpForSync(xp, exXp, isCurrentUserAdmin());
+                const validatedXp = sanitizeXpForSync(xp, exXp);
                 state.lastSyncedXp = validatedXp;
                 await ref.update({
                   name: safeName,
-                  role: safeRole,
+                  role: "user",
                   chatColor: chatColor,
                   completedCount: Math.max(0, Math.min(ALL_LEVELS.length, state.completed.size)),
                   xp: validatedXp,
@@ -8347,7 +8169,7 @@
                 await ref.set({
                   id: uid,
                   name: safeName,
-                  role: safeRole,
+                  role: "user",
                   chatColor: chatColor,
                   joinDate: firebase.database.ServerValue.TIMESTAMP,
                   activeSeconds: 0,
@@ -8367,7 +8189,7 @@
             local[uid] = {
               id: uid,
               name: safeName,
-              role: safeRole,
+              role: "user",
               chatColor: chatColor,
               joinDate: ex ? ex.joinDate : now,
               activeSeconds: ex ? ex.activeSeconds || 0 : 0,
@@ -8390,45 +8212,47 @@
           document.body.classList.toggle("auth-locked", gateOpen || !s);
           if (gateOpen) {
             $("loginModal").classList.add("hidden");
-            $("adminControlPanel").classList.add("hidden");
-            $("adminReportsPanel").classList.add("hidden");
-            $("adminDmMonitorPanel").classList.add("hidden");
+            const rpc = $("roomProfileCard");
+            if (rpc) rpc.classList.add("hidden");
+            const dss = $("drawerSessionSection");
+            if (dss) dss.classList.add("hidden");
             updateInstallUI();
             return;
           }
           if (!s) {
-            $("adminControlPanel").classList.add("hidden");
-            $("adminReportsPanel").classList.add("hidden");
-            $("adminDmMonitorPanel").classList.add("hidden");
+            const rpc = $("roomProfileCard");
+            if (rpc) rpc.classList.add("hidden");
+            const dss = $("drawerSessionSection");
+            if (dss) dss.classList.add("hidden");
             $("loginModal").classList.remove("hidden");
             $("loginNameInput").focus();
             return;
           }
+          s.role = "user";
           $("loginModal").classList.add("hidden");
+          const initials = getInitials(s.name);
           $("profileName").textContent = s.name;
-          $("profileAvatar").textContent = getInitials(s.name);
-          const isAdmin = isCurrentUserAdmin();
-          const roleParts = [isAdmin ? "Admin · Full access" : "Member"];
-          if (!isAdmin && s.badge) roleParts.push(s.badge);
-          if (!isAdmin && s.memberStatus) roleParts.push(s.memberStatus);
-          $("profileRole").textContent = roleParts.join(" · ");
-          $("adminControlPanel").classList.toggle("hidden", !isAdmin);
-          $("adminReportsPanel").classList.toggle("hidden", !isAdmin);
-          $("adminDmMonitorPanel").classList.toggle("hidden", !isAdmin);
-          const uidHintEl = $("adminAuthUidText");
-          if (uidHintEl && isAdmin) uidHintEl.textContent = getVerifiedUid() || "Not authenticated";
-          $("networkSubtitle").textContent = isAdmin ? "Monitor members, reports, active time & private chats" : "Members directory & anonymous color chat";
-          $("directoryDesc").textContent = isAdmin ? "Active time, manage users & tap to open a private chat" : "Tap any member to start a private 1-on-1 chat";
+          $("profileAvatar").textContent = initials;
+          const roleLabel = "Member";
+          $("profileRole").textContent = roleLabel;
+          const dss = $("drawerSessionSection");
+          if (dss) dss.classList.remove("hidden");
+          const rpc = $("roomProfileCard");
+          if (rpc) rpc.classList.remove("hidden");
+          const rpa = $("roomProfileAvatar");
+          if (rpa) rpa.textContent = initials;
+          const rpn = $("roomProfileName");
+          if (rpn) rpn.textContent = s.name;
+          const rpr = $("roomProfileRole");
+          if (rpr) rpr.textContent = roleLabel;
+          $("networkSubtitle").textContent = "Members directory & anonymous color chat";
+          $("directoryDesc").textContent = "Tap any member to start a private 1-on-1 chat";
           syncReportsSubscription();
           syncBlockedSubscription();
-          syncAdminStatsSubscription();
-          syncAdminDmSubscription();
           syncUserUpdatesSubscription();
+          syncDmMetaSubscriptions();
           renderNetwork();
-          renderAdminReports();
           checkUserReportStatusNotifications(state.reports);
-          markPendingReportsSeenIfVisible();
-          renderAdminDmMonitor();
           renderUserUpdatesUI();
           enforceBlockedState();
           renderDiscussion(false);
@@ -8456,10 +8280,10 @@
           const uid = getVerifiedUid();
           if (!uid) return;
           const streak = sanitizeStreak(getStreakCount());
-          const xp = sanitizeXpForSync(calcXp(), state.lastSyncedXp, isCurrentUserAdmin());
+          const xp = sanitizeXpForSync(calcXp(), state.lastSyncedXp);
           state.lastSyncedXp = xp;
           const completedCount = Math.max(0, Math.min(ALL_LEVELS.length, state.completed.size));
-          const safeRole = isCurrentUserAdmin() ? "admin" : "user";
+          const safeRole = "user";
           if (state.firebaseReady && state.db) {
             try {
               state.db.ref("members/" + uid).update({
@@ -8495,13 +8319,8 @@
           const text = state.headline.text || DEFAULT_HEADLINE;
           setHeadlineTickerText(text);
           $("headlineBannerMeta").textContent = state.headline.updatedAt
-            ? (state.headline.updatedBy ? state.headline.updatedBy + " · " : "") + formatRelative(state.headline.updatedAt)
+            ? formatRelative(state.headline.updatedAt)
             : "";
-          const inp = $("headlineInput");
-          if (inp && document.activeElement !== inp && state.session && state.session.role === "admin") {
-            inp.value = text === DEFAULT_HEADLINE && !state.headline.updatedAt ? "" : text;
-            $("headlineCharCount").textContent = inp.value.length + " / 220 characters";
-          }
         }
 
         function renderDashboard() {
@@ -8671,33 +8490,42 @@
         }
 
         function renderNetwork() {
-          const isAdmin = Boolean(state.session && state.session.role === "admin");
-          const myId = state.session ? state.session.id : "";
-          // Hide Admin accounts everywhere in the Members directory
-          const list = Object.keys(state.members).map((k) => {
+          const myId = getVerifiedUid() || (state.session ? state.session.id : "");
+          const byName = new Map();
+          Object.keys(state.members || {}).forEach((k) => {
             const m = state.members[k] || {};
-            return {
+            const rawName = String(m.name || "").trim();
+            if (!rawName) return;
+            const entry = {
               id: m.id || k,
-              name: m.name || "Member",
-              role: m.role === "admin" ? "admin" : "user",
-              joinDate: m.joinDate || null,
-              activeSeconds: Number(m.activeSeconds) || 0,
-              completedCount: Number(m.completedCount) || 0,
-              xp: Number(m.xp) || 0,
-              streak: Number(m.streak && typeof m.streak === "object" ? m.streak.count : m.streak) || 0,
-              badge: m.badge ? String(m.badge) : "",
-              memberStatus: m.memberStatus ? String(m.memberStatus) : "",
-              lastSeen: m.lastSeen || null
+              name: rawName,
+              joinDate: Number(m.joinDate) || 0,
+              lastSeen: Number(m.lastSeen) || 0,
+              unreadCount: Number(state.dmUnreadByPartner && state.dmUnreadByPartner[m.id || k]) || 0
             };
-          }).filter((m) => m.role !== "admin");
+            const nameKey = rawName.toLowerCase();
+            const existing = byName.get(nameKey);
+            if (!existing) {
+              byName.set(nameKey, entry);
+            } else {
+              const entryActivity = entry.lastSeen || entry.joinDate || 0;
+              const existingActivity = existing.lastSeen || existing.joinDate || 0;
+              const entryIsSelf = myId && entry.id === myId;
+              const existingIsSelf = myId && existing.id === myId;
+              const combinedUnread = (existing.unreadCount || 0) + (entry.unreadCount || 0);
+              const pickEntry = entryIsSelf && !existingIsSelf
+                ? true
+                : existingIsSelf && !entryIsSelf
+                ? false
+                : entryActivity > existingActivity;
+              const winner = pickEntry ? entry : existing;
+              winner.unreadCount = combinedUnread;
+              byName.set(nameKey, winner);
+            }
+          });
 
-          list.sort((a, b) => (isAdmin ? b.activeSeconds - a.activeSeconds : a.name.localeCompare(b.name)));
-
-          if (isAdmin) {
-            $("statTotalMembers").textContent = String(list.length);
-            $("statTotalTime").textContent = formatDuration(list.reduce((s, m) => s + m.activeSeconds, 0));
-            $("statTotalCleared").textContent = String(list.reduce((s, m) => s + m.completedCount, 0));
-          }
+          const list = Array.from(byName.values());
+          list.sort((a, b) => a.name.localeCompare(b.name));
 
           const q = ($("memberSearchInput").value || "").trim().toLowerCase();
           const filtered = q ? list.filter((m) => m.name.toLowerCase().includes(q)) : list;
@@ -8707,33 +8535,34 @@
             ? filtered.map((m) => {
                 const isSelf = myId && myId === m.id;
                 const you = isSelf ? " (You)" : "";
-                const joinedStr = m.joinDate ? "Joined " + formatRelative(m.joinDate) : "Member";
+                const metaLabel = m.joinDate > 0 ? "Joined " + formatRelative(m.joinDate) : "Member";
                 const dmAttr = isSelf ? "" : ' data-dm-user="' + esc(m.id) + '" data-dm-name="' + esc(m.name) + '" role="button" tabindex="0"';
                 const rowCls = isSelf ? "member-row" : "member-row dm-clickable ripple-host";
-                const streakBadge = '<span class="member-streak-badge" title="' + (m.streak || 0) + ' day streak">🔥 ' + (m.streak || 0) + 'd</span>';
-                const customBadge = m.badge ? '<span class="member-custom-badge">' + esc(m.badge) + '</span>' : "";
-                if (!isAdmin) {
-                  const dmPill = isSelf ? "" : '<span class="member-dm-pill">Chat</span>';
-                  return (
-                    '<div class="' + rowCls + '"' + dmAttr + '><div class="member-left"><div class="avatar">' + esc(getInitials(m.name)) + '</div><div style="min-width:0;"><div class="member-name-line"><span class="member-name">' + esc(m.name) + you + '</span>' + streakBadge + customBadge + '</div><div class="member-meta">' + esc(joinedStr) + "</div></div></div>" + dmPill + "</div>"
-                  );
-                }
-                const meta = joinedStr + " · " + m.completedCount + "/40 cleared" + (m.xp ? " · " + m.xp + " XP" : "") + (m.lastSeen ? " · " + formatRelative(m.lastSeen) : "");
-                const statusPill = m.memberStatus ? '<span class="member-status-pill">' + esc(m.memberStatus) + '</span>' : "";
-                const blocked = isUserBlocked(m.id);
-                const blockedBadge = blocked ? '<span class="member-blocked-badge">Blocked</span>' : "";
-                const updateBtn = isSelf ? "" : '<button type="button" class="member-update-btn" data-open-user-update="' + esc(m.id) + '" data-update-name="' + esc(m.name) + '" aria-label="Send update to ' + esc(m.name) + '">Update</button>';
-                const blockBtn = isSelf ? "" : '<button type="button" class="member-block-btn' + (blocked ? ' is-blocked' : '') + '" data-toggle-block="' + esc(m.id) + '" data-block-name="' + esc(m.name) + '" aria-label="' + (blocked ? 'Unblock ' : 'Block ') + esc(m.name) + '">' + (blocked ? 'Unblock' : 'Block') + '</button>';
-                const delBtn = isSelf ? "" : '<button type="button" class="member-del-btn" data-delete-member="' + esc(m.id) + '" data-delete-member-name="' + esc(m.name) + '" aria-label="Delete ' + esc(m.name) + '">Delete</button>';
+                const hasUnread = !isSelf && m.unreadCount > 0;
+                const dmPill = isSelf
+                  ? ""
+                  : '<span class="member-dm-pill' + (hasUnread ? ' has-unread' : '') + '">' +
+                      (hasUnread ? '<span class="dm-unread-dot" aria-label="Unread message"></span>' : '') +
+                      '<span>Chat</span>' +
+                    '</span>';
                 return (
-                  '<div class="' + rowCls + '"' + dmAttr + '><div class="member-left"><div class="avatar">' + esc(getInitials(m.name)) + '</div><div style="min-width:0;"><div class="member-name-line"><span class="member-name">' + esc(m.name) + you + '</span>' + streakBadge + customBadge + statusPill + blockedBadge + '</div><div class="member-meta">' + esc(meta) + '</div></div></div><div class="member-admin-actions"><div class="member-time"><div class="member-time-val">' + esc(formatDuration(m.activeSeconds)) + '</div><div class="member-time-lbl">active time</div></div>' + updateBtn + blockBtn + delBtn + '</div></div>'
+                  '<div class="' + rowCls + '"' + dmAttr + '>' +
+                    '<div class="member-left">' +
+                      '<div class="avatar">' + esc(getInitials(m.name)) + '</div>' +
+                      '<div style="min-width:0;">' +
+                        '<div class="member-name-line"><span class="member-name">' + esc(m.name) + you + '</span></div>' +
+                        '<div class="member-meta">' + esc(metaLabel) + '</div>' +
+                      '</div>' +
+                    '</div>' +
+                    dmPill +
+                  '</div>'
                 );
               }).join("")
             : '<div class="helper-text" style="padding:14px 0;">No members found yet.</div>';
         }
 
         // =====================================================================
-        //  Admin Block / Unblock User & Real-Time Enforcement
+        //  Blocked Account Check (Passive Read-Only Enforcement)
         // =====================================================================
         function isUserBlocked(uid) {
           if (!uid || !state.blockedUsers || typeof state.blockedUsers !== "object") return false;
@@ -8742,14 +8571,12 @@
         }
 
         function isCurrentUserBlocked() {
-          if (isCurrentUserAdmin()) return false;
           const uid = getVerifiedUid();
           const devId = typeof getOrCreateInstallId === "function" ? getOrCreateInstallId() : "";
           return (uid && isUserBlocked(uid)) || (devId && isUserBlocked(devId));
         }
 
         function getCurrentBlockRecord() {
-          if (isCurrentUserAdmin()) return null;
           const uid = getVerifiedUid();
           const devId = typeof getOrCreateInstallId === "function" ? getOrCreateInstallId() : "";
           if (uid && isUserBlocked(uid)) return state.blockedUsers[uid];
@@ -8770,7 +8597,6 @@
             closeFlexCardModal();
             closePrivateDm();
             closeReportModal();
-            closeUserUpdateModal();
             closeUserUpdatesModal();
             hideDirectUpdateBanner();
             const rec = getCurrentBlockRecord();
@@ -8778,63 +8604,14 @@
             if (metaEl) {
               const parts = [];
               if (rec && rec.reason) parts.push("Reason: " + rec.reason);
-              if (rec && rec.blockedAt) parts.push("Blocked " + formatRelative(rec.blockedAt));
+              if (rec && rec.blockedAt) parts.push("Restricted " + formatRelative(rec.blockedAt));
               metaEl.textContent = parts.join(" · ");
             }
           }
         }
 
-        async function toggleBlockUser(uid, name, reason) {
-          if (!uid || !isCurrentUserAdmin()) return;
-          if (state.session && uid === state.session.id) {
-            showToast("Cannot block the active Admin account");
-            return;
-          }
-          const displayName = name || "User";
-          const currentlyBlocked = isUserBlocked(uid);
-          if (state.firebaseReady && state.db) {
-            try {
-              if (currentlyBlocked) {
-                await state.db.ref("blockedUsers/" + uid).remove();
-                showToast(displayName + " unblocked");
-              } else {
-                await state.db.ref("blockedUsers/" + uid).set({
-                  blocked: true,
-                  userName: displayName,
-                  blockedAt: firebase.database.ServerValue.TIMESTAMP,
-                  blockedBy: state.session ? state.session.name : "Admin",
-                  reason: reason || "Blocked by Admin"
-                });
-                showToast(displayName + " blocked");
-              }
-            } catch {
-              showToast("Failed to update block status (check DB rules)");
-            }
-          } else {
-            const local = loadJSON(STORAGE_KEYS.localBlockedUsers, {});
-            if (currentlyBlocked) {
-              delete local[uid];
-              showToast(displayName + " unblocked");
-            } else {
-              local[uid] = {
-                blocked: true,
-                userName: displayName,
-                blockedAt: Date.now(),
-                blockedBy: state.session ? state.session.name : "Admin",
-                reason: reason || "Blocked by Admin"
-              };
-              showToast(displayName + " blocked");
-            }
-            saveJSON(STORAGE_KEYS.localBlockedUsers, local);
-            state.blockedUsers = local;
-            enforceBlockedState();
-            renderNetwork();
-            renderAdminReports();
-          }
-        }
-
         // =====================================================================
-        //  Admin Individual User Update & Real-Time Direct Notifications
+        //  Real-Time Direct Notifications & Account Updates
         // =====================================================================
         function normalizeUserUpdatesMap(map) {
           if (!map || typeof map !== "object") return [];
@@ -8842,11 +8619,11 @@
             const u = map[k] || {};
             return {
               id: k,
-              title: String(u.title || "Update from Admin"),
+              title: String(u.title || "Account Update"),
               message: String(u.message || ""),
               timestamp: Number(u.timestamp) || 0,
               read: u.read === true,
-              sentBy: String(u.sentBy || "Admin"),
+              sentBy: String(u.sentBy || "Kali Vault"),
               profilePatch: u.profilePatch && typeof u.profilePatch === "object" ? u.profilePatch : null
             };
           }).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
@@ -8932,13 +8709,13 @@
           }
 
           if (changedSession) {
+            state.session.role = "user";
             saveJSON(STORAGE_KEYS.session, state.session);
-            const isAdmin = state.session.role === "admin";
-            const roleParts = [isAdmin ? "Admin · Full access" : "Member"];
-            if (!isAdmin && state.session.badge) roleParts.push(state.session.badge);
-            if (!isAdmin && state.session.memberStatus) roleParts.push(state.session.memberStatus);
+            const roleLabel = "Member";
             const roleEl = $("profileRole");
-            if (roleEl) roleEl.textContent = roleParts.join(" · ");
+            if (roleEl) roleEl.textContent = roleLabel;
+            const roomRoleEl = $("roomProfileRole");
+            if (roomRoleEl) roomRoleEl.textContent = roleLabel;
           }
           if (changedDash) {
             renderDashboard();
@@ -8959,7 +8736,7 @@
               notifiedDirty = true;
               const toastText = u.message ? (u.title + ": " + u.message.slice(0, 72)) : u.title;
               showToast(toastText);
-              triggerHeadlineNotification(u.message || u.title, u.title || "Update from Admin");
+              triggerHeadlineNotification(u.message || u.title, u.title || "Account Update");
             }
           }
           if (notifiedDirty) saveJSON(STORAGE_KEYS.notifiedUserUpdates, notifiedMap);
@@ -8991,8 +8768,8 @@
           const banner = $("directUpdateBanner");
           if (!banner || !item || isCurrentUserBlocked()) return;
           state.activeBannerUpdateId = item.id;
-          $("directBannerTitle").textContent = item.title || "Update from Admin";
-          $("directBannerMsg").textContent = item.message || "Your account profile has been updated by the Admin.";
+          $("directBannerTitle").textContent = item.title || "Account Update";
+          $("directBannerMsg").textContent = item.message || "Your account profile has been updated.";
           banner.classList.remove("hidden");
         }
 
@@ -9030,7 +8807,7 @@
           if (markAllBtn) markAllBtn.classList.toggle("hidden", unreadItems.length === 0);
           if (!listEl) return;
           if (!list.length) {
-            listEl.innerHTML = '<div class="helper-text" style="padding:14px 4px; text-align:center;">No personal updates from the Admin yet.</div>';
+            listEl.innerHTML = '<div class="helper-text" style="padding:14px 4px; text-align:center;">No personal updates yet.</div>';
             return;
           }
           listEl.innerHTML = list.map((u) => {
@@ -9045,7 +8822,7 @@
                 (u.message ? '<div class="inbox-item-msg">' + esc(u.message) + '</div>' : '') +
                 (patchHtml ? '<div class="inbox-item-patch">' + patchHtml + '</div>' : '') +
                 '<div class="inbox-item-foot">' +
-                  '<span>From ' + esc(u.sentBy || "Admin") + ' · ' + esc(timeStr) + '</span>' +
+                  '<span>From ' + esc(u.sentBy || "Kali Vault") + ' · ' + esc(timeStr) + '</span>' +
                   (u.read ? '' : '<button type="button" class="btn btn-primary btn-sm ripple-host" data-mark-update-read="' + esc(u.id) + '" style="min-height:26px; padding:0 10px; font-size:11px;">Mark as Read</button>') +
                 '</div>' +
               '</div>'
@@ -9122,133 +8899,8 @@
           }
         }
 
-        function openUserUpdateModal(uid, name) {
-          if (!uid || !isCurrentUserAdmin()) return;
-          const member = (state.members && state.members[uid]) || {};
-          const displayName = name || member.name || "Member";
-          state.pendingUpdateTarget = { id: uid, name: displayName };
-          $("userUpdateRecipientPill").textContent = "To: " + displayName + " (" + uid.slice(0, 12) + ")";
-          $("userUpdateTitleInput").value = "Update from Admin";
-          $("userUpdateMessageInput").value = "";
-          $("userUpdateStatusInput").value = "";
-          $("userUpdateBadgeInput").value = "";
-          const curXp = Number(member.xp);
-          const curStreak = Number(member.streak && typeof member.streak === "object" ? member.streak.count : member.streak);
-          $("userUpdateXpInput").value = "";
-          $("userUpdateXpInput").placeholder = Number.isFinite(curXp) && curXp >= 0 ? ("Current: " + curXp) : "Keep current";
-          $("userUpdateStreakInput").value = "";
-          $("userUpdateStreakInput").placeholder = Number.isFinite(curStreak) && curStreak >= 0 ? ("Current: " + curStreak + "d") : "Keep current";
-          $("userUpdateError").classList.add("hidden");
-          $("userUpdateModal").classList.remove("hidden");
-          $("userUpdateMessageInput").focus();
-        }
-
-        function closeUserUpdateModal() {
-          state.pendingUpdateTarget = null;
-          $("userUpdateModal").classList.add("hidden");
-        }
-
-        async function submitUserUpdateForm(e) {
-          e.preventDefault();
-          if (!isCurrentUserAdmin()) return;
-          const target = state.pendingUpdateTarget;
-          if (!target || !target.id) return;
-
-          const title = ($("userUpdateTitleInput").value || "").trim() || "Update from Admin";
-          const message = ($("userUpdateMessageInput").value || "").trim();
-          const memberStatus = ($("userUpdateStatusInput").value || "").trim();
-          const badge = ($("userUpdateBadgeInput").value || "").trim();
-          const xpRaw = ($("userUpdateXpInput").value || "").trim();
-          const streakRaw = ($("userUpdateStreakInput").value || "").trim();
-          const errEl = $("userUpdateError");
-
-          const profilePatch = {};
-          const memberPatch = {};
-          if (memberStatus) {
-            profilePatch.memberStatus = memberStatus;
-            memberPatch.memberStatus = memberStatus;
-          }
-          if (badge) {
-            profilePatch.badge = badge;
-            memberPatch.badge = badge;
-          }
-          if (xpRaw !== "") {
-            const xpVal = Math.max(0, Math.floor(Number(xpRaw)));
-            if (!Number.isFinite(xpVal)) {
-              errEl.textContent = "Please enter a valid XP number.";
-              errEl.classList.remove("hidden");
-              return;
-            }
-            profilePatch.xp = xpVal;
-            memberPatch.xp = xpVal;
-            memberPatch.rank = getRankByXp(xpVal);
-          }
-          if (streakRaw !== "") {
-            const stVal = Math.max(0, Math.floor(Number(streakRaw)));
-            if (!Number.isFinite(stVal)) {
-              errEl.textContent = "Please enter a valid streak number.";
-              errEl.classList.remove("hidden");
-              return;
-            }
-            profilePatch.streak = stVal;
-            memberPatch.streak = stVal;
-          }
-
-          const hasProfilePatch = Object.keys(profilePatch).length > 0;
-          if (!message && !hasProfilePatch) {
-            errEl.textContent = "Enter a message or pick at least one profile update to send.";
-            errEl.classList.remove("hidden");
-            return;
-          }
-          errEl.classList.add("hidden");
-
-          const finalMsg = message || "Your profile has been updated by the Admin.";
-          const payload = {
-            title: title.slice(0, 80),
-            message: finalMsg.slice(0, 400),
-            read: false,
-            sentBy: state.session ? state.session.name : "Admin"
-          };
-          if (hasProfilePatch) payload.profilePatch = profilePatch;
-
-          if (state.firebaseReady && state.db) {
-            try {
-              payload.timestamp = firebase.database.ServerValue.TIMESTAMP;
-              await state.db.ref("userUpdates/" + target.id).push(payload);
-              if (hasProfilePatch) {
-                await state.db.ref("members/" + target.id).update(memberPatch);
-              }
-              closeUserUpdateModal();
-              showToast("Update sent to " + target.name);
-            } catch {
-              showToast("Failed to send update (check DB rules)");
-            }
-          } else {
-            const all = loadJSON(STORAGE_KEYS.localUserUpdates, {});
-            if (!all[target.id] || typeof all[target.id] !== "object") all[target.id] = {};
-            const id = "upd_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-            all[target.id][id] = Object.assign({}, payload, { timestamp: Date.now() });
-            saveJSON(STORAGE_KEYS.localUserUpdates, all);
-            if (hasProfilePatch) {
-              const localMembers = loadJSON(STORAGE_KEYS.localMembers, {});
-              if (!localMembers[target.id]) localMembers[target.id] = { id: target.id, name: target.name, role: "user" };
-              Object.assign(localMembers[target.id], memberPatch);
-              saveJSON(STORAGE_KEYS.localMembers, localMembers);
-              state.members = localMembers;
-              renderNetwork();
-            }
-            if (target.id === getCurrentUpdateUserId()) {
-              state.userUpdates = normalizeUserUpdatesMap(all[target.id]);
-              handleIncomingUserUpdates(state.userUpdates);
-              renderUserUpdatesUI();
-            }
-            closeUserUpdateModal();
-            showToast("Update sent to " + target.name);
-          }
-        }
-
         // =====================================================================
-        //  User Reports & Real-Time Admin Reports Inbox
+        //  User Reports (Submit & Real-Time Status Notifications)
         // =====================================================================
         function getReportUserId() {
           return getVerifiedUid() || (typeof getOrCreateInstallId === "function" ? getOrCreateInstallId() : "");
@@ -9278,26 +8930,11 @@
             const r = reports[i];
             if (!r || !r.id || r.userId !== myId) continue;
             if (r.status === "pending") {
-              notifyReportStateOnce(
-                r.id,
-                "pending",
-                "Your report has been sent to the Admin.",
-                "Report Sent"
-              );
+              notifyReportStateOnce(r.id, "pending", "Your report has been submitted.", "Report Sent");
             } else if (r.status === "seen") {
-              notifyReportStateOnce(
-                r.id,
-                "seen",
-                "Admin has received and opened your report.",
-                "Report Opened"
-              );
+              notifyReportStateOnce(r.id, "seen", "Your report has been received and opened.", "Report Opened");
             } else if (r.status === "resolved") {
-              notifyReportStateOnce(
-                r.id,
-                "resolved",
-                "Your report has been resolved by the Admin.",
-                "Report Resolved"
-              );
+              notifyReportStateOnce(r.id, "resolved", "Your report has been resolved.", "Report Resolved");
             }
           }
         }
@@ -9322,96 +8959,9 @@
           }).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
         }
 
-        function isAdminReportsPanelVisible() {
-          if (!isCurrentUserAdmin()) return false;
-          if (state.activeTab !== "network" || state.networkSubTab !== "members") return false;
-          const panel = $("adminReportsPanel");
-          return Boolean(panel && !panel.classList.contains("hidden"));
-        }
-
-        async function markReportSeenById(id, silent) {
-          if (!id || !isCurrentUserAdmin()) return;
-          const now = Date.now();
-          if (state.firebaseReady && state.db) {
-            try {
-              await state.db.ref("reports/" + id).update({ status: "seen", seenAt: now });
-              if (!silent) showToast("Report marked as seen");
-            } catch {
-              if (!silent) showToast("Failed to update report");
-            }
-          } else {
-            const local = loadJSON(STORAGE_KEYS.localReports, {});
-            if (local[id] && local[id].status !== "resolved" && local[id].status !== "seen") {
-              local[id].status = "seen";
-              local[id].seenAt = now;
-              saveJSON(STORAGE_KEYS.localReports, local);
-              state.reports = normalizeReportsMap(local);
-              renderAdminReports();
-              checkUserReportStatusNotifications(state.reports);
-              if (!silent) showToast("Report marked as seen");
-            }
-          }
-        }
-
-        function markPendingReportsSeenIfVisible() {
-          if (!isAdminReportsPanelVisible()) return;
-          const reports = Array.isArray(state.reports) ? state.reports : [];
-          for (let i = 0; i < reports.length; i++) {
-            const r = reports[i];
-            if (r && r.id && r.status === "pending") {
-              markReportSeenById(r.id, true);
-            }
-          }
-        }
-
-        function renderAdminReports() {
-          const listEl = $("adminReportsList");
-          const badgeEl = $("adminReportCountBadge");
-          if (!listEl || !badgeEl) return;
-          const reports = Array.isArray(state.reports) ? state.reports : [];
-          const pendingCount = reports.filter((r) => r.status === "pending").length;
-          const openCount = reports.filter((r) => r.status !== "resolved").length;
-          badgeEl.textContent = pendingCount > 0 ? (pendingCount + " new · " + openCount + " open") : (openCount + " open");
-          if (!reports.length) {
-            listEl.innerHTML = '<div class="helper-text" style="padding:10px 0;">No reports submitted yet.</div>';
-            return;
-          }
-          listEl.innerHTML = reports.map((r) => {
-            const isRes = r.status === "resolved";
-            const isSeen = r.status === "seen";
-            const statusLabel = isRes ? "Resolved" : (isSeen ? "Seen" : "Pending");
-            const cardCls = "report-card" + (isRes ? " resolved" : (isSeen ? " seen" : ""));
-            const timeStr = r.timestamp ? formatRelative(r.timestamp) : "just now";
-            const canBlock = r.userId && (!state.session || r.userId !== state.session.id);
-            const blocked = canBlock && isUserBlocked(r.userId);
-            const blockedBadge = blocked ? ' <span class="member-blocked-badge">Blocked</span>' : "";
-            const updateBtn = canBlock ? '<button type="button" class="member-update-btn" data-open-user-update="' + esc(r.userId) + '" data-update-name="' + esc(r.userName) + '">Update</button>' : '';
-            const blockBtn = canBlock ? '<button type="button" class="member-block-btn' + (blocked ? ' is-blocked' : '') + '" data-toggle-block="' + esc(r.userId) + '" data-block-name="' + esc(r.userName) + '">' + (blocked ? 'Unblock' : 'Block') + '</button>' : '';
-            return (
-              '<div class="' + cardCls + '" data-open-report="' + esc(r.id) + '">' +
-                '<div class="report-card-top">' +
-                  '<span class="report-reason-badge">' + esc(r.reason) + '</span>' +
-                  '<span class="report-status-tag">' + statusLabel + '</span>' +
-                '</div>' +
-                '<div class="report-message">' + esc(r.message) + '</div>' +
-                '<div class="report-card-foot">' +
-                  '<span class="report-meta">From <strong>' + esc(r.userName) + '</strong>' + blockedBadge + ' · ' + esc(timeStr) + '</span>' +
-                  '<div class="report-actions">' +
-                    (r.status === "pending" ? '<button type="button" class="btn btn-secondary btn-sm ripple-host" data-seen-report="' + esc(r.id) + '">Mark Seen</button>' : '') +
-                    (isRes ? '' : '<button type="button" class="btn btn-secondary btn-sm ripple-host" data-resolve-report="' + esc(r.id) + '">Resolve</button>') +
-                    updateBtn +
-                    blockBtn +
-                    '<button type="button" class="member-del-btn" data-delete-report="' + esc(r.id) + '">Delete</button>' +
-                  '</div>' +
-                '</div>' +
-              '</div>'
-            );
-          }).join("");
-        }
-
         function openReportModal() {
           if (isCurrentUserBlocked()) {
-            showToast("Access restricted — your account is blocked.");
+            showToast("Access restricted — your account is restricted.");
             return;
           }
           $("reportReasonInput").value = "Bug / Issue";
@@ -9428,7 +8978,7 @@
         async function submitReportForm(e) {
           e.preventDefault();
           if (isCurrentUserBlocked()) {
-            showToast("Access restricted — your account is blocked.");
+            showToast("Access restricted — your account is restricted.");
             closeReportModal();
             return;
           }
@@ -9464,130 +9014,14 @@
             local[savedId] = Object.assign({}, payload, { timestamp: Date.now() });
             saveJSON(STORAGE_KEYS.localReports, local);
             state.reports = normalizeReportsMap(local);
-            renderAdminReports();
           }
           closeReportModal();
           if (savedId) {
-            notifyReportStateOnce(savedId, "pending", "Your report has been sent to the Admin.", "Report Sent");
+            notifyReportStateOnce(savedId, "pending", "Your report has been submitted.", "Report Sent");
           } else {
-            showToast("Your report has been sent to the Admin.");
-            triggerHeadlineNotification("Your report has been sent to the Admin.", "Report Sent");
+            showToast("Your report has been submitted.");
+            triggerHeadlineNotification("Your report has been submitted.", "Report Sent");
           }
-        }
-
-        async function resolveReportById(id) {
-          if (!id || !isCurrentUserAdmin()) return;
-          const now = Date.now();
-          if (state.firebaseReady && state.db) {
-            try {
-              await state.db.ref("reports/" + id).update({ status: "resolved", resolvedAt: now });
-              showToast("Report marked resolved");
-            } catch {
-              showToast("Failed to update report");
-            }
-          } else {
-            const local = loadJSON(STORAGE_KEYS.localReports, {});
-            if (local[id]) {
-              local[id].status = "resolved";
-              local[id].resolvedAt = now;
-              saveJSON(STORAGE_KEYS.localReports, local);
-              state.reports = normalizeReportsMap(local);
-              renderAdminReports();
-              checkUserReportStatusNotifications(state.reports);
-              showToast("Report marked resolved");
-            }
-          }
-        }
-
-        async function deleteReportById(id) {
-          if (!id || !isCurrentUserAdmin()) return;
-          if (state.firebaseReady && state.db) {
-            try {
-              await state.db.ref("reports/" + id).remove();
-              showToast("Report deleted");
-            } catch {
-              showToast("Failed to delete report");
-            }
-          } else {
-            const local = loadJSON(STORAGE_KEYS.localReports, {});
-            delete local[id];
-            saveJSON(STORAGE_KEYS.localReports, local);
-            state.reports = normalizeReportsMap(local);
-            renderAdminReports();
-            showToast("Report deleted");
-          }
-        }
-
-        function openDeleteMemberModal(uid, name) {
-          if (!uid || !isCurrentUserAdmin()) return;
-          state.pendingDeleteMember = { id: uid, name: name || "Member" };
-          $("deleteMemberModalText").textContent = 'Permanently delete "' + state.pendingDeleteMember.name + '" from the Vault directory?';
-          $("deleteMemberModal").classList.remove("hidden");
-        }
-
-        async function confirmDeleteMember() {
-          const target = state.pendingDeleteMember;
-          state.pendingDeleteMember = null;
-          $("deleteMemberModal").classList.add("hidden");
-          if (!target || !target.id || !isCurrentUserAdmin()) return;
-          if (state.firebaseReady && state.db) {
-            try {
-              await state.db.ref("members/" + target.id).remove();
-              showToast(target.name + " deleted");
-            } catch {
-              showToast("Could not delete member");
-            }
-          } else {
-            const local = loadJSON(STORAGE_KEYS.localMembers, {});
-            delete local[target.id];
-            saveJSON(STORAGE_KEYS.localMembers, local);
-            state.members = local;
-            renderNetwork();
-            showToast(target.name + " deleted");
-          }
-        }
-
-        async function confirmResetDatabase() {
-          $("resetDbModal").classList.add("hidden");
-          if (!isCurrentUserAdmin()) return;
-          if (state.firebaseReady && state.db) {
-            try {
-              await Promise.all([
-                state.db.ref("members").remove(),
-                state.db.ref("blockedUsers").remove(),
-                state.db.ref("userUpdates").remove(),
-                state.db.ref("reports").remove(),
-                state.db.ref("installs").remove(),
-                state.db.ref("stats/totalInstalls").set(0)
-              ]);
-            } catch {
-              showToast("Failed to clear database (check DB rules)");
-              return;
-            }
-          }
-          try {
-            localStorage.removeItem(STORAGE_KEYS.localMembers);
-            localStorage.removeItem(STORAGE_KEYS.localBlockedUsers);
-            localStorage.removeItem(STORAGE_KEYS.localUserUpdates);
-            localStorage.removeItem(STORAGE_KEYS.notifiedUserUpdates);
-            localStorage.removeItem(STORAGE_KEYS.appliedUserPatches);
-            localStorage.removeItem(STORAGE_KEYS.localReports);
-            localStorage.removeItem(STORAGE_KEYS.localInstalls);
-            localStorage.removeItem(STORAGE_KEYS.installCounted);
-          } catch {}
-          state.members = {};
-          state.blockedUsers = {};
-          state.userUpdates = [];
-          state.reports = [];
-          state.installsFromStat = 0;
-          state.installsFromNode = 0;
-          state.totalInstalls = 0;
-          enforceBlockedState();
-          renderUserUpdatesUI();
-          renderNetwork();
-          renderAdminReports();
-          renderTotalInstalls();
-          showToast("Database cleared & counters reset to 0");
         }
 
         // =====================================================================
@@ -9726,7 +9160,7 @@
               id: key,
               senderId: senderId,
               name: String(m.name || "Member"),
-              role: m.role === "admin" ? "admin" : "user",
+              role: "user",
               color: resolvedColor,
               replyTo: replyTo,
               text: String(m.text || ""),
@@ -9792,21 +9226,17 @@
           if (isDisc) {
             syncRoomGateUI();
             if (state.roomEntered) renderDiscussion(true);
-          } else {
-            markPendingReportsSeenIfVisible();
           }
         }
 
         function setReplyTarget(msgId) {
           const msg = (state.discussion || []).find((m) => m.id === msgId);
           if (!msg) return;
-          const isAdmin = Boolean(state.session && state.session.role === "admin");
           const snippet = msg.text.length > 90 ? msg.text.slice(0, 90) + "…" : msg.text;
           state.replyTarget = {
             id: msg.id,
             snippet: snippet,
-            color: isValidHexColor(msg.color) ? msg.color : "#22d3ee",
-            authorName: isAdmin ? msg.name : ""
+            color: isValidHexColor(msg.color) ? msg.color : "#22d3ee"
           };
           const bar = $("replyPreviewBar");
           if (bar) {
@@ -9814,7 +9244,7 @@
             bar.classList.remove("hidden");
           }
           const lbl = $("replyPreviewLabel");
-          if (lbl) lbl.textContent = isAdmin && msg.name ? "Replying to " + msg.name : "Replying";
+          if (lbl) lbl.textContent = "Replying";
           const sn = $("replyPreviewSnippet");
           if (sn) sn.textContent = snippet;
           try { if (navigator.vibrate) navigator.vibrate(14); } catch {}
@@ -9832,21 +9262,18 @@
           const sendBtn = $("discussionSendBtn");
           const input = $("discussionInput");
           if (!sendBtn || !input) return;
-          const isAdmin = Boolean(state.session && state.session.role === "admin");
-          const lockedForUser = state.chatLocked && !isAdmin;
+          const lockedForUser = state.chatLocked;
           const remMs = state.chatCooldownUntil - Date.now();
           const remSec = remMs > 0 ? Math.ceil(remMs / 1000) : 0;
 
           input.disabled = lockedForUser;
           input.placeholder = lockedForUser
-            ? "Chat locked by Admin"
-            : state.chatLocked && isAdmin
-            ? "Chat locked (Admin can still post)..."
+            ? "Chat is currently paused"
             : "Write anonymously...";
 
           if (lockedForUser) {
             sendBtn.disabled = true;
-            sendBtn.textContent = "Locked";
+            sendBtn.textContent = "Paused";
           } else if (remSec > 0) {
             sendBtn.disabled = true;
             sendBtn.textContent = remSec + "s";
@@ -9874,40 +9301,24 @@
         function renderDiscussion(scrollBottom) {
           const feed = $("discussionFeed");
           const chip = $("discussionCountChip");
-          const lockBtn = $("chatLockToggleBtn");
           const lockedBanner = $("chatLockedBanner");
           const statusDesc = $("discussionStatusDesc");
           if (!feed) return;
 
-          const isAdmin = Boolean(state.session && state.session.role === "admin");
           const msgs = state.discussion || [];
           if (chip) chip.textContent = String(msgs.length);
 
-          if (lockBtn) {
-            lockBtn.classList.toggle("hidden", !isAdmin);
-            lockBtn.textContent = state.chatLocked ? "🔓 Unlock Chat" : "🔒 Lock Chat";
-            lockBtn.classList.toggle("btn-primary", state.chatLocked);
-            lockBtn.classList.toggle("btn-secondary", !state.chatLocked);
-          }
           if (lockedBanner) lockedBanner.classList.toggle("hidden", !state.chatLocked);
           if (statusDesc) {
-            if (isAdmin) {
-              statusDesc.textContent = state.chatLocked
-                ? "Admin View · Chat paused · Sender names & roles visible only to you"
-                : "Admin View · Sender names & roles visible only to you";
-            } else {
-              statusDesc.textContent = state.chatLocked
-                ? "Paused by Admin · History remains visible"
-                : "Swipe left to reply · Unique colors, no names";
-            }
+            statusDesc.textContent = state.chatLocked
+              ? "Chat paused · History remains visible"
+              : "Swipe left to reply · Unique colors, no names";
           }
 
           if (!msgs.length) {
             feed.innerHTML = '<div class="chat-empty">No messages yet. Say hi — swipe left on any bubble to reply!</div>';
           } else {
             const myId = state.session ? state.session.id : "";
-            const msgById = {};
-            msgs.forEach((x) => { msgById[x.id] = x; });
 
             feed.innerHTML = msgs.map((m) => {
               const isMine = myId && m.senderId === myId;
@@ -9921,48 +9332,21 @@
               let quoteHtml = "";
               if (m.replyTo && m.replyTo.snippet) {
                 const qCol = isValidHexColor(m.replyTo.color) ? m.replyTo.color : safeColor;
-                const origMsg = isAdmin && m.replyTo.id ? msgById[m.replyTo.id] : null;
-                const qAuthor = origMsg ? '<span class="chat-quote-author">' + esc(origMsg.name) + ":</span>" : "";
-                quoteHtml = '<div class="chat-quote-box" style="--quote-color:' + qCol + '">' + qAuthor + esc(m.replyTo.snippet) + "</div>";
+                quoteHtml = '<div class="chat-quote-box" style="--quote-color:' + qCol + '">' + esc(m.replyTo.snippet) + "</div>";
               }
 
               const replyTrigger = '<button type="button" class="chat-reply-trigger" data-reply-msg="' + esc(m.id) + '" title="Reply" aria-label="Reply">↩</button>';
+              const delBtn = isMine
+                ? '<button type="button" class="chat-del-btn ripple-host" data-del-msg="' + esc(m.id) + '" title="Delete my message" aria-label="Delete message" style="position:absolute; top:6px; right:8px;">🗑</button>'
+                : "";
 
-              // Admin-only view: exact Sender Name + Role (User/Admin) + Quote + Compact Timestamp + Delete button
-              if (isAdmin) {
-                const roleTag = m.role === "admin"
-                  ? '<span class="admin-crown-tag">Admin</span>'
-                  : '<span class="user-role-tag">User</span>';
-                const delBtn = '<button type="button" class="chat-del-btn ripple-host" data-del-msg="' + esc(m.id) + '" title="Delete message" aria-label="Delete message">🗑</button>';
-                return (
-                  '<div class="chat-swipe-row' + (isMine ? " is-mine" : "") + '" data-msg-id="' + esc(m.id) + '">' +
-                    '<span class="chat-swipe-icon" aria-hidden="true">↩</span>' +
-                    '<div class="chat-bubble-wrap">' +
-                      '<article class="chat-bubble' + (isMine ? " is-mine" : "") + '" style="' + bubbleVars + '">' +
-                        '<div class="chat-head">' +
-                          '<div class="chat-sender-row">' +
-                            '<span class="chat-color-dot" aria-hidden="true"></span>' +
-                            '<span class="chat-sender-name">' + esc(m.name) + "</span>" +
-                            roleTag +
-                          "</div>" +
-                          delBtn +
-                        "</div>" +
-                        quoteHtml +
-                        '<p class="chat-text">' + esc(m.text) + "</p>" +
-                        '<div class="chat-foot"><span class="chat-time">' + esc(formatChatTime(m.timestamp)) + "</span></div>" +
-                      "</article>" +
-                      replyTrigger +
-                    "</div>" +
-                  "</div>"
-                );
-              }
-
-              // Regular users: STRICTLY anonymous — only quote snippet, message text, compact corner timestamp & unique color glow
+              // Strictly anonymous for all equal members
               return (
                 '<div class="chat-swipe-row' + (isMine ? " is-mine" : "") + '" data-msg-id="' + esc(m.id) + '">' +
                   '<span class="chat-swipe-icon" aria-hidden="true">↩</span>' +
                   '<div class="chat-bubble-wrap">' +
                     '<article class="chat-bubble' + (isMine ? " is-mine" : "") + '" style="' + bubbleVars + '">' +
+                      delBtn +
                       quoteHtml +
                       '<p class="chat-text">' + esc(m.text) + "</p>" +
                       '<div class="chat-foot"><span class="chat-color-dot" style="width:6px;height:6px;" aria-hidden="true"></span><span class="chat-time">' + esc(formatChatTime(m.timestamp)) + "</span></div>" +
@@ -10065,9 +9449,8 @@
 
         async function sendDiscussionMessage(rawText) {
           if (!state.session) return showToast("Please log in first");
-          if (isCurrentUserBlocked()) return showToast("Access restricted — your account is blocked.");
-          const isAdmin = isCurrentUserAdmin();
-          if (state.chatLocked && !isAdmin) return showToast("Chat is locked by Admin");
+          if (isCurrentUserBlocked()) return showToast("Access restricted — your account is restricted.");
+          if (state.chatLocked) return showToast("Chat is currently paused");
 
           const lastSent = Number(loadJSON(STORAGE_KEYS.lastChatSentAt, 0)) || 0;
           const activeUntil = Math.max(state.chatCooldownUntil || 0, lastSent + CHAT_COOLDOWN_MS);
@@ -10095,7 +9478,7 @@
           const payload = {
             senderId: uid,
             name: String(state.session.name || "Member").slice(0, 40),
-            role: isAdmin ? "admin" : "user",
+            role: "user",
             color: chatColor,
             text: text,
             timestamp: state.firebaseReady ? firebase.database.ServerValue.TIMESTAMP : Date.now()
@@ -10125,7 +9508,7 @@
         }
 
         // =====================================================================
-        //  1-on-1 Private DMs (/private_chats/{sortedPairId}) + Admin Oversight
+        //  1-on-1 Private DMs (/private_chats/{sortedPairId}) + Unread Badges
         // =====================================================================
         function sanitizeFbKey(s) {
           return String(s || "u").replace(/[.#$\[\]\/]/g, "_");
@@ -10135,70 +9518,136 @@
           return [sanitizeFbKey(idA), sanitizeFbKey(idB)].sort().join("__");
         }
 
-        function syncAdminDmSubscription() {
-          const isAdmin = Boolean(state.session && state.session.role === "admin");
-          if (state.adminDmRef) {
-            try { state.adminDmRef.off(); } catch {}
-            state.adminDmRef = null;
-          }
-          if (!isAdmin || !state.firebaseReady || !state.db) return;
-          state.adminDmRef = state.db.ref("private_chats");
-          state.adminDmRef.on("value", (snap) => {
-            state.privateChats = snap.val() || {};
-            renderAdminDmMonitor();
+        function getDmLastReadMap() {
+          const raw = loadJSON(STORAGE_KEYS.dmLastReadAt, {});
+          return raw && typeof raw === "object" ? raw : {};
+        }
+
+        function markDmPairRead(pairId, ts) {
+          if (!pairId) return;
+          const map = getDmLastReadMap();
+          const nextTs = Math.max(Date.now(), Number(ts) || 0, Number(map[pairId]) || 0);
+          map[pairId] = nextTs;
+          saveJSON(STORAGE_KEYS.dmLastReadAt, map);
+          recomputeUnreadDms();
+        }
+
+        function detachAllDmMetaListeners() {
+          const listeners = state.dmMetaListeners || {};
+          Object.keys(listeners).forEach((pairId) => {
+            try { listeners[pairId].off(); } catch {}
+          });
+          state.dmMetaListeners = {};
+          state.dmMetaMap = {};
+          state.dmUnreadByPair = {};
+          state.dmUnreadByPartner = {};
+          state.dmUnreadTotal = 0;
+        }
+
+        function updateUnreadDmBadges() {
+          const total = Number(state.dmUnreadTotal) || 0;
+          const label = total > 99 ? "99+" : String(total);
+          ["desktopRoomUnreadDot", "mobileRoomUnreadDot", "membersUnreadBadge"].forEach((id) => {
+            const el = $(id);
+            if (!el) return;
+            el.textContent = label;
+            el.classList.toggle("hidden", total <= 0);
           });
         }
 
-        function renderAdminDmMonitor() {
-          const listEl = $("adminDmThreadList");
-          const badge = $("adminDmCountBadge");
-          const panel = $("adminDmMonitorPanel");
-          const isAdmin = Boolean(state.session && state.session.role === "admin");
-          if (!panel || !listEl) return;
-          panel.classList.toggle("hidden", !isAdmin);
-          if (!isAdmin) return;
+        function recomputeUnreadDms() {
+          const myId = getVerifiedUid();
+          const lastReadMap = getDmLastReadMap();
+          const metaMap = state.dmMetaMap || {};
+          const byPair = {};
+          const byPartner = {};
+          let total = 0;
 
-          const all = state.privateChats || {};
-          const threads = Object.keys(all).map((pairId) => {
-            const node = all[pairId] || {};
-            const meta = node.meta || {};
-            const participants = meta.participants || {};
-            const names = Object.values(participants).filter(Boolean);
-            const msgsObj = node.messages || {};
-            const msgCount = Object.keys(msgsObj).length;
-            return {
-              pairId: pairId,
-              title: names.length >= 2 ? names[0] + " ↔ " + names[1] : pairId.replace(/__/g, " ↔ "),
-              lastText: String(meta.lastText || ""),
-              lastAt: Number(meta.lastAt) || 0,
-              msgCount: msgCount
-            };
-          }).filter((t) => t.msgCount > 0 || t.lastText);
+          if (myId) {
+            Object.keys(metaMap).forEach((pairId) => {
+              const meta = metaMap[pairId];
+              if (!meta || typeof meta !== "object") return;
+              const lastAt = Number(meta.lastAt) || 0;
+              const lastSenderId = String(meta.lastSenderId || "");
+              const lastRead = Number(lastReadMap[pairId]) || 0;
+              const isOpenNow = state.activeDmPairId === pairId && !$("dmModal").classList.contains("hidden");
+              if (lastAt > 0 && lastSenderId && lastSenderId !== myId && lastAt > lastRead && !isOpenNow) {
+                byPair[pairId] = true;
+                byPartner[lastSenderId] = (byPartner[lastSenderId] || 0) + 1;
+                total++;
+              }
+            });
+          }
 
-          threads.sort((a, b) => b.lastAt - a.lastAt);
-          if (badge) badge.textContent = threads.length + (threads.length === 1 ? " thread" : " threads");
+          state.dmUnreadByPair = byPair;
+          state.dmUnreadByPartner = byPartner;
+          state.dmUnreadTotal = total;
+          updateUnreadDmBadges();
+        }
 
-          listEl.innerHTML = threads.length
-            ? threads.map((t) => (
-                '<button type="button" class="dm-thread-row ripple-host" data-monitor-pair="' + esc(t.pairId) + '" data-monitor-title="' + esc(t.title) + '">' +
-                  '<div style="min-width:0;">' +
-                    '<div class="dm-thread-title">' + esc(t.title) + "</div>" +
-                    '<div class="dm-thread-snippet">' + esc(t.lastText || "No messages") + "</div>" +
-                  "</div>" +
-                  '<div style="text-align:right; flex-shrink:0;">' +
-                    '<div class="chat-time">' + esc(formatChatTime(t.lastAt)) + "</div>" +
-                    '<div class="dm-monitor-badge" style="margin-top:4px;">' + t.msgCount + " msg" + (t.msgCount === 1 ? "" : "s") + "</div>" +
-                  "</div>" +
-                "</button>"
-              )).join("")
-            : '<div class="helper-text" style="padding:8px 0;">No private chats started yet.</div>';
+        function recomputeUnreadDmsFromLocal() {
+          const myId = getVerifiedUid();
+          if (!myId) return;
+          const all = loadJSON(STORAGE_KEYS.localPrivateChats, {});
+          state.privateChats = all;
+          const mySan = sanitizeFbKey(myId);
+          const nextMeta = {};
+          Object.keys(all || {}).forEach((pairId) => {
+            if (!pairId.split("__").includes(mySan)) return;
+            if (all[pairId] && all[pairId].meta) nextMeta[pairId] = all[pairId].meta;
+          });
+          state.dmMetaMap = nextMeta;
+          recomputeUnreadDms();
+        }
+
+        function syncDmMetaSubscriptions() {
+          const myId = getVerifiedUid();
+          if (!state.firebaseReady || !state.db || !myId) {
+            if (!state.firebaseReady) recomputeUnreadDmsFromLocal();
+            return;
+          }
+          const listeners = state.dmMetaListeners || (state.dmMetaListeners = {});
+          const metaMap = state.dmMetaMap || (state.dmMetaMap = {});
+          Object.keys(state.members || {}).forEach((k) => {
+            const partnerId = String((state.members[k] && state.members[k].id) || k);
+            if (!partnerId || partnerId === myId) return;
+            const pairId = getDmPairId(myId, partnerId);
+            if (listeners[pairId]) return;
+            const ref = state.db.ref("private_chats/" + pairId + "/meta");
+            listeners[pairId] = ref;
+            let initialized = false;
+            ref.on("value", (snap) => {
+              const meta = snap.val();
+              const prevAt = Number((metaMap[pairId] && metaMap[pairId].lastAt) || 0);
+              if (meta && typeof meta === "object") {
+                metaMap[pairId] = meta;
+              } else {
+                delete metaMap[pairId];
+              }
+              const nextAt = Number((meta && meta.lastAt) || 0);
+              const senderId = String((meta && meta.lastSenderId) || "");
+              const isOpenNow = state.activeDmPairId === pairId && !$("dmModal").classList.contains("hidden");
+              if (isOpenNow && nextAt > 0) {
+                markDmPairRead(pairId, nextAt);
+              } else {
+                recomputeUnreadDms();
+                if (initialized && nextAt > prevAt && senderId && senderId !== myId) {
+                  const senderName = (meta && meta.participants && meta.participants[sanitizeFbKey(senderId)]) || "Member";
+                  showToast("New private message from " + senderName);
+                }
+              }
+              initialized = true;
+              if (state.activeTab === "network" && state.networkSubTab === "members") {
+                renderNetwork();
+              }
+            }, () => {});
+          });
         }
 
         function openPrivateDm(partnerId, partnerName, options) {
           if (!state.session) return showToast("Please log in first");
-          if (isCurrentUserBlocked()) return showToast("Access restricted — your account is blocked.");
+          if (isCurrentUserBlocked()) return showToast("Access restricted — your account is restricted.");
           const opts = options || {};
-          const readOnly = Boolean(opts.readOnly);
           const pairId = opts.pairId || getDmPairId(getVerifiedUid(), partnerId);
 
           if (state.activeDmRef) {
@@ -10209,20 +9658,24 @@
           state.activeDmPairId = pairId;
           state.activeDmPartnerId = partnerId || "";
           state.activeDmPartnerName = partnerName || "Member";
-          state.activeDmReadOnly = readOnly;
+          state.activeDmReadOnly = false;
           state.activeDmMessages = [];
 
-          $("dmModalTitle").textContent = readOnly ? partnerName : partnerName;
-          $("dmModalSubtitle").textContent = readOnly
-            ? "Admin Monitor · Viewing full private conversation"
-            : "Private 1-on-1 chat · Real names visible only to both of you";
-          $("dmForm").classList.toggle("hidden", readOnly);
+          $("dmModalTitle").textContent = partnerName || "Member";
+          $("dmModalSubtitle").textContent = "Private 1-on-1 chat · Real names visible only to both of you";
+          $("dmForm").classList.remove("hidden");
           $("dmModal").classList.remove("hidden");
+
+          const meta = state.dmMetaMap && state.dmMetaMap[pairId];
+          markDmPairRead(pairId, meta && meta.lastAt ? meta.lastAt : Date.now());
+          renderNetwork();
 
           if (state.firebaseReady && state.db) {
             state.activeDmRef = state.db.ref("private_chats/" + pairId + "/messages").limitToLast(100);
             state.activeDmRef.on("value", (snap) => {
               state.activeDmMessages = normalizeDmMessages(snap.val() || {});
+              const latest = state.activeDmMessages.length ? state.activeDmMessages[state.activeDmMessages.length - 1] : null;
+              if (latest && latest.timestamp) markDmPairRead(pairId, latest.timestamp);
               renderDmFeed(true);
             });
           } else {
@@ -10232,7 +9685,7 @@
             renderDmFeed(true);
           }
 
-          if (!readOnly) setTimeout(() => { $("dmInput").focus(); }, 60);
+          setTimeout(() => { $("dmInput").focus(); }, 60);
         }
 
         function closePrivateDm() {
@@ -10269,7 +9722,7 @@
             feed.innerHTML = '<div class="chat-empty">No messages yet. Say hello privately!</div>';
           } else {
             feed.innerHTML = msgs.map((m) => {
-              const isMine = !state.activeDmReadOnly && myId && m.senderId === myId;
+              const isMine = myId && m.senderId === myId;
               return (
                 '<article class="dm-bubble' + (isMine ? " is-mine" : "") + '">' +
                   '<div class="dm-sender-lbl">' + esc(m.senderName) + "</div>" +
@@ -10283,8 +9736,8 @@
         }
 
         async function sendPrivateDm(rawText) {
-          if (!state.session || !state.activeDmPairId || state.activeDmReadOnly) return;
-          if (isCurrentUserBlocked()) return showToast("Access restricted — your account is blocked.");
+          if (!state.session || !state.activeDmPairId) return;
+          if (isCurrentUserBlocked()) return showToast("Access restricted — your account is restricted.");
           const uid = getVerifiedUid();
           if (!uid) return showToast("Authenticating — please try again");
           const text = String(rawText || "").trim().slice(0, MAX_CHAT_LENGTH);
@@ -10317,30 +9770,32 @@
             try {
               await state.db.ref("private_chats/" + pairId + "/meta").set(metaPayload);
               await state.db.ref("private_chats/" + pairId + "/messages").push(msgPayload);
+              markDmPairRead(pairId, Date.now());
             } catch {
               showToast("Could not send private message (check Firebase rules)");
             }
           } else {
             const all = loadJSON(STORAGE_KEYS.localPrivateChats, {});
             if (!all[pairId]) all[pairId] = { meta: {}, messages: {} };
-            all[pairId].meta = Object.assign({}, metaPayload, { lastAt: Date.now() });
-            const id = "dm_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-            all[pairId].messages[id] = Object.assign({}, msgPayload, { timestamp: Date.now() });
+            const now = Date.now();
+            all[pairId].meta = Object.assign({}, metaPayload, { lastAt: now });
+            const id = "dm_" + now + "_" + Math.random().toString(36).slice(2, 6);
+            all[pairId].messages[id] = Object.assign({}, msgPayload, { timestamp: now });
             saveJSON(STORAGE_KEYS.localPrivateChats, all);
             state.privateChats = all;
             state.activeDmMessages = normalizeDmMessages(all[pairId].messages);
+            markDmPairRead(pairId, now);
             renderDmFeed(true);
-            renderAdminDmMonitor();
+            recomputeUnreadDmsFromLocal();
           }
         }
 
         async function deleteDiscussionMessage(msgId) {
           if (!state.session || !msgId) return;
-          const isAdmin = isCurrentUserAdmin();
           const uid = getVerifiedUid();
           const targetMsg = (state.discussion || []).find((m) => m && m.id === msgId);
-          // Ownership check: only Admin or the verified author may delete a message
-          if (!isAdmin && (!targetMsg || !uid || targetMsg.senderId !== uid)) {
+          // Ownership check: only the verified author may delete their own message
+          if (!targetMsg || !uid || targetMsg.senderId !== uid) {
             showToast("You can only delete your own messages");
             return;
           }
@@ -10358,24 +9813,6 @@
             state.discussion = normalizeDiscussionMap(local);
             renderDiscussion(false);
             showToast("Message deleted");
-          }
-        }
-
-        async function toggleChatLock() {
-          if (!state.session || state.session.role !== "admin") return;
-          const next = !state.chatLocked;
-          if (state.firebaseReady && state.db) {
-            try {
-              await state.db.ref("settings/chatLocked").set(next);
-              showToast(next ? "Chat locked for members" : "Chat unlocked");
-            } catch {
-              showToast("Could not update chat lock (check Firebase rules)");
-            }
-          } else {
-            state.chatLocked = next;
-            saveJSON(STORAGE_KEYS.localChatLocked, next);
-            renderDiscussion(false);
-            showToast(next ? "Chat locked for members" : "Chat unlocked");
           }
         }
 
@@ -11459,8 +10896,6 @@
           document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
           if (tab === "network") {
             renderNetwork();
-            renderAdminReports();
-            markPendingReportsSeenIfVisible();
             renderDiscussion(state.networkSubTab === "discussion");
           }
           if (tab === "home") state.openTrackId ? renderTrackView() : renderDashboard();
@@ -11612,15 +11047,8 @@
           $("sandboxClearBtn").addEventListener("click", () => { sandboxTerm.clear(); $("sandboxInput").focus(); });
           $("sandboxResetBtn").addEventListener("click", () => { sandboxTerm.reset("Sandbox reset."); showToast("Sandbox reset"); $("sandboxInput").focus(); });
 
-          // Stealth Login (@DMIN secret trigger) & Welcome Splash
+          // Equal Member Login & Welcome Splash
           $("loginNameInput").addEventListener("input", () => {
-            const isSecret = $("loginNameInput").value.trim() === "@DMIN";
-            const grp = $("stealthKeyGroup");
-            const pw = $("loginPasswordInput");
-            grp.classList.toggle("open", isSecret);
-            grp.setAttribute("aria-hidden", String(!isSecret));
-            pw.required = isSecret;
-            if (!isSecret) pw.value = "";
             $("loginError").classList.add("hidden");
           });
           $("enterDashboardBtn").addEventListener("click", hideWelcomeSplash);
@@ -11629,112 +11057,38 @@
             e.preventDefault();
             $("loginError").classList.add("hidden");
             const rawName = $("loginNameInput").value.trim().slice(0, 40);
-            const isSecret = rawName === "@DMIN";
-            if (!isSecret && rawName.length < 2) {
+            if (rawName.length < 2) {
               $("loginError").textContent = "Please enter at least 2 characters.";
               return $("loginError").classList.remove("hidden");
             }
-            if (isSecret) {
-              const ok = await verifyAdminPasskey($("loginPasswordInput").value);
-              if (!ok) {
-                $("loginError").textContent = "Invalid passkey.";
-                return $("loginError").classList.remove("hidden");
-              }
-            }
             const verifiedUid = state.firebaseReady ? await ensureFirebaseAuth() : "";
-            const userId = verifiedUid || (isSecret ? "admin_vault" : generateId(rawName));
-            if (isSecret) {
-              state.sessionAdminVerified = true;
-              if (verifiedUid) await checkAdminUidStatus(verifiedUid);
-            } else {
-              state.sessionAdminVerified = false;
-              state.adminUidVerified = false;
-            }
-            const role = isSecret ? "admin" : "user";
-            const finalName = isSecret ? "Admin" : rawName;
-            // Save non-privileged session metadata in localStorage (role is re-verified against Firebase Auth/admins node)
-            const session = { id: userId, name: finalName, role, joinDate: Date.now() };
+            const userId = verifiedUid || generateId(rawName);
+            const session = { id: userId, name: rawName, role: "user", joinDate: Date.now() };
             state.session = session;
-            saveJSON(STORAGE_KEYS.session, { id: userId, name: finalName, role: "user", joinDate: session.joinDate });
-            resetStealthLogin();
+            saveJSON(STORAGE_KEYS.session, session);
+            resetLoginForm();
             await registerMember(session);
             updateSessionUI();
-            showWelcomeSplash(session.name, session.role);
+            showWelcomeSplash(session.name);
           });
 
-          // Admin Headline & Rules
-          $("headlineInput").addEventListener("input", (e) => { $("headlineCharCount").textContent = e.target.value.length + " / 220 characters"; });
-          $("headlineForm").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            if (!state.session || state.session.role !== "admin") return;
-            const text = $("headlineInput").value.trim();
-            if (!text) return showToast("Enter a headline message first");
-            if (state.firebaseReady && state.db) {
-              try {
-                await state.db.ref("settings/headline").set({ text, updatedBy: state.session.name, updatedAt: firebase.database.ServerValue.TIMESTAMP });
-                showToast("Headline published live!");
-              } catch { showToast("Could not update Firebase headline"); }
-            } else {
-              const payload = { text, updatedBy: state.session.name, updatedAt: Date.now() };
-              saveJSON(STORAGE_KEYS.localHeadline, payload);
-              state.headline = payload;
-              renderHeadline();
-              triggerHeadlineNotification(text);
-              showToast("Headline saved (local mode)");
-            }
-          });
-          $("clearHeadlineBtn").addEventListener("click", async () => {
-            if (!state.session || state.session.role !== "admin") return;
-            if (state.firebaseReady && state.db) {
-              await state.db.ref("settings/headline").set({ text: DEFAULT_HEADLINE, updatedBy: state.session.name, updatedAt: firebase.database.ServerValue.TIMESTAMP });
-            } else {
-              const payload = { text: DEFAULT_HEADLINE, updatedBy: state.session.name, updatedAt: Date.now() };
-              saveJSON(STORAGE_KEYS.localHeadline, payload);
-              state.headline = payload;
-              renderHeadline();
-            }
-            showToast("Headline reset");
-          });
-          $("toggleRulesBtn").addEventListener("click", () => $("rulesBox").classList.toggle("hidden"));
           $("memberSearchInput").addEventListener("input", renderNetwork);
 
-          // Member row click/tap -> Update / Block/Unblock / Delete (admin) OR 1-on-1 Private DM
+          // Member row click/tap -> 1-on-1 Private DM
           $("membersList").addEventListener("click", (e) => {
-            const updBtn = e.target.closest("[data-open-user-update]");
-            if (updBtn) {
-              e.stopPropagation();
-              openUserUpdateModal(updBtn.dataset.openUserUpdate, updBtn.dataset.updateName || "Member");
-              return;
-            }
-            const blkBtn = e.target.closest("[data-toggle-block]");
-            if (blkBtn) {
-              e.stopPropagation();
-              toggleBlockUser(blkBtn.dataset.toggleBlock, blkBtn.dataset.blockName || "Member");
-              return;
-            }
-            const delBtn = e.target.closest("[data-delete-member]");
-            if (delBtn) {
-              e.stopPropagation();
-              openDeleteMemberModal(delBtn.dataset.deleteMember, delBtn.dataset.deleteMemberName || "Member");
-              return;
-            }
             const row = e.target.closest("[data-dm-user]");
             if (!row) return;
             openPrivateDm(row.dataset.dmUser, row.dataset.dmName || "Member");
           });
           $("membersList").addEventListener("keydown", (e) => {
             if (e.key !== "Enter" && e.key !== " ") return;
-            if (e.target.closest("[data-open-user-update]") || e.target.closest("[data-toggle-block]") || e.target.closest("[data-delete-member]")) return;
             const row = e.target.closest("[data-dm-user]");
             if (!row) return;
             e.preventDefault();
             openPrivateDm(row.dataset.dmUser, row.dataset.dmName || "Member");
           });
 
-          // Admin Individual User Update Modal & User Direct Updates Inbox
-          $("cancelUserUpdateBtn").addEventListener("click", closeUserUpdateModal);
-          $("userUpdateModal").addEventListener("click", (e) => { if (e.target === $("userUpdateModal")) closeUserUpdateModal(); });
-          $("userUpdateForm").addEventListener("submit", submitUserUpdateForm);
+          // User Direct Updates Inbox
           $("closeUserUpdatesBtn").addEventListener("click", closeUserUpdatesModal);
           $("userUpdatesModal").addEventListener("click", (e) => { if (e.target === $("userUpdatesModal")) closeUserUpdatesModal(); });
           $("markAllUpdatesReadBtn").addEventListener("click", markAllUserUpdatesRead);
@@ -11750,48 +11104,13 @@
             else hideDirectUpdateBanner();
           });
 
-          // Admin Delete Member & Reset Database Modals
-          $("cancelDeleteMemberBtn").addEventListener("click", () => {
-            state.pendingDeleteMember = null;
-            $("deleteMemberModal").classList.add("hidden");
-          });
-          $("confirmDeleteMemberBtn").addEventListener("click", confirmDeleteMember);
-          $("resetDbBtn").addEventListener("click", () => $("resetDbModal").classList.remove("hidden"));
-          $("cancelResetDbBtn").addEventListener("click", () => $("resetDbModal").classList.add("hidden"));
-          $("confirmResetDbBtn").addEventListener("click", confirmResetDatabase);
-
-          // User Report Button, Modal & Admin Reports Inbox Actions
+          // User Report Button & Modal
           $("headerReportBtn").addEventListener("click", openReportModal);
           $("cancelReportBtn").addEventListener("click", closeReportModal);
           $("reportModal").addEventListener("click", (e) => { if (e.target === $("reportModal")) closeReportModal(); });
           $("reportForm").addEventListener("submit", submitReportForm);
-          $("adminReportsList").addEventListener("click", (e) => {
-            const updBtn = e.target.closest("[data-open-user-update]");
-            if (updBtn) return openUserUpdateModal(updBtn.dataset.openUserUpdate, updBtn.dataset.updateName || "Member");
-            const blkBtn = e.target.closest("[data-toggle-block]");
-            if (blkBtn) return toggleBlockUser(blkBtn.dataset.toggleBlock, blkBtn.dataset.blockName || "Member");
-            const seenBtn = e.target.closest("[data-seen-report]");
-            if (seenBtn) return markReportSeenById(seenBtn.dataset.seenReport, false);
-            const resBtn = e.target.closest("[data-resolve-report]");
-            if (resBtn) return resolveReportById(resBtn.dataset.resolveReport);
-            const delBtn = e.target.closest("[data-delete-report]");
-            if (delBtn) return deleteReportById(delBtn.dataset.deleteReport);
-            const card = e.target.closest("[data-open-report]");
-            if (card && card.dataset.openReport) {
-              const target = (state.reports || []).find((r) => r.id === card.dataset.openReport);
-              if (target && target.status === "pending") markReportSeenById(target.id, false);
-            }
-          });
 
-          // Admin Private Chats / Monitor
-          $("adminDmThreadList").addEventListener("click", (e) => {
-            const row = e.target.closest("[data-monitor-pair]");
-            if (!row) return;
-            openPrivateDm("", row.dataset.monitorTitle || "Private Chat", {
-              pairId: row.dataset.monitorPair,
-              readOnly: true
-            });
-          });
+          // Private 1-on-1 Chat Modal
           $("closeDmModalBtn").addEventListener("click", closePrivateDm);
           $("dmModal").addEventListener("click", (e) => { if (e.target === $("dmModal")) closePrivateDm(); });
           $("dmForm").addEventListener("submit", (e) => {
@@ -11803,7 +11122,6 @@
           $("netTabMembersBtn").addEventListener("click", () => setNetworkSubTab("members"));
           $("netTabDiscussionBtn").addEventListener("click", () => setNetworkSubTab("discussion"));
           $("startRoomBtn").addEventListener("click", enterAnonymousRoom);
-          $("chatLockToggleBtn").addEventListener("click", toggleChatLock);
           $("cancelReplyBtn").addEventListener("click", clearReplyTarget);
           $("discussionForm").addEventListener("submit", (e) => {
             e.preventDefault();
@@ -12003,73 +11321,17 @@
           $("gateInstallBtn").addEventListener("click", triggerInstall);
           $("closeInstallModalBtn").addEventListener("click", () => $("installModal").classList.add("hidden"));
 
-          // Logout (Runaway / uncatchable for regular users; completely normal for Admin @DMIN)
-          const logoutBtnEl = $("logoutBtn");
-          logoutBtnEl.addEventListener("mouseenter", () => { if (!isCurrentUserAdmin()) dodgeLogoutBtn(true); });
-          logoutBtnEl.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch" && !isCurrentUserAdmin()) dodgeLogoutBtn(true); });
-          logoutBtnEl.addEventListener("pointerdown", (e) => {
-            if (!isCurrentUserAdmin()) {
-              e.preventDefault();
-              e.stopPropagation();
-              dodgeLogoutBtn(true);
-            }
-          });
-          logoutBtnEl.addEventListener("touchstart", (e) => {
-            if (!isCurrentUserAdmin()) {
-              e.preventDefault();
-              e.stopPropagation();
-              dodgeLogoutBtn(true);
-            }
-          }, { passive: false });
-          document.addEventListener("mousemove", (e) => {
-            if (!state.drawerOpen || isCurrentUserAdmin()) return;
-            const r = logoutBtnEl.getBoundingClientRect();
-            if (r.width === 0 || r.height === 0) return;
-            const pad = 34;
-            if (
-              e.clientX >= r.left - pad &&
-              e.clientX <= r.right + pad &&
-              e.clientY >= r.top - pad &&
-              e.clientY <= r.bottom + pad
-            ) {
-              dodgeLogoutBtn(true);
-            }
-          }, { passive: true });
-          logoutBtnEl.addEventListener("click", (e) => {
-            if (!isCurrentUserAdmin()) {
-              e.preventDefault();
-              e.stopPropagation();
-              dodgeLogoutBtn(true);
-              return;
-            }
-            closeDrawer();
-            $("logoutModal").classList.remove("hidden");
-          });
+          // Sign Out (Settings drawer & Room profile card) with confirmation prompt & Firebase Auth signOut
+          $("logoutBtn").addEventListener("click", openSignOutModal);
+          const profileSignOutBtn = $("profileSignOutBtn");
+          if (profileSignOutBtn) profileSignOutBtn.addEventListener("click", openSignOutModal);
           $("cancelLogoutBtn").addEventListener("click", () => $("logoutModal").classList.add("hidden"));
-          $("confirmLogoutBtn").addEventListener("click", () => {
-            flushActiveSeconds(false);
-            stopActiveTracking();
-            closePrivateDm();
-            clearReplyTarget();
-            state.roomEntered = false;
-            state.session = null;
-            state.sessionAdminVerified = false;
-            state.adminUidVerified = false;
-            state.adminStatsSubscribed = false;
-            state.reportsScope = "";
-            state.blockedScope = "";
-            if (state.reportsRef) { try { state.reportsRef.off(); } catch {} state.reportsRef = null; }
-            if (state.blockedRef) { try { state.blockedRef.off(); } catch {} state.blockedRef = null; }
-            if (state.adminDmRef) { try { state.adminDmRef.off(); } catch {} state.adminDmRef = null; }
-            localStorage.removeItem(STORAGE_KEYS.session);
-            $("logoutModal").classList.add("hidden");
-            $("adminControlPanel").classList.add("hidden");
-            $("adminReportsPanel").classList.add("hidden");
-            $("adminDmMonitorPanel").classList.add("hidden");
-            resetStealthLogin();
-            updateSessionUI();
-            showToast("Logged out");
+          $("logoutModal").addEventListener("click", (e) => {
+            if (e.target === $("logoutModal") && !$("confirmLogoutBtn").disabled) {
+              $("logoutModal").classList.add("hidden");
+            }
           });
+          $("confirmLogoutBtn").addEventListener("click", handleSignOut);
 
           document.addEventListener("keydown", (e) => {
             if (e.key === "Escape") {
@@ -12082,8 +11344,6 @@
               $("installModal").classList.add("hidden");
               $("logoutModal").classList.add("hidden");
               $("resetProgressModal").classList.add("hidden");
-              $("deleteMemberModal").classList.add("hidden");
-              $("resetDbModal").classList.add("hidden");
             }
           });
 
