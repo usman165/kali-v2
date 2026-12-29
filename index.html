@@ -4862,6 +4862,66 @@
         line-height: 1.6;
         color: #9fb0ca;
       }
+
+      /* Admin Settings Toggle Switch */
+      .kv-switch {
+        position: relative;
+        display: inline-block;
+        width: 48px;
+        height: 26px;
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+
+      .kv-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        position: absolute;
+      }
+
+      .kv-switch-slider {
+        position: absolute;
+        inset: 0;
+        background: rgba(148, 163, 184, 0.24);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        border-radius: 999px;
+        transition: background 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+      }
+
+      .kv-switch-slider::before {
+        content: "";
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        left: 3px;
+        top: 50%;
+        transform: translateY(-50%);
+        border-radius: 50%;
+        background: #f3f7ff;
+        transition: transform 180ms var(--ease), background 180ms var(--ease);
+      }
+
+      .kv-switch input:checked + .kv-switch-slider {
+        background: rgba(251, 191, 36, 0.26);
+        border-color: rgba(251, 191, 36, 0.72);
+        box-shadow: 0 0 12px rgba(251, 191, 36, 0.28);
+      }
+
+      .kv-switch input:checked + .kv-switch-slider::before {
+        transform: translate(22px, -50%);
+        background: #fde68a;
+      }
+
+      .kv-switch input:focus-visible + .kv-switch-slider {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .kv-switch input:disabled + .kv-switch-slider {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
     </style>
   </head>
 
@@ -4876,7 +4936,7 @@
           </svg>
         </div>
         <h1 class="maintenance-title" id="maintenanceHeading">Under Maintenance</h1>
-        <p class="maintenance-sub">We are currently upgrading security and fixing bugs. Please check back soon.</p>
+        <p class="maintenance-sub">Kali Vault is currently being updated. We'll be back shortly.</p>
       </div>
     </div>
     <div class="app-bg-layer" id="appBgLayer" aria-hidden="true"></div>
@@ -5564,6 +5624,20 @@
           </div>
         </div>
 
+        <div class="drawer-section hidden" id="adminSettingsSection">
+          <h3 class="drawer-section-title">Admin Settings</h3>
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:700; font-size:13.5px;">Maintenance Mode</div>
+              <div class="helper-text" id="maintenanceToggleStatus" style="margin-top:2px;">Off — app open to all users</div>
+            </div>
+            <label class="kv-switch" aria-label="Toggle Maintenance Mode">
+              <input type="checkbox" id="maintenanceModeToggle" />
+              <span class="kv-switch-slider"></span>
+            </label>
+          </div>
+        </div>
+
         <div class="drawer-section" id="drawerSessionSection">
           <h3 class="drawer-section-title">Active Session</h3>
           <div class="setting-row">
@@ -5864,7 +5938,8 @@
           appliedUserPatches: "kv_applied_user_patches_v1",
           notifiedReportStates: "kv_notified_report_states_v1",
           lastChatSentAt: "kv_last_chat_sent_at_v1",
-          dmLastReadAt: "kv_dm_last_read_v1"
+          dmLastReadAt: "kv_dm_last_read_v1",
+          localMaintenanceMode: "kv_local_maintenance_mode_v1"
         };
 
         const ACCENT_SWATCHES = [
@@ -6326,6 +6401,7 @@
           replyTarget: null,
           discussion: [],
           chatLocked: false,
+          maintenanceMode: false,
           chatCooldownUntil: 0,
           chatCooldownTimer: null,
           privateChats: {},
@@ -7457,6 +7533,8 @@
           renderNetwork();
           renderDiscussion(false);
           renderUserUpdatesUI();
+          state.maintenanceMode = Boolean(loadJSON(STORAGE_KEYS.localMaintenanceMode, false));
+          applyMaintenanceModeUI();
           enforceBlockedState();
         }
 
@@ -7513,6 +7591,63 @@
           return Boolean(uid && uid === MEMBERS_ADMIN_UID);
         }
 
+        function applyMaintenanceModeUI() {
+          const isAdmin = canViewMembersList();
+          const adminSection = $("adminSettingsSection");
+          const toggle = $("maintenanceModeToggle");
+          const statusEl = $("maintenanceToggleStatus");
+          const active = Boolean(state.maintenanceMode);
+
+          if (adminSection) adminSection.classList.toggle("hidden", !isAdmin);
+          if (toggle) toggle.checked = active;
+          if (statusEl) {
+            statusEl.textContent = active
+              ? "On — only Admin can access right now"
+              : "Off — app open to all users";
+          }
+
+          const staticLock = typeof MAINTENANCE_MODE !== "undefined" && MAINTENANCE_MODE;
+          const shouldLock = staticLock || (active && !isAdmin);
+          document.documentElement.classList.toggle("maintenance-active", shouldLock);
+
+          if (shouldLock && !staticLock) {
+            if (state.drawerOpen && typeof closeDrawer === "function") closeDrawer();
+            if (typeof closePrivateDm === "function") closePrivateDm();
+            if (typeof closeMissionModal === "function") closeMissionModal();
+            if (typeof closeSpeedRunModal === "function") closeSpeedRunModal();
+            if (typeof closeFlexCardModal === "function") closeFlexCardModal();
+            if (typeof closeReportModal === "function") closeReportModal();
+            if (typeof stopActiveTracking === "function") stopActiveTracking();
+          }
+        }
+
+        async function toggleMaintenanceMode(nextVal) {
+          if (!canViewMembersList()) return;
+          const next = Boolean(nextVal);
+          const toggle = $("maintenanceModeToggle");
+          if (toggle) toggle.disabled = true;
+
+          if (state.firebaseReady && state.db) {
+            try {
+              await state.db.ref("settings/maintenanceMode").set(next);
+              state.maintenanceMode = next;
+              applyMaintenanceModeUI();
+              showToast(next ? "Maintenance Mode turned ON" : "Maintenance Mode turned OFF");
+            } catch {
+              if (toggle) toggle.checked = Boolean(state.maintenanceMode);
+              showToast("Could not update Maintenance Mode (check Firebase rules)");
+            } finally {
+              if (toggle) toggle.disabled = false;
+            }
+          } else {
+            state.maintenanceMode = next;
+            saveJSON(STORAGE_KEYS.localMaintenanceMode, next);
+            applyMaintenanceModeUI();
+            showToast(next ? "Maintenance Mode turned ON (local)" : "Maintenance Mode turned OFF (local)");
+            if (toggle) toggle.disabled = false;
+          }
+        }
+
         function syncMembersViewVisibility() {
           const allowed = canViewMembersList();
           const bar = $("netSubtabsBar");
@@ -7549,6 +7684,7 @@
             if (subtitle) subtitle.textContent = "Members directory & anonymous color chat";
             setNetworkSubTab(state.networkSubTab || "discussion");
           }
+          applyMaintenanceModeUI();
         }
 
         function syncMembersSubscription() {
@@ -7605,6 +7741,11 @@
             state.chatLocked = snap.val() === true;
             if (state.activeTab === "network") renderDiscussion(false);
           });
+
+          state.db.ref("settings/maintenanceMode").on("value", (snap) => {
+            state.maintenanceMode = snap.val() === true;
+            applyMaintenanceModeUI();
+          }, () => {});
 
           // Anonymous Room Start ping (Browser Notification + Top Headline Ping)
           state.db.ref("settings/roomStarted").on("value", (snap) => {
@@ -11341,6 +11482,13 @@
             $("resetProgressModal").classList.add("hidden");
             showToast("Progress reset to Level 1 — theme & MP3 kept!");
           });
+
+          const maintenanceToggle = $("maintenanceModeToggle");
+          if (maintenanceToggle) {
+            maintenanceToggle.addEventListener("change", (e) => {
+              toggleMaintenanceMode(e.target.checked);
+            });
+          }
 
           // Notifications & Install
           $("headerNotifyBtn").addEventListener("click", openUserUpdatesModal);
