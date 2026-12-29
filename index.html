@@ -1992,7 +1992,7 @@
         bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom, 0px));
         left: 50%;
         transform: translateX(-50%);
-        z-index: 300;
+        z-index: 10100;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -4159,6 +4159,14 @@
         display: none !important;
       }
 
+      #adminAuthModal {
+        z-index: 10050 !important;
+      }
+
+      #adminAuthModal.hidden {
+        display: none !important;
+      }
+
       html[data-mode="light"] #loginModal {
         background: radial-gradient(circle at 50% 10%, rgba(16, 240, 159, 0.12), transparent 52%), #eef3fb !important;
       }
@@ -5772,7 +5780,7 @@
     </div>
 
     <!-- Secret @DMIN First-Time Setup / Admin Login Modal -->
-    <div class="modal-backdrop hidden" id="adminAuthModal" role="dialog" aria-modal="true" aria-labelledby="adminAuthTitle" style="z-index: 260;">
+    <div class="modal-backdrop hidden" id="adminAuthModal" role="dialog" aria-modal="true" aria-labelledby="adminAuthTitle">
       <div class="modal-card">
         <div class="modal-brand">
           <div class="brand-mark" style="width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:rgba(16,240,159,0.14); border:1px solid rgba(16,240,159,0.4); color:var(--accent);">
@@ -7374,11 +7382,11 @@
             return 1.0;
           }
 
-          // Lively 60fps GPU particle mesh (balanced count & crisp dots on mobile)
-          const PARTICLE_COUNT_MOBILE = 58;
+          // Original crisp, full-rate interactive particle mesh (desktop & mobile)
+          const PARTICLE_COUNT_MOBILE = 62;
           const PARTICLE_COUNT_DESKTOP = 128;
-          const DPR_CAP_MOBILE = 1.0;
-          const DPR_CAP_DESKTOP = 1.3;
+          const DPR_CAP_MOBILE = 1.5;
+          const DPR_CAP_DESKTOP = 2.0;
           const RESTITUTION = 1.0; // Pure elastic bounce — zero speed loss on wall impact
           const grid = new Map();
           const bucketPool = [];
@@ -7397,7 +7405,6 @@
           let trail = [];
           let rafId = 0;
           let lastTime = 0;
-          let lastRenderTime = 0;
           let speedFactor = getAnimSpeedFactor();
           let enabled = state.prefs.bgAnim !== false;
           let resizeRaf = 0;
@@ -7520,22 +7527,15 @@
             rafId = 0;
             if (!enabled || document.hidden) return;
             const isNarrow = width < 768;
-            const isLightMobile = isNarrow || IS_TOUCH_DEVICE;
-            const minFrameMs = 16; // Smooth 60fps on both desktop and mobile
-            if (lastRenderTime && (now - lastRenderTime) < minFrameMs) {
-              rafId = requestAnimationFrame(drawFrame);
-              return;
-            }
-            lastRenderTime = now;
 
             const dt = (lastTime ? Math.min((now - lastTime) / 16.667, 2.0) : 1) * speedFactor;
             lastTime = now;
 
             ctx.clearRect(0, 0, width, height);
 
-            const linkDist = isLightMobile ? 76 : 96;
+            const linkDist = isNarrow ? 92 : 115;
             const linkDistSq = linkDist * linkDist;
-            const cursorDist = isLightMobile ? 0 : 190;
+            const cursorDist = isNarrow ? 150 : 195;
             const cursorDistSq = cursorDist * cursorDist;
             const rgb = accentRgb;
             const pCount = particles.length;
@@ -7674,7 +7674,7 @@
             linesNear.length = 0;
             const nearSq = linkDistSq * 0.22;
             const midSq = linkDistSq * 0.56;
-            const maxLinks = isLightMobile ? 3 : 5;
+            const maxLinks = isNarrow ? 4 : 5;
             for (let i = 0; i < pCount; i++) {
               const a = particles[i];
               const cx = (a.x / cellSize) | 0;
@@ -7765,34 +7765,31 @@
                 ctx.stroke();
               }
 
-              // Soft radial glow aura strictly for desktop mouse (NO visible touch circle/glow on mobile)
-              if (!pointer.isTouch && !IS_TOUCH_DEVICE) {
-                const auraR = isNarrow ? 75 : 95;
-                const grad = ctx.createRadialGradient(px, py, 0, px, py, auraR);
-                grad.addColorStop(0, "rgba(" + rgb + "," + (0.38 * pFade).toFixed(2) + ")");
-                grad.addColorStop(0.45, "rgba(" + rgb + "," + (0.12 * pFade).toFixed(2) + ")");
-                grad.addColorStop(1, "rgba(" + rgb + ",0)");
-                ctx.fillStyle = grad;
-                ctx.beginPath();
-                ctx.arc(px, py, auraR, 0, Math.PI * 2);
-                ctx.fill();
-              }
-            }
-
-            // Batched soft halos on desktop only (skipped on mobile to eliminate lag)
-            if (!isLightMobile) {
-              ctx.fillStyle = fillHalo;
+              // Soft radial glow aura for mouse (and lighter glow for active touch drag)
+              const auraR = pointer.isTouch ? 64 : (isNarrow ? 75 : 95);
+              const auraAlpha = pointer.isTouch ? 0.22 : 0.38;
+              const grad = ctx.createRadialGradient(px, py, 0, px, py, auraR);
+              grad.addColorStop(0, "rgba(" + rgb + "," + (auraAlpha * pFade).toFixed(2) + ")");
+              grad.addColorStop(0.45, "rgba(" + rgb + "," + (auraAlpha * 0.32 * pFade).toFixed(2) + ")");
+              grad.addColorStop(1, "rgba(" + rgb + ",0)");
+              ctx.fillStyle = grad;
               ctx.beginPath();
-              for (let i = 0; i < pCount; i++) {
-                const p = particles[i];
-                const gr = p.r * 2.4;
-                ctx.moveTo(p.x + gr, p.y);
-                ctx.arc(p.x, p.y, gr, 0, Math.PI * 2);
-              }
+              ctx.arc(px, py, auraR, 0, Math.PI * 2);
               ctx.fill();
             }
 
-            // Batched glowing particle dots (exact desktop dots on both desktop & mobile)
+            // Batched soft halos on both desktop & mobile (single GPU fill call)
+            ctx.fillStyle = fillHalo;
+            ctx.beginPath();
+            for (let i = 0; i < pCount; i++) {
+              const p = particles[i];
+              const gr = p.r * 2.4;
+              ctx.moveTo(p.x + gr, p.y);
+              ctx.arc(p.x, p.y, gr, 0, Math.PI * 2);
+            }
+            ctx.fill();
+
+            // Batched glowing particle dots (exact crisp dots on both desktop & mobile)
             ctx.fillStyle = fillDot;
             ctx.beginPath();
             for (let i = 0; i < pCount; i++) {
@@ -7834,25 +7831,38 @@
             resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; resize(); });
           }, { passive: true });
 
-          // Mouse pointer attraction (desktop)
-          if (!IS_TOUCH_DEVICE) {
-            window.addEventListener("pointermove", (e) => {
-              if (e.pointerType === "touch") return;
-              pointer.x = e.clientX;
-              pointer.y = e.clientY;
-              pointer.active = true;
-              pointer.isTouch = false;
-            }, { passive: true });
+          // Mouse pointer attraction (desktop & touchscreen laptops)
+          window.addEventListener("pointermove", (e) => {
+            if (e.pointerType === "touch") return;
+            pointer.x = e.clientX;
+            pointer.y = e.clientY;
+            pointer.active = true;
+            pointer.isTouch = false;
+          }, { passive: true });
 
-            function clearPointer() {
-              if (!pointer.isTouch) pointer.active = false;
-            }
-            document.documentElement.addEventListener("pointerleave", clearPointer, { passive: true });
-            document.documentElement.addEventListener("mouseleave", clearPointer, { passive: true });
-            window.addEventListener("blur", () => { pointer.active = false; }, { passive: true });
+          function clearPointer() {
+            if (!pointer.isTouch) pointer.active = false;
           }
+          document.documentElement.addEventListener("pointerleave", clearPointer, { passive: true });
+          document.documentElement.addEventListener("mouseleave", clearPointer, { passive: true });
+          window.addEventListener("blur", () => { pointer.active = false; }, { passive: true });
 
-          // Touch magnet disabled on mobile to keep scrolling and keyboard typing lag-free
+          // Smooth passive touch magnet on mobile (never blocks scrolling)
+          function updateTouchPointer(e) {
+            if (!e.touches || !e.touches.length) return;
+            const t = e.touches[0];
+            pointer.x = t.clientX;
+            pointer.y = t.clientY;
+            pointer.active = true;
+            pointer.isTouch = true;
+          }
+          function releaseTouchPointer() {
+            if (pointer.isTouch) pointer.active = false;
+          }
+          window.addEventListener("touchstart", updateTouchPointer, { passive: true });
+          window.addEventListener("touchmove", updateTouchPointer, { passive: true });
+          window.addEventListener("touchend", releaseTouchPointer, { passive: true });
+          window.addEventListener("touchcancel", releaseTouchPointer, { passive: true });
 
           document.addEventListener("visibilitychange", () => {
             if (document.hidden) stopLoop();
@@ -8126,15 +8136,20 @@
 
         async function fetchAdminPasswordHash() {
           if (state.firebaseReady && state.db) {
+            if (!getVerifiedUid()) {
+              await ensureFirebaseAuth();
+            }
             try {
               const snap = await state.db.ref("settings/adminPasswordHash").once("value");
               const val = snap.val();
-              return typeof val === "string" && val.trim() ? val.trim() : "";
-            } catch {
-              const fallback = await state.db.ref("settings/adminConfig/passwordHash").once("value").catch(() => null);
+              if (typeof val === "string" && val.trim()) return val.trim();
+            } catch {}
+            try {
+              const fallback = await state.db.ref("settings/adminConfig/passwordHash").once("value");
               const fVal = fallback && fallback.val();
-              return typeof fVal === "string" && fVal.trim() ? fVal.trim() : "";
-            }
+              if (typeof fVal === "string" && fVal.trim()) return fVal.trim();
+            } catch {}
+            return "";
           }
           try {
             return String(localStorage.getItem(STORAGE_KEYS.localAdminHash) || "").trim();
@@ -8144,8 +8159,12 @@
         }
 
         async function triggerSecretAdminFlow() {
-          const existingHash = await fetchAdminPasswordHash();
-          openAdminAuthModal(existingHash ? "login" : "setup");
+          try {
+            const existingHash = await fetchAdminPasswordHash();
+            openAdminAuthModal(existingHash ? "login" : "setup");
+          } catch {
+            showToast("Could not open Admin login. Please try again.");
+          }
         }
 
         async function completeAdminUnlock() {
@@ -12158,7 +12177,14 @@
             $("loginError").classList.add("hidden");
             const rawInput = $("loginNameInput").value.trim();
             if (rawInput === "@DMIN") {
-              await triggerSecretAdminFlow();
+              const submitBtn = $("loginSubmitBtn");
+              $("loginNameInput").value = "";
+              if (submitBtn) submitBtn.disabled = true;
+              try {
+                await triggerSecretAdminFlow();
+              } finally {
+                if (submitBtn) submitBtn.disabled = false;
+              }
               return;
             }
             const rawName = rawInput.slice(0, 40);
