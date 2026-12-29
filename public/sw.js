@@ -3,7 +3,7 @@
  * Never caches live Firebase Realtime Database traffic.
  */
 
-const CACHE_VERSION = 'kali-v30';
+const CACHE_VERSION = 'kali-v31';
 const APP_SHELL = [
   './',
   './index.html',
