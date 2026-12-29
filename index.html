@@ -135,6 +135,10 @@
         box-sizing: border-box;
       }
 
+      html {
+        background-color: var(--bg);
+      }
+
       html,
       body {
         margin: 0;
@@ -153,7 +157,7 @@
         height: 100dvh;
         max-height: 100dvh;
         overflow: hidden;
-        background-color: var(--bg);
+        background: transparent;
         display: flex;
         flex-direction: column;
         position: relative;
@@ -559,7 +563,8 @@
          ===================================================================== */
       .app-main {
         position: relative;
-        z-index: 5;
+        z-index: 10;
+        background: transparent;
         flex: 1;
         min-height: 0;
         width: 100%;
@@ -2448,14 +2453,14 @@
         html:not([data-mode="light"]) .dash-action-btn,
         html:not([data-mode="light"]) .net-subtabs,
         html:not([data-mode="light"]) .room-start-gate {
-          background: linear-gradient(155deg, rgba(22, 30, 48, 0.9), rgba(13, 17, 26, 0.88));
+          background: linear-gradient(155deg, rgba(22, 30, 48, 0.78), rgba(13, 17, 26, 0.74));
         }
         html:not([data-mode="light"]) .cat-card {
-          background: linear-gradient(145deg, var(--c-bg), rgba(13, 17, 26, 0.88) 68%);
+          background: linear-gradient(145deg, var(--c-bg), rgba(13, 17, 26, 0.72) 68%);
         }
         html:not([data-mode="light"]) .level-card,
         html:not([data-mode="light"]) .guide-card {
-          background: linear-gradient(145deg, var(--fn-bg), rgba(13, 17, 26, 0.88) 68%);
+          background: linear-gradient(145deg, var(--fn-bg), rgba(13, 17, 26, 0.72) 68%);
         }
         html:not([data-mode="light"]) .terminal-shell {
           background: rgba(7, 10, 18, 0.96);
@@ -2630,8 +2635,8 @@
       #bgCanvas {
         position: fixed;
         inset: 0;
-        width: 100%;
-        height: 100%;
+        width: 100vw;
+        height: 100vh;
         background: transparent;
         pointer-events: none;
         z-index: 0;
@@ -7382,9 +7387,9 @@
             return 1.0;
           }
 
-          // Original crisp, full-rate interactive particle mesh (desktop & mobile)
-          const PARTICLE_COUNT_MOBILE = 62;
-          const PARTICLE_COUNT_DESKTOP = 128;
+          // Original crisp, smooth 60fps interactive particle mesh (desktop & mobile)
+          const PARTICLE_COUNT_MOBILE = 65;
+          const PARTICLE_COUNT_DESKTOP = 120;
           const DPR_CAP_MOBILE = 1.5;
           const DPR_CAP_DESKTOP = 2.0;
           const RESTITUTION = 1.0; // Pure elastic bounce — zero speed loss on wall impact
@@ -7407,13 +7412,14 @@
           let lastTime = 0;
           let speedFactor = getAnimSpeedFactor();
           let enabled = state.prefs.bgAnim !== false;
+          let destroyed = false;
           let resizeRaf = 0;
           let accentRgb = "16, 240, 159";
-          let strokeFar = "rgba(16, 240, 159, 0.08)";
-          let strokeMid = "rgba(16, 240, 159, 0.16)";
-          let strokeNear = "rgba(16, 240, 159, 0.28)";
-          let fillHalo = "rgba(16, 240, 159, 0.16)";
-          let fillDot = "rgba(16, 240, 159, 0.88)";
+          let strokeFar = "rgba(16, 240, 159, 0.14)";
+          let strokeMid = "rgba(16, 240, 159, 0.24)";
+          let strokeNear = "rgba(16, 240, 159, 0.38)";
+          let fillHalo = "rgba(16, 240, 159, 0.22)";
+          let fillDot = "rgba(16, 240, 159, 0.94)";
 
           const pointer = {
             x: width * 0.5,
@@ -7453,11 +7459,11 @@
             const parsed = parseCssColorToRgb(raw);
             if (parsed) {
               accentRgb = parsed;
-              strokeFar = "rgba(" + parsed + ",0.08)";
-              strokeMid = "rgba(" + parsed + ",0.16)";
-              strokeNear = "rgba(" + parsed + ",0.28)";
-              fillHalo = "rgba(" + parsed + ",0.16)";
-              fillDot = "rgba(" + parsed + ",0.88)";
+              strokeFar = "rgba(" + parsed + ",0.14)";
+              strokeMid = "rgba(" + parsed + ",0.24)";
+              strokeNear = "rgba(" + parsed + ",0.38)";
+              fillHalo = "rgba(" + parsed + ",0.22)";
+              fillDot = "rgba(" + parsed + ",0.94)";
             }
           }
 
@@ -7496,36 +7502,38 @@
           }
 
           function resize() {
-            const nextW = window.innerWidth;
-            const nextH = window.innerHeight;
+            if (destroyed) return;
+            const rect = typeof canvas.getBoundingClientRect === "function" ? canvas.getBoundingClientRect() : null;
+            const nextW = Math.max(1, Math.round((rect && rect.width) || window.innerWidth || width || 320));
+            const nextH = Math.max(1, Math.round((rect && rect.height) || window.innerHeight || height || 480));
             const sameWidth = Math.abs(nextW - width) < 40;
             const active = document.activeElement;
             const isTyping = Boolean(
               active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable)
             );
-            const keyboardLikelyOpen = document.body.classList.contains("keyboard-open") || isTyping;
+            const keyboardLikelyOpen = document.body.classList.contains("keyboard-open") || (IS_TOUCH_DEVICE && isTyping);
             width = nextW;
             height = nextH;
-            // Preserve full logical world height on vertical-only mobile keyboard shrink so particles never bunch up
-            if (sameWidth && nextH < worldHeight && (keyboardLikelyOpen || IS_TOUCH_DEVICE)) {
-              // Keep worldHeight unchanged
+            // Preserve logical height only while a mobile virtual keyboard shrinks the viewport
+            if (sameWidth && nextH < worldHeight && keyboardLikelyOpen && IS_TOUCH_DEVICE) {
+              // Keep worldHeight unchanged while typing so particles never bunch up
             } else {
-              worldHeight = sameWidth ? Math.max(nextH, worldHeight) : nextH;
+              worldHeight = nextH;
             }
             dpr = Math.min(window.devicePixelRatio || 1, (IS_TOUCH_DEVICE || width < 768) ? DPR_CAP_MOBILE : DPR_CAP_DESKTOP);
-            canvas.width = Math.floor(width * dpr);
-            canvas.height = Math.floor(height * dpr);
+            canvas.width = Math.max(1, Math.floor(width * dpr));
+            canvas.height = Math.max(1, Math.floor(height * dpr));
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             for (let i = 0; i < particles.length; i++) {
-              if (particles[i].x > width) particles[i].x = Math.random() * width;
-              if (particles[i].y > worldHeight) particles[i].y = Math.random() * worldHeight;
+              if (particles[i].x < 0 || particles[i].x > width) particles[i].x = Math.random() * width;
+              if (particles[i].y < 0 || particles[i].y > worldHeight) particles[i].y = Math.random() * worldHeight;
             }
             seedParticles();
           }
 
           function drawFrame(now) {
             rafId = 0;
-            if (!enabled || document.hidden) return;
+            if (destroyed || !enabled || document.hidden) return;
             const isNarrow = width < 768;
 
             const dt = (lastTime ? Math.min((now - lastTime) / 16.667, 2.0) : 1) * speedFactor;
@@ -7533,9 +7541,9 @@
 
             ctx.clearRect(0, 0, width, height);
 
-            const linkDist = isNarrow ? 92 : 115;
+            const linkDist = isNarrow ? 105 : 128;
             const linkDistSq = linkDist * linkDist;
-            const cursorDist = isNarrow ? 150 : 195;
+            const cursorDist = isNarrow ? 155 : 200;
             const cursorDistSq = cursorDist * cursorDist;
             const rgb = accentRgb;
             const pCount = particles.length;
@@ -7803,7 +7811,7 @@
           }
 
           function startLoop() {
-            if (!enabled || document.hidden || rafId) return;
+            if (destroyed || !enabled || document.hidden || rafId) return;
             lastTime = 0;
             rafId = requestAnimationFrame(drawFrame);
           }
@@ -7813,6 +7821,7 @@
           }
 
           function setEnabled(next) {
+            if (destroyed) return;
             enabled = Boolean(next);
             canvas.classList.toggle("hidden-anim", !enabled);
             if (!enabled) {
@@ -7826,28 +7835,27 @@
             }
           }
 
-          window.addEventListener("resize", () => {
+          function handleResize() {
             if (resizeRaf) cancelAnimationFrame(resizeRaf);
             resizeRaf = requestAnimationFrame(() => { resizeRaf = 0; resize(); });
-          }, { passive: true });
+          }
 
-          // Mouse pointer attraction (desktop & touchscreen laptops)
-          window.addEventListener("pointermove", (e) => {
+          function handlePointerMove(e) {
             if (e.pointerType === "touch") return;
             pointer.x = e.clientX;
             pointer.y = e.clientY;
             pointer.active = true;
             pointer.isTouch = false;
-          }, { passive: true });
+          }
 
           function clearPointer() {
             if (!pointer.isTouch) pointer.active = false;
           }
-          document.documentElement.addEventListener("pointerleave", clearPointer, { passive: true });
-          document.documentElement.addEventListener("mouseleave", clearPointer, { passive: true });
-          window.addEventListener("blur", () => { pointer.active = false; }, { passive: true });
 
-          // Smooth passive touch magnet on mobile (never blocks scrolling)
+          function handleWindowBlur() {
+            pointer.active = false;
+          }
+
           function updateTouchPointer(e) {
             if (!e.touches || !e.touches.length) return;
             const t = e.touches[0];
@@ -7856,24 +7864,59 @@
             pointer.active = true;
             pointer.isTouch = true;
           }
+
           function releaseTouchPointer() {
             if (pointer.isTouch) pointer.active = false;
           }
+
+          function handleVisibilityChange() {
+            if (document.hidden) stopLoop();
+            else startLoop();
+          }
+
+          function handlePageShow() {
+            if (!destroyed && enabled && !document.hidden) {
+              resize();
+              startLoop();
+            }
+          }
+
+          function destroy() {
+            destroyed = true;
+            stopLoop();
+            if (resizeRaf) { cancelAnimationFrame(resizeRaf); resizeRaf = 0; }
+            window.removeEventListener("resize", handleResize);
+            window.removeEventListener("pointermove", handlePointerMove);
+            document.documentElement.removeEventListener("pointerleave", clearPointer);
+            document.documentElement.removeEventListener("mouseleave", clearPointer);
+            window.removeEventListener("blur", handleWindowBlur);
+            window.removeEventListener("touchstart", updateTouchPointer);
+            window.removeEventListener("touchmove", updateTouchPointer);
+            window.removeEventListener("touchend", releaseTouchPointer);
+            window.removeEventListener("touchcancel", releaseTouchPointer);
+            document.removeEventListener("visibilitychange", handleVisibilityChange);
+            window.removeEventListener("pagehide", stopLoop);
+            window.removeEventListener("pageshow", handlePageShow);
+          }
+
+          window.addEventListener("resize", handleResize, { passive: true });
+          window.addEventListener("pointermove", handlePointerMove, { passive: true });
+          document.documentElement.addEventListener("pointerleave", clearPointer, { passive: true });
+          document.documentElement.addEventListener("mouseleave", clearPointer, { passive: true });
+          window.addEventListener("blur", handleWindowBlur, { passive: true });
           window.addEventListener("touchstart", updateTouchPointer, { passive: true });
           window.addEventListener("touchmove", updateTouchPointer, { passive: true });
           window.addEventListener("touchend", releaseTouchPointer, { passive: true });
           window.addEventListener("touchcancel", releaseTouchPointer, { passive: true });
-
-          document.addEventListener("visibilitychange", () => {
-            if (document.hidden) stopLoop();
-            else startLoop();
-          });
+          document.addEventListener("visibilitychange", handleVisibilityChange);
+          window.addEventListener("pagehide", stopLoop, { passive: true });
+          window.addEventListener("pageshow", handlePageShow, { passive: true });
 
           refreshAccent();
           resize();
           setEnabled(enabled);
 
-          return { refreshAccent, setEnabled, refreshSpeed };
+          return { refreshAccent, setEnabled, refreshSpeed, destroy };
         }
 
 
@@ -12719,6 +12762,7 @@
           touchStreak();
           initRipples();
           initCursorTouchGlow();
+          if (bgCanvasCtrl && typeof bgCanvasCtrl.destroy === "function") bgCanvasCtrl.destroy();
           bgCanvasCtrl = initBgCanvas();
           applyPrefs();
           syncSoundUI();
