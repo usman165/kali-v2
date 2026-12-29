@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Kali Basics — Network Vault</title>
     <script>
-      const MAINTENANCE_MODE = true;
+      const MAINTENANCE_MODE = false;
       window.__MAINTENANCE_MODE__ = MAINTENANCE_MODE;
       if (MAINTENANCE_MODE) {
         document.documentElement.classList.add("maintenance-active");
@@ -5064,27 +5064,86 @@
               <button type="button" class="btn btn-danger btn-sm ripple-host" id="resetDbBtn">Reset / Clear Database</button>
             </div>
 
+            <div class="helper-text" id="adminAuthUidHint" style="margin:6px 0 8px; word-break:break-all;">Your Verified Auth UID: <strong id="adminAuthUidText">Signing in...</strong></div>
+
             <div class="hidden" id="rulesBox">
               <pre class="code-snippet">{
   "rules": {
+    "admins": {
+      ".read": "auth != null &amp;&amp; (root.child('admins').child(auth.uid).val() === true)",
+      "$uid": {
+        ".read": "auth != null &amp;&amp; auth.uid === $uid",
+        ".write": "false"
+      }
+    },
     "settings": {
-      "headline": { ".read": true, ".write": true },
-      "chatLocked": { ".read": true, ".write": true },
-      "roomStarted": { ".read": true, ".write": true }
+      "headline": { ".read": true, ".write": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true" },
+      "chatLocked": { ".read": true, ".write": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true" },
+      "roomStarted": { ".read": true, ".write": "auth != null &amp;&amp; !root.child('blockedUsers').child(auth.uid).child('blocked').exists()" }
     },
     "stats": {
-      "totalInstalls": { ".read": true, ".write": true }
+      "totalInstalls": {
+        ".read": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true",
+        ".write": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true"
+      }
     },
-    "installs": { ".read": true, "$installId": { ".write": true } },
-    "members": { ".read": true, "$uid": { ".write": true } },
-    "blockedUsers": { ".read": true, "$uid": { ".write": true } },
-    "userUpdates": { "$uid": { ".read": true, ".write": true } },
-    "reports": { ".read": true, ".write": true },
-    "discussion": { ".read": true, ".write": true },
-    "private_chats": { ".read": true, ".write": true }
+    "installs": {
+      ".read": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true",
+      "$installId": {
+        ".write": "auth != null &amp;&amp; ((!data.exists() &amp;&amp; $installId === auth.uid) || root.child('admins').child(auth.uid).val() === true)"
+      }
+    },
+    "members": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null &amp;&amp; ((auth.uid === $uid &amp;&amp; !root.child('blockedUsers').child(auth.uid).child('blocked').exists()) || root.child('admins').child(auth.uid).val() === true)",
+        "role": { ".validate": "newData.val() === 'user' || (root.child('admins').child(auth.uid).val() === true &amp;&amp; newData.val() === 'admin')" },
+        "name": { ".validate": "newData.isString() &amp;&amp; newData.val().length &gt;= 2 &amp;&amp; newData.val().length &lt;= 40" },
+        "xp": { ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 50000 &amp;&amp; (root.child('admins').child(auth.uid).val() === true || !data.exists() &amp;&amp; newData.val() &lt;= 100 || (data.exists() &amp;&amp; newData.val() &gt;= data.val() &amp;&amp; newData.val() &lt;= data.val() + 100))" },
+        "completedCount": { ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 40" },
+        "streak": { ".validate": "newData.isNumber() &amp;&amp; newData.val() &gt;= 0 &amp;&amp; newData.val() &lt;= 3650" }
+      }
+    },
+    "blockedUsers": {
+      ".read": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null &amp;&amp; (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true"
+      }
+    },
+    "userUpdates": {
+      "$uid": {
+        ".read": "auth != null &amp;&amp; (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true",
+        "$updateId": {
+          "read": { ".write": "auth != null &amp;&amp; auth.uid === $uid" },
+          "readAt": { ".write": "auth != null &amp;&amp; auth.uid === $uid" }
+        }
+      }
+    },
+    "reports": {
+      ".read": "auth != null &amp;&amp; (root.child('admins').child(auth.uid).val() === true || (query.orderByChild === 'userId' &amp;&amp; query.equalTo === auth.uid))",
+      ".indexOn": ["userId"],
+      "$reportId": {
+        ".write": "auth != null &amp;&amp; (root.child('admins').child(auth.uid).val() === true || (!data.exists() &amp;&amp; newData.child('userId').val() === auth.uid &amp;&amp; !root.child('blockedUsers').child(auth.uid).child('blocked').exists() &amp;&amp; newData.child('message').val().length &gt;= 4 &amp;&amp; newData.child('message').val().length &lt;= 400))"
+      }
+    },
+    "discussion": {
+      ".read": "auth != null",
+      "$msgId": {
+        ".write": "auth != null &amp;&amp; (root.child('admins').child(auth.uid).val() === true || (!data.exists() &amp;&amp; newData.exists() &amp;&amp; !root.child('blockedUsers').child(auth.uid).child('blocked').exists() &amp;&amp; (root.child('settings/chatLocked').val() !== true) &amp;&amp; newData.child('senderId').val() === auth.uid &amp;&amp; newData.child('role').val() === 'user' &amp;&amp; newData.child('text').isString() &amp;&amp; newData.child('text').val().length &gt;= 1 &amp;&amp; newData.child('text').val().length &lt;= 400) || (data.exists() &amp;&amp; !newData.exists() &amp;&amp; data.child('senderId').val() === auth.uid))"
+      }
+    },
+    "private_chats": {
+      ".read": "auth != null &amp;&amp; root.child('admins').child(auth.uid).val() === true",
+      "$pairId": {
+        ".read": "auth != null &amp;&amp; (root.child('admins').child(auth.uid).val() === true || $pairId.contains(auth.uid))",
+        ".write": "auth != null &amp;&amp; (root.child('admins').child(auth.uid).val() === true || ($pairId.contains(auth.uid) &amp;&amp; !root.child('blockedUsers').child(auth.uid).child('blocked').exists()))"
+      }
+    }
   }
 }</pre>
-              <p class="helper-text">Paste in Firebase Console &gt; Realtime Database &gt; Rules (Spark free tier).</p>
+              <p class="helper-text">Enable <strong>Authentication &gt; Sign-in method &gt; Anonymous</strong> in Firebase Console, add your Admin UID under <code>admins/{YOUR_UID}: true</code>, then paste these rules in <strong>Realtime Database &gt; Rules</strong>.</p>
             </div>
           </div>
 
@@ -5178,7 +5237,7 @@
                 type="text"
                 id="discussionInput"
                 class="chat-input"
-                maxlength="500"
+                maxlength="400"
                 placeholder="Write anonymously..."
                 autocomplete="off"
                 autocorrect="off"
@@ -5635,7 +5694,7 @@
             type="text"
             id="dmInput"
             class="chat-input"
-            maxlength="500"
+            maxlength="400"
             placeholder="Type a private message..."
             autocomplete="off"
             autocorrect="off"
@@ -5840,8 +5899,9 @@
     <div class="offline-pill hidden" id="offlinePill"><span class="offline-dot"></span><span>Offline Mode — Learn &amp; Terminal ready · Room waits for internet</span></div>
     <div class="toast-container" id="toastContainer"></div>
 
-    <!-- Firebase v10 Compat SDK from CDN -->
+    <!-- Firebase v10 Compat SDK from CDN (App, Auth & Realtime Database) -->
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
     <script>
@@ -5865,9 +5925,16 @@
 };
 
         // =====================================================================
-        //  STEP 2: SET YOUR ADMIN PASSWORD HERE
+        //  STEP 2: ADMIN SECURITY CONSTANTS
+        //  Note: Add your verified Firebase Auth UID to RTDB at admins/{uid}: true
+        //  so Firebase Security Rules enforce Admin privileges server-side.
         // =====================================================================
-        const ADMIN_PASSWORD = "@usman6254";
+        const ADMIN_PASSKEY_SHA256 = "5f0484979a36eb8f9f94f04d254b76d8d6f75d843035926b5ab2108a551bd26f";
+        const CHAT_COOLDOWN_MS = 3000;
+        const MAX_CHAT_LENGTH = 400;
+        const MAX_XP_PER_UPDATE = 100;
+        const MAX_VALID_XP = 50000;
+        const MAX_STREAK_DAYS = 3650;
         // =====================================================================
 
         const DEFAULT_HEADLINE = "Welcome to Kali Basics — Network Vault. Type commands and clear levels!";
@@ -5897,7 +5964,8 @@
           localUserUpdates: "kv_local_user_updates_v1",
           notifiedUserUpdates: "kv_notified_user_updates_v1",
           appliedUserPatches: "kv_applied_user_patches_v1",
-          notifiedReportStates: "kv_notified_report_states_v1"
+          notifiedReportStates: "kv_notified_report_states_v1",
+          lastChatSentAt: "kv_last_chat_sent_at_v1"
         };
 
         const ACCENT_SWATCHES = [
@@ -6367,7 +6435,18 @@
           headline: { text: DEFAULT_HEADLINE, updatedAt: null, updatedBy: "" },
           headlineInitialized: false,
           firebaseReady: false,
+          authReady: false,
+          auth: null,
+          authUid: "",
+          adminUidVerified: false,
+          sessionAdminVerified: false,
           db: null,
+          reportsRef: null,
+          reportsScope: "",
+          blockedRef: null,
+          blockedScope: "",
+          adminStatsSubscribed: false,
+          lastSyncedXp: null,
           swReg: null,
           deferredPrompt: null,
           visibleStartMs: null,
@@ -6471,10 +6550,68 @@
           return nextCount;
         }
 
+        function sanitizeSafeUrl(raw) {
+          const s = String(raw || "").trim();
+          if (!s) return "";
+          if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(s)) return s;
+          if (/^data:image\/svg\+xml;charset=utf-8,/i.test(s)) return s;
+          if (/^blob:/i.test(s)) return s;
+          if (s.startsWith("./") || s.startsWith("/")) return s;
+          try {
+            const u = new URL(s, window.location.origin);
+            if (u.protocol === "https:" || u.protocol === "http:") return u.href;
+          } catch {}
+          return "";
+        }
+
+        async function sha256Hex(text) {
+          if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
+            const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text || "")));
+            return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+          }
+          return "";
+        }
+
+        async function verifyAdminPasskey(input) {
+          const digest = await sha256Hex(String(input || ""));
+          return Boolean(digest && digest === ADMIN_PASSKEY_SHA256);
+        }
+
+        function getVerifiedUid() {
+          if (state.authUid) return String(state.authUid);
+          if (state.firebaseReady && state.auth && state.auth.currentUser && state.auth.currentUser.uid) {
+            state.authUid = String(state.auth.currentUser.uid);
+            return state.authUid;
+          }
+          return state.session && state.session.id ? String(state.session.id) : "";
+        }
+
+        function sanitizeXpForSync(rawXp, prevXp, allowAdminJump) {
+          const n = Math.floor(Number(rawXp) || 0);
+          if (!Number.isFinite(n) || n < 0) return Math.max(0, Math.floor(Number(prevXp) || 0));
+          const bounded = Math.min(MAX_VALID_XP, n);
+          if (allowAdminJump || prevXp === null || prevXp === undefined || !Number.isFinite(Number(prevXp))) {
+            return bounded;
+          }
+          const prev = Math.max(0, Math.floor(Number(prevXp)));
+          if (bounded < prev) return prev;
+          if (bounded > prev + MAX_XP_PER_UPDATE) {
+            return prev + MAX_XP_PER_UPDATE;
+          }
+          return bounded;
+        }
+
+        function sanitizeStreak(val) {
+          const n = Math.floor(Number(val) || 0);
+          if (!Number.isFinite(n) || n < 0) return 0;
+          return Math.min(MAX_STREAK_DAYS, n);
+        }
+
         function calcXp() {
           const levelXp = ALL_LEVELS.reduce((sum, l) => sum + (state.completed.has(l.id) ? l.xp : 0), 0);
-          const bonus = Number(state.speedRun && state.speedRun.bonusXp) || 0;
-          return levelXp + bonus;
+          const rawBonus = Math.floor(Number(state.speedRun && state.speedRun.bonusXp) || 0);
+          const bonus = Math.max(-levelXp, Math.min(MAX_VALID_XP - levelXp, rawBonus));
+          return Math.max(0, Math.min(MAX_VALID_XP, levelXp + bonus));
         }
 
         function getRankByXp(xp) {
@@ -7356,19 +7493,85 @@
           );
         }
 
+        async function ensureFirebaseAuth() {
+          if (!state.firebaseReady || typeof firebase.auth !== "function") return "";
+          if (!state.auth) state.auth = firebase.auth();
+          if (state.auth.currentUser && state.auth.currentUser.uid) {
+            state.authUid = String(state.auth.currentUser.uid);
+            state.authReady = true;
+            return state.authUid;
+          }
+          try {
+            const cred = await state.auth.signInAnonymously();
+            state.authUid = cred && cred.user ? String(cred.user.uid) : "";
+            state.authReady = Boolean(state.authUid);
+            return state.authUid;
+          } catch (err) {
+            console.warn("Firebase Anonymous Auth error:", err);
+            return "";
+          }
+        }
+
+        async function checkAdminUidStatus(uid) {
+          if (!state.db || !uid) return false;
+          try {
+            const snap = await state.db.ref("admins/" + uid).once("value");
+            const isAdm = snap.val() === true;
+            state.adminUidVerified = isAdm;
+            if (isAdm) {
+              state.sessionAdminVerified = true;
+              if (state.session) {
+                state.session.id = uid;
+                state.session.role = "admin";
+              }
+            }
+            return isAdm;
+          } catch {
+            return false;
+          }
+        }
+
         function initFirebase() {
           if (isFirebaseConfigured()) {
             try {
               if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
               state.db = firebase.database();
               state.firebaseReady = true;
-              $("networkSyncState").textContent = "Live Firebase";
-              $("firebaseNotice").classList.add("hidden");
-              subscribeFirebase();
-              if (state.pendingInstallSource) {
-                trackUniqueInstall(state.pendingInstallSource);
-              } else if (isStandaloneMode()) {
-                trackUniqueInstall("standalone");
+              if (typeof firebase.auth === "function") {
+                state.auth = firebase.auth();
+                $("networkSyncState").textContent = "Authenticating...";
+                $("firebaseNotice").classList.add("hidden");
+                ensureFirebaseAuth().then(async (uid) => {
+                  const uidEl = $("adminAuthUidText");
+                  if (uidEl) uidEl.textContent = uid || "Enable Anonymous Auth in Firebase Console";
+                  if (uid) {
+                    if (state.session && state.session.id !== uid) {
+                      state.session.id = uid;
+                      saveJSON(STORAGE_KEYS.session, state.session);
+                    }
+                    await checkAdminUidStatus(uid);
+                    // Never trust a localStorage-spoofed admin role without server or passkey verification
+                    if (state.session && state.session.role === "admin" && !state.adminUidVerified && !state.sessionAdminVerified) {
+                      state.session.role = "user";
+                      saveJSON(STORAGE_KEYS.session, state.session);
+                    }
+                    $("networkSyncState").textContent = "Live Firebase";
+                  } else {
+                    $("networkSyncState").textContent = "Auth required";
+                  }
+                  subscribeFirebase();
+                  if (state.session) registerMember(state.session);
+                  updateSessionUI();
+                  if (state.pendingInstallSource) {
+                    trackUniqueInstall(state.pendingInstallSource);
+                  } else if (isStandaloneMode()) {
+                    trackUniqueInstall("standalone");
+                  }
+                });
+              } else {
+                $("networkSyncState").textContent = "Live Firebase";
+                $("firebaseNotice").classList.add("hidden");
+                subscribeFirebase();
               }
               return;
             } catch (err) {
@@ -7400,6 +7603,90 @@
           renderAdminDmMonitor();
           renderUserUpdatesUI();
           enforceBlockedState();
+        }
+
+        function syncReportsSubscription() {
+          if (!state.firebaseReady || !state.db) return;
+          const isAdmin = isCurrentUserAdmin();
+          const uid = getVerifiedUid();
+          const desiredScope = isAdmin ? "admin_all" : (uid ? ("user:" + uid) : "none");
+          if (state.reportsRef && state.reportsScope === desiredScope) return;
+          if (state.reportsRef) {
+            try { state.reportsRef.off(); } catch {}
+            state.reportsRef = null;
+          }
+          state.reportsScope = desiredScope;
+          if (desiredScope === "none") {
+            state.reports = [];
+            renderAdminReports();
+            return;
+          }
+          // Privacy hardening: Only Admin UID reads full reports inbox; users read strictly their own reports
+          const ref = isAdmin
+            ? state.db.ref("reports")
+            : state.db.ref("reports").orderByChild("userId").equalTo(uid);
+          state.reportsRef = ref;
+          ref.on("value", (snap) => {
+            state.reports = normalizeReportsMap(snap.val() || {});
+            renderAdminReports();
+            checkUserReportStatusNotifications(state.reports);
+            markPendingReportsSeenIfVisible();
+          }, () => {
+            state.reports = [];
+            renderAdminReports();
+          });
+        }
+
+        function syncBlockedSubscription() {
+          if (!state.firebaseReady || !state.db) return;
+          const isAdmin = isCurrentUserAdmin();
+          const uid = getVerifiedUid();
+          const desiredScope = isAdmin ? "admin_all" : (uid ? ("user:" + uid) : "none");
+          if (state.blockedRef && state.blockedScope === desiredScope) return;
+          if (state.blockedRef) {
+            try { state.blockedRef.off(); } catch {}
+            state.blockedRef = null;
+          }
+          state.blockedScope = desiredScope;
+          if (desiredScope === "none") return;
+          if (isAdmin) {
+            const ref = state.db.ref("blockedUsers");
+            state.blockedRef = ref;
+            ref.on("value", (snap) => {
+              const val = snap.val();
+              state.blockedUsers = val && typeof val === "object" ? val : {};
+              saveJSON(STORAGE_KEYS.localBlockedUsers, state.blockedUsers);
+              enforceBlockedState();
+              renderNetwork();
+              renderAdminReports();
+            }, () => {});
+          } else {
+            const ref = state.db.ref("blockedUsers/" + uid);
+            state.blockedRef = ref;
+            ref.on("value", (snap) => {
+              const val = snap.val();
+              const next = {};
+              if (val && (val === true || val.blocked === true)) next[uid] = val;
+              state.blockedUsers = next;
+              saveJSON(STORAGE_KEYS.localBlockedUsers, state.blockedUsers);
+              enforceBlockedState();
+            }, () => {});
+          }
+        }
+
+        function syncAdminStatsSubscription() {
+          if (!state.firebaseReady || !state.db || !isCurrentUserAdmin() || state.adminStatsSubscribed) return;
+          state.adminStatsSubscribed = true;
+          state.db.ref("stats/totalInstalls").on("value", (snap) => {
+            state.installsFromStat = Number(snap.val()) || 0;
+            state.totalInstalls = Math.max(state.installsFromStat, state.installsFromNode);
+            renderTotalInstalls();
+          }, () => {});
+          state.db.ref("installs").on("value", (snap) => {
+            state.installsFromNode = snap.exists() ? snap.numChildren() : 0;
+            state.totalInstalls = Math.max(state.installsFromStat, state.installsFromNode);
+            renderTotalInstalls();
+          }, () => {});
         }
 
         function subscribeFirebase() {
@@ -7446,67 +7733,42 @@
             state.members = snap.val() || {};
             renderNetwork();
             if (state.discussion.length) renderDiscussion(false);
-          });
-
-          // Real-time Total Installs counter (shown strictly in Admin Control Panel)
-          state.db.ref("stats/totalInstalls").on("value", (snap) => {
-            state.installsFromStat = Number(snap.val()) || 0;
-            state.totalInstalls = Math.max(state.installsFromStat, state.installsFromNode);
-            renderTotalInstalls();
-          });
-
-          state.db.ref("installs").on("value", (snap) => {
-            state.installsFromNode = snap.exists() ? snap.numChildren() : 0;
-            state.totalInstalls = Math.max(state.installsFromStat, state.installsFromNode);
-            renderTotalInstalls();
-          });
-
-          // Real-time User Reports (Admin inbox + User real-time status notifications)
-          state.db.ref("reports").on("value", (snap) => {
-            state.reports = normalizeReportsMap(snap.val() || {});
-            renderAdminReports();
-            checkUserReportStatusNotifications(state.reports);
-            markPendingReportsSeenIfVisible();
-          });
-
-          // Real-time Blocked Users (instant enforcement & Admin toggle sync)
-          state.db.ref("blockedUsers").on("value", (snap) => {
-            const val = snap.val();
-            state.blockedUsers = val && typeof val === "object" ? val : {};
-            saveJSON(STORAGE_KEYS.localBlockedUsers, state.blockedUsers);
-            enforceBlockedState();
-            renderNetwork();
-            renderAdminReports();
-          });
+          }, () => {});
 
           // Anonymous Room: strictly latest 100 messages for fast performance
           state.db.ref("discussion").limitToLast(100).on("value", (snap) => {
             const prevLen = state.discussion.length;
             state.discussion = normalizeDiscussionMap(snap.val() || {});
             renderDiscussion(state.discussion.length > prevLen);
-          });
+          }, () => {});
 
+          syncReportsSubscription();
+          syncBlockedSubscription();
+          syncAdminStatsSubscription();
           syncAdminDmSubscription();
           syncUserUpdatesSubscription();
         }
 
         function syncProgressToFirebase() {
-          if (!state.session) return;
-          const count = state.completed.size;
-          const xp = calcXp();
+          if (!state.session || isCurrentUserBlocked()) return;
+          const uid = getVerifiedUid();
+          if (!uid) return;
+          const count = Math.max(0, Math.min(ALL_LEVELS.length, state.completed.size));
+          const xp = sanitizeXpForSync(calcXp(), state.lastSyncedXp, isCurrentUserAdmin());
+          state.lastSyncedXp = xp;
           const rank = getRankByXp(xp);
-          const streak = getStreakCount();
+          const streak = sanitizeStreak(getStreakCount());
           if (state.firebaseReady && state.db) {
             try {
-              state.db.ref("members/" + state.session.id).update({ completedCount: count, xp: xp, rank: rank, streak: streak });
+              state.db.ref("members/" + uid).update({ completedCount: count, xp: xp, rank: rank, streak: streak });
             } catch {}
           } else {
             const local = loadJSON(STORAGE_KEYS.localMembers, {});
-            if (local[state.session.id]) {
-              local[state.session.id].completedCount = count;
-              local[state.session.id].xp = xp;
-              local[state.session.id].rank = rank;
-              local[state.session.id].streak = streak;
+            if (local[uid]) {
+              local[uid].completedCount = count;
+              local[uid].xp = xp;
+              local[uid].rank = rank;
+              local[uid].streak = streak;
               saveJSON(STORAGE_KEYS.localMembers, local);
               state.members = local;
             }
@@ -7722,15 +7984,21 @@
           const preset = ICON_PRESETS.find((p) => p.id === state.prefs.iconPreset) || ICON_PRESETS[0];
           const renderMark = (el, px) => {
             if (!el) return;
-            if (state.prefs.iconImage) el.innerHTML = '<img src="' + esc(state.prefs.iconImage) + '" alt="Icon" />';
-            else el.innerHTML = '<svg width="' + px + '" height="' + px + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' + preset.paths + "</svg>";
+            if (state.prefs.iconImage) {
+              const safeImg = sanitizeSafeUrl(state.prefs.iconImage);
+              if (safeImg) el.innerHTML = '<img src="' + esc(safeImg) + '" alt="Icon" />';
+              else el.innerHTML = '<svg width="' + px + '" height="' + px + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' + preset.paths + "</svg>";
+            } else {
+              el.innerHTML = '<svg width="' + px + '" height="' + px + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' + preset.paths + "</svg>";
+            }
           };
           renderMark($("headerBrandMark"), 16);
           renderMark($("loginBrandMark"), 21);
           renderMark($("welcomeBrandMark"), 26);
 
           const gateLogoImg = $("installGateLogoImg");
-          const svgFallbackUrl = state.prefs.iconImage || ("data:image/svg+xml;charset=utf-8," + encodeURIComponent(buildPresetIconSvg(state.prefs.iconPreset, swatch.hex)));
+          const safeCustomImg = sanitizeSafeUrl(state.prefs.iconImage);
+          const svgFallbackUrl = safeCustomImg || ("data:image/svg+xml;charset=utf-8," + encodeURIComponent(buildPresetIconSvg(state.prefs.iconPreset, swatch.hex)));
           if (gateLogoImg) {
             gateLogoImg.setAttribute("src", isDefault ? "./public/icon-192.png" : svgFallbackUrl);
             gateLogoImg.setAttribute("alt", name + " Logo");
@@ -7882,7 +8150,9 @@
         const RUNAWAY_LABELS = ["Nope!", "Can't catch me!", "Too slow! 😜", "Nice try!", "Almost! 😂", "Stay here!"];
 
         function isCurrentUserAdmin() {
-          return Boolean(state.session && state.session.role === "admin");
+          if (!state.session || state.session.role !== "admin") return false;
+          if (!state.firebaseReady) return Boolean(state.sessionAdminVerified);
+          return Boolean(state.adminUidVerified || state.sessionAdminVerified);
         }
 
         function resetLogoutBtnPosition() {
@@ -8000,35 +8270,46 @@
         }
 
         async function registerMember(session) {
+          if (!session) return;
+          const uid = getVerifiedUid() || session.id;
+          if (!uid || isCurrentUserBlocked()) return;
+          session.id = uid;
+          const safeRole = isCurrentUserAdmin() ? "admin" : "user";
+          session.role = safeRole;
+          const safeName = String(session.name || "Member").trim().slice(0, 40) || "Member";
           const now = Date.now();
-          const xp = calcXp();
+          const xp = sanitizeXpForSync(calcXp(), state.lastSyncedXp, isCurrentUserAdmin());
+          state.lastSyncedXp = xp;
           const rank = getRankByXp(xp);
-          const streak = touchStreak();
+          const streak = sanitizeStreak(touchStreak());
           const chatColor = await ensureUserChatColor(session);
           if (state.firebaseReady && state.db) {
             try {
-              const ref = state.db.ref("members/" + session.id);
+              const ref = state.db.ref("members/" + uid);
               const snap = await ref.once("value");
               if (snap.exists()) {
+                const exXp = Number((snap.val() || {}).xp) || 0;
+                const validatedXp = sanitizeXpForSync(xp, exXp, isCurrentUserAdmin());
+                state.lastSyncedXp = validatedXp;
                 await ref.update({
-                  name: session.name,
-                  role: session.role,
+                  name: safeName,
+                  role: safeRole,
                   chatColor: chatColor,
-                  completedCount: state.completed.size,
-                  xp: xp,
-                  rank: rank,
+                  completedCount: Math.max(0, Math.min(ALL_LEVELS.length, state.completed.size)),
+                  xp: validatedXp,
+                  rank: getRankByXp(validatedXp),
                   streak: streak,
                   lastSeen: firebase.database.ServerValue.TIMESTAMP
                 });
               } else {
                 await ref.set({
-                  id: session.id,
-                  name: session.name,
-                  role: session.role,
+                  id: uid,
+                  name: safeName,
+                  role: safeRole,
                   chatColor: chatColor,
                   joinDate: firebase.database.ServerValue.TIMESTAMP,
                   activeSeconds: 0,
-                  completedCount: state.completed.size,
+                  completedCount: Math.max(0, Math.min(ALL_LEVELS.length, state.completed.size)),
                   xp: xp,
                   rank: rank,
                   streak: streak,
@@ -8040,15 +8321,15 @@
             }
           } else {
             const local = loadJSON(STORAGE_KEYS.localMembers, {});
-            const ex = local[session.id];
-            local[session.id] = {
-              id: session.id,
-              name: session.name,
-              role: session.role,
+            const ex = local[uid];
+            local[uid] = {
+              id: uid,
+              name: safeName,
+              role: safeRole,
               chatColor: chatColor,
               joinDate: ex ? ex.joinDate : now,
               activeSeconds: ex ? ex.activeSeconds || 0 : 0,
-              completedCount: state.completed.size,
+              completedCount: Math.max(0, Math.min(ALL_LEVELS.length, state.completed.size)),
               xp: xp,
               rank: rank,
               streak: streak,
@@ -8084,7 +8365,7 @@
           $("loginModal").classList.add("hidden");
           $("profileName").textContent = s.name;
           $("profileAvatar").textContent = getInitials(s.name);
-          const isAdmin = s.role === "admin";
+          const isAdmin = isCurrentUserAdmin();
           const roleParts = [isAdmin ? "Admin · Full access" : "Member"];
           if (!isAdmin && s.badge) roleParts.push(s.badge);
           if (!isAdmin && s.memberStatus) roleParts.push(s.memberStatus);
@@ -8092,8 +8373,13 @@
           $("adminControlPanel").classList.toggle("hidden", !isAdmin);
           $("adminReportsPanel").classList.toggle("hidden", !isAdmin);
           $("adminDmMonitorPanel").classList.toggle("hidden", !isAdmin);
+          const uidHintEl = $("adminAuthUidText");
+          if (uidHintEl && isAdmin) uidHintEl.textContent = getVerifiedUid() || "Not authenticated";
           $("networkSubtitle").textContent = isAdmin ? "Monitor members, reports, active time & private chats" : "Members directory & anonymous color chat";
           $("directoryDesc").textContent = isAdmin ? "Active time, manage users & tap to open a private chat" : "Tap any member to start a private 1-on-1 chat";
+          syncReportsSubscription();
+          syncBlockedSubscription();
+          syncAdminStatsSubscription();
           syncAdminDmSubscription();
           syncUserUpdatesSubscription();
           renderNetwork();
@@ -8120,21 +8406,26 @@
         }
 
         function flushActiveSeconds(keepRunning) {
-          if (!state.session || state.visibleStartMs === null) return;
+          if (!state.session || state.visibleStartMs === null || isCurrentUserBlocked()) return;
           const now = Date.now();
-          const delta = Math.floor((now - state.visibleStartMs) / 1000);
+          const delta = Math.min(300, Math.floor((now - state.visibleStartMs) / 1000));
           if (delta < 1) { if (!keepRunning) state.visibleStartMs = null; return; }
           state.visibleStartMs = keepRunning ? now : null;
-          const uid = state.session.id;
-          const streak = getStreakCount();
+          const uid = getVerifiedUid();
+          if (!uid) return;
+          const streak = sanitizeStreak(getStreakCount());
+          const xp = sanitizeXpForSync(calcXp(), state.lastSyncedXp, isCurrentUserAdmin());
+          state.lastSyncedXp = xp;
+          const completedCount = Math.max(0, Math.min(ALL_LEVELS.length, state.completed.size));
+          const safeRole = isCurrentUserAdmin() ? "admin" : "user";
           if (state.firebaseReady && state.db) {
             try {
               state.db.ref("members/" + uid).update({
-                name: state.session.name,
-                role: state.session.role,
+                name: String(state.session.name || "Member").slice(0, 40),
+                role: safeRole,
                 activeSeconds: firebase.database.ServerValue.increment(delta),
-                completedCount: state.completed.size,
-                xp: calcXp(),
+                completedCount: completedCount,
+                xp: xp,
                 streak: streak,
                 lastSeen: firebase.database.ServerValue.TIMESTAMP
               });
@@ -8142,11 +8433,11 @@
           } else {
             const local = loadJSON(STORAGE_KEYS.localMembers, {});
             if (!local[uid]) {
-              local[uid] = { id: uid, name: state.session.name, role: state.session.role, joinDate: now, activeSeconds: 0, completedCount: 0, xp: 0, streak: streak, lastSeen: now };
+              local[uid] = { id: uid, name: state.session.name, role: safeRole, joinDate: now, activeSeconds: 0, completedCount: 0, xp: 0, streak: streak, lastSeen: now };
             }
             local[uid].activeSeconds = (Number(local[uid].activeSeconds) || 0) + delta;
-            local[uid].completedCount = state.completed.size;
-            local[uid].xp = calcXp();
+            local[uid].completedCount = completedCount;
+            local[uid].xp = xp;
             local[uid].streak = streak;
             local[uid].lastSeen = now;
             saveJSON(STORAGE_KEYS.localMembers, local);
@@ -8406,14 +8697,14 @@
 
         function isCurrentUserBlocked() {
           if (isCurrentUserAdmin()) return false;
-          const uid = state.session && state.session.id ? String(state.session.id) : "";
+          const uid = getVerifiedUid();
           const devId = typeof getOrCreateInstallId === "function" ? getOrCreateInstallId() : "";
           return (uid && isUserBlocked(uid)) || (devId && isUserBlocked(devId));
         }
 
         function getCurrentBlockRecord() {
           if (isCurrentUserAdmin()) return null;
-          const uid = state.session && state.session.id ? String(state.session.id) : "";
+          const uid = getVerifiedUid();
           const devId = typeof getOrCreateInstallId === "function" ? getOrCreateInstallId() : "";
           if (uid && isUserBlocked(uid)) return state.blockedUsers[uid];
           if (devId && isUserBlocked(devId)) return state.blockedUsers[devId];
@@ -8516,8 +8807,7 @@
         }
 
         function getCurrentUpdateUserId() {
-          if (state.session && state.session.id) return String(state.session.id);
-          return typeof getOrCreateInstallId === "function" ? getOrCreateInstallId() : "";
+          return getVerifiedUid() || (typeof getOrCreateInstallId === "function" ? getOrCreateInstallId() : "");
         }
 
         function loadLocalUserUpdatesForCurrentUser() {
@@ -8915,8 +9205,7 @@
         //  User Reports & Real-Time Admin Reports Inbox
         // =====================================================================
         function getReportUserId() {
-          if (state.session && state.session.id) return String(state.session.id);
-          return typeof getOrCreateInstallId === "function" ? getOrCreateInstallId() : "";
+          return getVerifiedUid() || (typeof getOrCreateInstallId === "function" ? getOrCreateInstallId() : "");
         }
 
         function loadNotifiedReportStates() {
@@ -9522,7 +9811,9 @@
         }
 
         function startChatCooldown(seconds) {
-          state.chatCooldownUntil = Date.now() + seconds * 1000;
+          const until = Date.now() + seconds * 1000;
+          state.chatCooldownUntil = until;
+          saveJSON(STORAGE_KEYS.lastChatSentAt, Date.now());
           if (state.chatCooldownTimer) clearInterval(state.chatCooldownTimer);
           updateChatCooldownUI();
           state.chatCooldownTimer = setInterval(() => {
@@ -9729,28 +10020,36 @@
         async function sendDiscussionMessage(rawText) {
           if (!state.session) return showToast("Please log in first");
           if (isCurrentUserBlocked()) return showToast("Access restricted — your account is blocked.");
-          const isAdmin = state.session.role === "admin";
+          const isAdmin = isCurrentUserAdmin();
           if (state.chatLocked && !isAdmin) return showToast("Chat is locked by Admin");
-          if (Date.now() < state.chatCooldownUntil) {
-            const wait = Math.ceil((state.chatCooldownUntil - Date.now()) / 1000);
+
+          const lastSent = Number(loadJSON(STORAGE_KEYS.lastChatSentAt, 0)) || 0;
+          const activeUntil = Math.max(state.chatCooldownUntil || 0, lastSent + CHAT_COOLDOWN_MS);
+          if (Date.now() < activeUntil) {
+            state.chatCooldownUntil = activeUntil;
+            updateChatCooldownUI();
+            const wait = Math.ceil((activeUntil - Date.now()) / 1000);
             return showToast("Please wait " + wait + "s before sending again");
           }
 
-          const text = String(rawText || "").trim().slice(0, 500);
+          const uid = getVerifiedUid();
+          if (!uid) return showToast("Authenticating — please try again in a moment");
+
+          const text = String(rawText || "").trim().slice(0, MAX_CHAT_LENGTH);
           if (!text) return;
 
           const pendingReply = state.replyTarget
-            ? { id: state.replyTarget.id, snippet: state.replyTarget.snippet, color: state.replyTarget.color }
+            ? { id: String(state.replyTarget.id || ""), snippet: String(state.replyTarget.snippet || "").slice(0, 120), color: isValidHexColor(state.replyTarget.color) ? state.replyTarget.color : "" }
             : null;
           $("discussionInput").value = "";
           clearReplyTarget();
-          startChatCooldown(5);
+          startChatCooldown(Math.ceil(CHAT_COOLDOWN_MS / 1000));
 
           const chatColor = await ensureUserChatColor(state.session);
           const payload = {
-            senderId: state.session.id,
-            name: state.session.name,
-            role: state.session.role,
+            senderId: uid,
+            name: String(state.session.name || "Member").slice(0, 40),
+            role: isAdmin ? "admin" : "user",
             color: chatColor,
             text: text,
             timestamp: state.firebaseReady ? firebase.database.ServerValue.TIMESTAMP : Date.now()
@@ -9851,9 +10150,10 @@
 
         function openPrivateDm(partnerId, partnerName, options) {
           if (!state.session) return showToast("Please log in first");
+          if (isCurrentUserBlocked()) return showToast("Access restricted — your account is blocked.");
           const opts = options || {};
           const readOnly = Boolean(opts.readOnly);
-          const pairId = opts.pairId || getDmPairId(state.session.id, partnerId);
+          const pairId = opts.pairId || getDmPairId(getVerifiedUid(), partnerId);
 
           if (state.activeDmRef) {
             try { state.activeDmRef.off(); } catch {}
@@ -9939,19 +10239,21 @@
         async function sendPrivateDm(rawText) {
           if (!state.session || !state.activeDmPairId || state.activeDmReadOnly) return;
           if (isCurrentUserBlocked()) return showToast("Access restricted — your account is blocked.");
-          const text = String(rawText || "").trim().slice(0, 500);
+          const uid = getVerifiedUid();
+          if (!uid) return showToast("Authenticating — please try again");
+          const text = String(rawText || "").trim().slice(0, MAX_CHAT_LENGTH);
           if (!text) return;
 
           const pairId = state.activeDmPairId;
-          const myId = sanitizeFbKey(state.session.id);
+          const myId = sanitizeFbKey(uid);
           const partnerId = sanitizeFbKey(state.activeDmPartnerId);
           const participants = {};
-          participants[myId] = state.session.name;
-          if (partnerId) participants[partnerId] = state.activeDmPartnerName;
+          participants[myId] = String(state.session.name || "Member").slice(0, 40);
+          if (partnerId) participants[partnerId] = String(state.activeDmPartnerName || "Member").slice(0, 40);
 
           const msgPayload = {
-            senderId: state.session.id,
-            senderName: state.session.name,
+            senderId: uid,
+            senderName: String(state.session.name || "Member").slice(0, 40),
             text: text,
             timestamp: state.firebaseReady ? firebase.database.ServerValue.TIMESTAMP : Date.now()
           };
@@ -9960,7 +10262,7 @@
             participants: participants,
             lastText: text.slice(0, 120),
             lastAt: state.firebaseReady ? firebase.database.ServerValue.TIMESTAMP : Date.now(),
-            lastSenderId: state.session.id
+            lastSenderId: uid
           };
 
           $("dmInput").value = "";
@@ -9987,7 +10289,15 @@
         }
 
         async function deleteDiscussionMessage(msgId) {
-          if (!state.session || state.session.role !== "admin" || !msgId) return;
+          if (!state.session || !msgId) return;
+          const isAdmin = isCurrentUserAdmin();
+          const uid = getVerifiedUid();
+          const targetMsg = (state.discussion || []).find((m) => m && m.id === msgId);
+          // Ownership check: only Admin or the verified author may delete a message
+          if (!isAdmin && (!targetMsg || !uid || targetMsg.senderId !== uid)) {
+            showToast("You can only delete your own messages");
+            return;
+          }
           if (state.firebaseReady && state.db) {
             try {
               await state.db.ref("discussion/" + msgId).remove();
@@ -11268,21 +11578,34 @@
           $("loginForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             $("loginError").classList.add("hidden");
-            const rawName = $("loginNameInput").value.trim();
+            const rawName = $("loginNameInput").value.trim().slice(0, 40);
             const isSecret = rawName === "@DMIN";
             if (!isSecret && rawName.length < 2) {
               $("loginError").textContent = "Please enter at least 2 characters.";
               return $("loginError").classList.remove("hidden");
             }
-            if (isSecret && $("loginPasswordInput").value !== ADMIN_PASSWORD) {
-              $("loginError").textContent = "Invalid passkey.";
-              return $("loginError").classList.remove("hidden");
+            if (isSecret) {
+              const ok = await verifyAdminPasskey($("loginPasswordInput").value);
+              if (!ok) {
+                $("loginError").textContent = "Invalid passkey.";
+                return $("loginError").classList.remove("hidden");
+              }
+            }
+            const verifiedUid = state.firebaseReady ? await ensureFirebaseAuth() : "";
+            const userId = verifiedUid || (isSecret ? "admin_vault" : generateId(rawName));
+            if (isSecret) {
+              state.sessionAdminVerified = true;
+              if (verifiedUid) await checkAdminUidStatus(verifiedUid);
+            } else {
+              state.sessionAdminVerified = false;
+              state.adminUidVerified = false;
             }
             const role = isSecret ? "admin" : "user";
             const finalName = isSecret ? "Admin" : rawName;
-            const session = { id: isSecret ? "admin_vault" : generateId(finalName), name: finalName, role, joinDate: Date.now() };
+            // Save non-privileged session metadata in localStorage (role is re-verified against Firebase Auth/admins node)
+            const session = { id: userId, name: finalName, role, joinDate: Date.now() };
             state.session = session;
-            saveJSON(STORAGE_KEYS.session, session);
+            saveJSON(STORAGE_KEYS.session, { id: userId, name: finalName, role: "user", joinDate: session.joinDate });
             resetStealthLogin();
             await registerMember(session);
             updateSessionUI();
@@ -11680,6 +12003,14 @@
             clearReplyTarget();
             state.roomEntered = false;
             state.session = null;
+            state.sessionAdminVerified = false;
+            state.adminUidVerified = false;
+            state.adminStatsSubscribed = false;
+            state.reportsScope = "";
+            state.blockedScope = "";
+            if (state.reportsRef) { try { state.reportsRef.off(); } catch {} state.reportsRef = null; }
+            if (state.blockedRef) { try { state.blockedRef.off(); } catch {} state.blockedRef = null; }
+            if (state.adminDmRef) { try { state.adminDmRef.off(); } catch {} state.adminDmRef = null; }
             localStorage.removeItem(STORAGE_KEYS.session);
             $("logoutModal").classList.add("hidden");
             $("adminControlPanel").classList.add("hidden");
@@ -11958,7 +12289,7 @@
           if (isStandaloneMode()) {
             trackUniqueInstall("standalone");
           }
-          if (state.session) registerMember(state.session);
+          if (state.session && !isFirebaseConfigured()) registerMember(state.session);
           updateSessionUI();
         }
 
