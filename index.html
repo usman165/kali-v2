@@ -5232,47 +5232,6 @@
 
         <!-- SUB-TAB 1: MEMBERS (Hidden from normal users — Admin only) -->
         <div class="stack hidden" id="netMembersView">
-          <!-- Admin Stats Panel -->
-          <div class="panel" id="adminStatsPanel">
-            <div class="panel-header">
-              <div>
-                <h2 class="panel-title">Vault Stats</h2>
-                <p class="panel-desc">Live overview unlocked for Admin session</p>
-              </div>
-              <span class="xp-count">Admin</span>
-            </div>
-            <div class="stats-row">
-              <div class="stat-box">
-                <div class="stat-val" id="adminStatMembers">0</div>
-                <div class="stat-lbl">Members</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-val" id="adminStatInstalls">0</div>
-                <div class="stat-lbl">Installs</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-val" id="adminStatCleared">0</div>
-                <div class="stat-lbl">Levels Cleared</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-val" id="adminStatStudyTime">0m</div>
-                <div class="stat-lbl">Study Time</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Admin Reports Inbox -->
-          <div class="panel" id="adminReportsPanel">
-            <div class="panel-header">
-              <div>
-                <h2 class="panel-title">Reports Inbox</h2>
-                <p class="panel-desc">User feedback &amp; bug reports</p>
-              </div>
-              <span class="xp-count" id="adminReportsCount">0</span>
-            </div>
-            <div class="members-list" id="adminReportsList"></div>
-          </div>
-
           <!-- Members Directory -->
           <div class="panel">
             <div class="panel-header">
@@ -8034,114 +7993,46 @@
           return mins + "m";
         }
 
-        function renderAdminStats() {
-          if (!canViewMembersList()) return;
-          const membersObj = state.members || {};
-          const keys = Object.keys(membersObj);
-          let clearedTotal = 0;
-          let activeSecTotal = 0;
-          keys.forEach((k) => {
-            const m = membersObj[k] || {};
-            clearedTotal += Number(m.completedCount) || 0;
-            activeSecTotal += Number(m.activeSeconds) || 0;
-          });
-          const installs = Math.max(Number(state.totalInstalls) || 0, Number(state.installsFromStat) || 0, Number(state.installsFromNode) || 0);
-          const mEl = $("adminStatMembers");
-          const iEl = $("adminStatInstalls");
-          const cEl = $("adminStatCleared");
-          const tEl = $("adminStatStudyTime");
-          if (mEl) mEl.textContent = String(keys.length);
-          if (iEl) iEl.textContent = String(installs);
-          if (cEl) cEl.textContent = String(clearedTotal);
-          if (tEl) tEl.textContent = formatStudyDuration(activeSecTotal);
-        }
-
-        function renderAdminReports() {
-          const listEl = $("adminReportsList");
-          const countEl = $("adminReportsCount");
-          if (!listEl || !countEl) return;
-          if (!canViewMembersList()) {
-            listEl.innerHTML = "";
-            countEl.textContent = "0";
-            return;
-          }
-          const list = Array.isArray(state.reports) ? state.reports : [];
-          const pendingCount = list.filter((r) => r && r.status !== "resolved").length;
-          countEl.textContent = String(pendingCount > 0 ? pendingCount : list.length);
-          if (!list.length) {
-            listEl.innerHTML = '<div class="helper-text" style="padding:12px 0;">No reports yet.</div>';
-            return;
-          }
-          listEl.innerHTML = list.map((r) => {
-            const statusLbl = r.status === "resolved" ? "Resolved" : (r.status === "seen" ? "Seen" : "Pending");
-            const timeStr = r.timestamp ? formatRelative(r.timestamp) : "just now";
-            const resolveBtn = r.status === "resolved"
-              ? ""
-              : '<button type="button" class="btn btn-primary btn-sm ripple-host" data-resolve-report="' + esc(r.id) + '" style="min-height:26px; padding:0 10px; font-size:11px;">Resolve</button>';
-            return (
-              '<div class="inbox-item' + (r.status === "resolved" ? "" : " unread") + '">' +
-                '<div class="inbox-item-top">' +
-                  '<span class="inbox-item-title">' + esc(r.reason) + " — " + esc(r.userName) + "</span>" +
-                  '<span class="report-status-tag">' + esc(statusLbl) + "</span>" +
-                "</div>" +
-                (r.message ? '<div class="inbox-item-msg">' + esc(r.message) + "</div>" : "") +
-                '<div class="inbox-item-foot">' +
-                  "<span>" + esc(timeStr) + "</span>" +
-                  resolveBtn +
-                "</div>" +
-              "</div>"
-            );
-          }).join("");
-        }
-
-        async function resolveAdminReport(reportId) {
-          if (!canViewMembersList() || !reportId) return;
+        async function toggleMemberBlock(targetUid, targetName) {
+          if (!canViewMembersList() || !targetUid) return;
+          const myId = getVerifiedUid() || (state.session ? state.session.id : "");
+          if (myId && targetUid === myId) return;
+          const currentlyBlocked = isUserBlocked(targetUid);
           if (state.firebaseReady && state.db) {
             try {
-              await state.db.ref("reports/" + reportId).update({
-                status: "resolved",
-                resolvedAt: firebase.database.ServerValue.TIMESTAMP
-              });
-              showToast("Report marked resolved");
+              const ref = state.db.ref("blockedUsers/" + targetUid);
+              if (currentlyBlocked) {
+                await ref.remove();
+                showToast("Unblocked " + (targetName || "member"));
+              } else {
+                await ref.set({
+                  blocked: true,
+                  userName: String(targetName || "Member").slice(0, 40),
+                  blockedAt: firebase.database.ServerValue.TIMESTAMP
+                });
+                showToast("Blocked " + (targetName || "member"));
+              }
             } catch {
-              showToast("Could not update report (check Firebase rules)");
+              showToast("Could not update block status (check Firebase rules)");
             }
           } else {
-            const local = loadJSON(STORAGE_KEYS.localReports, {});
-            if (local[reportId]) {
-              local[reportId].status = "resolved";
-              local[reportId].resolvedAt = Date.now();
-              saveJSON(STORAGE_KEYS.localReports, local);
-              state.reports = normalizeReportsMap(local);
-              renderAdminReports();
-              showToast("Report marked resolved");
+            const next = Object.assign({}, state.blockedUsers || {});
+            if (currentlyBlocked) {
+              delete next[targetUid];
+              showToast("Unblocked " + (targetName || "member"));
+            } else {
+              next[targetUid] = {
+                blocked: true,
+                userName: String(targetName || "Member").slice(0, 40),
+                blockedAt: Date.now()
+              };
+              showToast("Blocked " + (targetName || "member"));
             }
+            state.blockedUsers = next;
+            saveJSON(STORAGE_KEYS.localBlockedUsers, next);
+            state.lastNetworkSig = "";
+            renderNetwork();
           }
-        }
-
-        function syncAdminStatsSubscription() {
-          if (!state.firebaseReady || !state.db) {
-            renderAdminStats();
-            return;
-          }
-          const allowed = canViewMembersList();
-          if (!allowed) {
-            if (state.adminStatsRef) {
-              try { state.adminStatsRef.off(); } catch {}
-              state.adminStatsRef = null;
-            }
-            return;
-          }
-          if (!state.adminStatsRef) {
-            const ref = state.db.ref("stats/totalInstalls");
-            state.adminStatsRef = ref;
-            ref.on("value", (snap) => {
-              state.installsFromStat = Number(snap.val()) || 0;
-              state.totalInstalls = Math.max(state.installsFromStat, state.installsFromNode);
-              renderAdminStats();
-            }, () => {});
-          }
-          renderAdminStats();
         }
 
         function closeAdminAuthModal() {
@@ -8228,9 +8119,7 @@
           closeAdminAuthModal();
           resetLoginForm();
           updateSessionUI();
-          syncAdminStatsSubscription();
-          renderAdminStats();
-          renderAdminReports();
+          syncBlockedSubscription();
           switchTab("network");
           setNetworkSubTab("members");
           showToast("Admin mode unlocked");
@@ -8305,13 +8194,9 @@
         }
 
         function syncReportsSubscription() {
-          if (!state.firebaseReady || !state.db) {
-            if (canViewMembersList()) renderAdminReports();
-            return;
-          }
+          if (!state.firebaseReady || !state.db) return;
           const uid = getVerifiedUid();
-          const isAdmin = canViewMembersList();
-          const desiredScope = isAdmin ? "admin" : (uid ? ("user:" + uid) : "none");
+          const desiredScope = uid ? ("user:" + uid) : "none";
           if (state.reportsRef && state.reportsScope === desiredScope) return;
           if (state.reportsRef) {
             try { state.reportsRef.off(); } catch {}
@@ -8320,27 +8205,23 @@
           state.reportsScope = desiredScope;
           if (desiredScope === "none") {
             state.reports = [];
-            renderAdminReports();
             return;
           }
-          const ref = isAdmin
-            ? state.db.ref("reports")
-            : state.db.ref("reports").orderByChild("userId").equalTo(uid);
+          const ref = state.db.ref("reports").orderByChild("userId").equalTo(uid);
           state.reportsRef = ref;
           ref.on("value", (snap) => {
             state.reports = normalizeReportsMap(snap.val() || {});
             checkUserReportStatusNotifications(state.reports);
-            if (canViewMembersList()) renderAdminReports();
           }, () => {
             state.reports = [];
-            renderAdminReports();
           });
         }
 
         function syncBlockedSubscription() {
           if (!state.firebaseReady || !state.db) return;
           const uid = getVerifiedUid();
-          const desiredScope = uid ? ("user:" + uid) : "none";
+          const isAdmin = canViewMembersList();
+          const desiredScope = isAdmin ? "admin" : (uid ? ("user:" + uid) : "none");
           if (state.blockedRef && state.blockedScope === desiredScope) return;
           if (state.blockedRef) {
             try { state.blockedRef.off(); } catch {}
@@ -8348,15 +8229,22 @@
           }
           state.blockedScope = desiredScope;
           if (desiredScope === "none") return;
-          const ref = state.db.ref("blockedUsers/" + uid);
+          const ref = isAdmin ? state.db.ref("blockedUsers") : state.db.ref("blockedUsers/" + uid);
           state.blockedRef = ref;
           ref.on("value", (snap) => {
             const val = snap.val();
-            const next = {};
-            if (val && (val === true || val.blocked === true)) next[uid] = val;
-            state.blockedUsers = next;
+            if (isAdmin) {
+              state.blockedUsers = val && typeof val === "object" ? val : {};
+            } else {
+              const next = {};
+              if (val && (val === true || val.blocked === true)) next[uid] = val;
+              state.blockedUsers = next;
+            }
             saveJSON(STORAGE_KEYS.localBlockedUsers, state.blockedUsers);
             enforceBlockedState();
+            if (isAdmin && state.activeTab === "network" && state.networkSubTab === "members") {
+              renderNetwork();
+            }
           }, () => {});
         }
 
@@ -8484,7 +8372,6 @@
           ref.on("value", (snap) => {
             state.members = snap.val() || {};
             syncDmMetaSubscriptions();
-            renderAdminStats();
             if (state.activeTab === "network" && state.networkSubTab === "members") {
               renderNetwork();
             }
@@ -8528,8 +8415,8 @@
             state.adminUid = typeof val === "string" ? val.trim() : "";
             syncMembersViewVisibility();
             syncMembersSubscription();
+            syncBlockedSubscription();
             syncReportsSubscription();
-            syncAdminStatsSubscription();
           }, () => {});
 
           // Anonymous Room Start ping (Browser Notification + Top Headline Ping)
@@ -9212,9 +9099,6 @@
           syncMembersViewVisibility();
           if (isAdminNow) {
             syncDmMetaSubscriptions();
-            syncAdminStatsSubscription();
-            renderAdminStats();
-            renderAdminReports();
             renderNetwork();
           }
           checkUserReportStatusNotifications(state.reports);
@@ -9502,7 +9386,7 @@
           const filtered = q ? list.filter((m) => m.name.toLowerCase().includes(q)) : list;
           $("memberCountLabel").textContent = filtered.length + (filtered.length === 1 ? " member" : " members");
 
-          const sig = myId + "|" + q + "|" + filtered.map((m) => m.id + ":" + m.name + ":" + m.joinDate + ":" + m.unreadCount).join(";");
+          const sig = myId + "|" + q + "|" + filtered.map((m) => m.id + ":" + m.name + ":" + m.joinDate + ":" + m.unreadCount + ":" + (isUserBlocked(m.id) ? 1 : 0)).join(";");
           if (sig === state.lastNetworkSig) return;
           state.lastNetworkSig = sig;
 
@@ -9510,26 +9394,36 @@
             ? filtered.map((m) => {
                 const isSelf = myId && myId === m.id;
                 const you = isSelf ? " (You)" : "";
+                const blocked = !isSelf && isUserBlocked(m.id);
                 const metaLabel = m.joinDate > 0 ? "Joined " + formatRelative(m.joinDate) : "Member";
                 const dmAttr = isSelf ? "" : ' data-dm-user="' + esc(m.id) + '" data-dm-name="' + esc(m.name) + '" role="button" tabindex="0"';
                 const rowCls = isSelf ? "member-row" : "member-row dm-clickable ripple-host";
                 const hasUnread = !isSelf && m.unreadCount > 0;
+                const blockedBadge = blocked ? '<span class="member-blocked-badge">Blocked</span>' : "";
+                const blockBtn = isSelf
+                  ? ""
+                  : '<button type="button" class="member-block-btn ripple-host' + (blocked ? " is-blocked" : "") + '" data-toggle-block="' + esc(m.id) + '" data-block-name="' + esc(m.name) + '">' +
+                      (blocked ? "Unblock" : "Block") +
+                    '</button>';
                 const dmPill = isSelf
                   ? ""
                   : '<span class="member-dm-pill' + (hasUnread ? ' has-unread' : '') + '">' +
                       (hasUnread ? '<span class="dm-unread-dot" aria-label="Unread message"></span>' : '') +
                       '<span>Chat</span>' +
                     '</span>';
+                const actions = isSelf
+                  ? ""
+                  : '<div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">' + blockBtn + dmPill + '</div>';
                 return (
                   '<div class="' + rowCls + '"' + dmAttr + '>' +
                     '<div class="member-left">' +
                       '<div class="avatar">' + esc(getInitials(m.name)) + '</div>' +
                       '<div style="min-width:0;">' +
-                        '<div class="member-name-line"><span class="member-name">' + esc(m.name) + you + '</span></div>' +
+                        '<div class="member-name-line"><span class="member-name">' + esc(m.name) + you + '</span>' + blockedBadge + '</div>' +
                         '<div class="member-meta">' + esc(metaLabel) + '</div>' +
                       '</div>' +
                     '</div>' +
-                    dmPill +
+                    actions +
                   '</div>'
                 );
               }).join("")
@@ -12252,10 +12146,6 @@
           $("adminAuthModal").addEventListener("click", (e) => {
             if (e.target === $("adminAuthModal")) closeAdminAuthModal();
           });
-          $("adminReportsList").addEventListener("click", (e) => {
-            const btn = e.target.closest("[data-resolve-report]");
-            if (btn) resolveAdminReport(btn.dataset.resolveReport);
-          });
 
           $("memberSearchInput").addEventListener("input", renderNetwork);
           $("memberSearchInput").addEventListener("keydown", (e) => {
@@ -12266,8 +12156,14 @@
             }
           });
 
-          // Member row click/tap -> 1-on-1 Private DM
+          // Member row Block/Unblock toggle or click/tap -> 1-on-1 Private DM
           $("membersList").addEventListener("click", (e) => {
+            const blockBtn = e.target.closest("[data-toggle-block]");
+            if (blockBtn) {
+              e.stopPropagation();
+              toggleMemberBlock(blockBtn.dataset.toggleBlock, blockBtn.dataset.blockName || "Member");
+              return;
+            }
             const row = e.target.closest("[data-dm-user]");
             if (!row) return;
             openPrivateDm(row.dataset.dmUser, row.dataset.dmName || "Member");
