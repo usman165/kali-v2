@@ -144,7 +144,7 @@
         font-size: var(--fs-body);
         line-height: 1.5;
         -webkit-font-smoothing: antialiased;
-        overflow-x: hidden;
+        overflow-x: clip;
       }
 
       body {
@@ -334,8 +334,10 @@
       .sticky-shell {
         position: sticky;
         top: 0;
-        z-index: 40;
-        background: rgba(13, 17, 26, 0.88);
+        z-index: 50;
+        width: 100%;
+        flex-shrink: 0;
+        background: rgba(13, 17, 26, 0.92);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
         border-bottom: 1px solid var(--border);
@@ -558,7 +560,7 @@
         width: 100%;
         max-width: var(--max-w);
         margin: 0 auto;
-        padding: 16px 14px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom, 0px));
+        padding: 16px 14px calc(88px + env(safe-area-inset-bottom, 0px));
       }
 
       .tab-panel {
@@ -2809,6 +2811,11 @@
 
       /* Sticky Header & Live Headline Bar */
       .sticky-shell {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        width: 100%;
+        flex-shrink: 0;
         background: transparent;
         border-bottom: none;
         backdrop-filter: none;
@@ -3013,24 +3020,27 @@
       /* Mobile Floating Diagonal Frosted Glass Dock */
       .bottom-nav {
         position: fixed;
-        left: 50%;
-        right: auto;
-        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-        transform: translateX(-50%);
-        width: min(calc(100% - 22px), 420px);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        margin: 0 auto;
+        transform: none;
+        width: 100%;
+        max-width: 480px;
         height: auto;
-        min-height: 62px;
-        padding: 7px 14px;
-        border-radius: 22px;
-        background: rgba(14, 20, 34, 0.44);
+        min-height: 64px;
+        padding: 7px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+        border-radius: 20px 20px 0 0;
+        background: rgba(14, 20, 34, 0.94);
         backdrop-filter: blur(22px) saturate(175%);
         -webkit-backdrop-filter: blur(22px) saturate(175%);
         border: var(--glass-border-strong);
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        border-bottom: none;
+        box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.24);
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
-        z-index: 45;
+        z-index: 50;
       }
 
       .bottom-tab {
@@ -3078,8 +3088,8 @@
 
       @media (max-width: 380px) {
         .bottom-nav {
-          width: calc(100% - 14px);
-          padding: 6px 10px;
+          width: 100%;
+          padding: 6px 10px calc(7px + env(safe-area-inset-bottom, 0px));
           gap: 6px;
         }
         .bottom-tab .nav-skew-fix {
@@ -3938,12 +3948,16 @@
       }
       /* Solid opaque bottom navigation dock with clear separation & smooth tap animation */
       .bottom-nav {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
         background: rgba(11, 15, 23, 0.98) !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
         border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
         box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.68) !important;
-        z-index: 100 !important;
+        z-index: 50 !important;
         transition: transform 180ms ease, opacity 180ms ease !important;
       }
 
@@ -3955,7 +3969,7 @@
 
       @media (max-width: 899px) {
         .app-main {
-          padding-bottom: 130px !important;
+          padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
         }
       }
 
@@ -11418,7 +11432,9 @@
             renderDiscussion(state.networkSubTab === "discussion");
           }
           if (tab === "home") state.openTrackId ? renderTrackView() : renderDashboard();
-          if (tab === "terminal") setTimeout(() => $("sandboxInput").focus(), 60);
+          if (tab === "terminal" && !IS_TOUCH_DEVICE && window.innerWidth >= 900) {
+            setTimeout(() => $("sandboxInput").focus(), 60);
+          }
           window.scrollTo({ top: 0, behavior: "auto" });
         }
 
@@ -12110,7 +12126,12 @@
           document.addEventListener("focusin", (e) => {
             if (!isMobileViewport() || !isTextField(e.target)) return;
             if (blurTimer) { clearTimeout(blurTimer); blurTimer = 0; }
-            setKeyboardOpen(true);
+            // Only hide .bottom-nav when a real on-screen keyboard shrinks the viewport
+            const curH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+            const drop = baseViewportH - curH;
+            if (window.visualViewport) {
+              setKeyboardOpen(drop > 140);
+            }
             const target = e.target;
             setTimeout(() => {
               if (document.activeElement === target && typeof target.scrollIntoView === "function") {
